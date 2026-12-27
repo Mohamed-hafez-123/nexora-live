@@ -75164,6 +75164,74 @@ function syncChromeTiles(){
   if(!wrapEd()){var iv2=setInterval(function(){if(wrapEd())clearInterval(iv2)},500)}
  }catch(e){}
 })();</script>
+<script id="nxShake">(function(){
+ if(window.__nxShake)return; window.__nxShake=1;
+ /* 1) سبب الهزة المقيس: --nx-vvh بيتكتب من visualViewport resize/scroll،
+    وbody ارتفاعه مربوط بيه، فحاوية المحرر بتتغيّر (664 → 316) وسطر الكود بينط.
+    الحل: وقت الكتابة/الكيبورد مفتوح، أي تصغير للارتفاع بيتجاهَل؛ التكبير بيمشي عادي. */
+ var lastApplied=0;
+ try{lastApplied=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nx-vvh'))||0}catch(e){}
+ try{
+  var st=document.documentElement.style;
+  var origSet=st.setProperty.bind(st);
+  st.setProperty=function(k,v,p){
+   try{
+    if(k==='--nx-vvh'){
+     var h=parseFloat(String(v))||0;
+     var inEd=false,recent=false;
+     try{
+      inEd=document.body.classList.contains('inEditor');
+      recent=(Date.now()-(window.__nxLastKeyAt||0))<15000;
+     }catch(e){}
+     if(h>120){
+      var shrink=lastApplied&&h<lastApplied-1;
+      var smallShrink=lastApplied&&shrink&&(lastApplied-h)<=Math.max(400,lastApplied*0.6);
+      /* كيبورد بيفتح وقت الشغل في المحرر: ثبّت الارتفاع بدل ما نغيّر حاوية المحرر */
+      if(inEd&&recent&&smallShrink){return}
+      if(Math.abs(h-lastApplied)<2)return;
+      lastApplied=h;
+     }
+    }
+   }catch(e){}
+   return origSet(k,v,p);
+  };
+ }catch(e){}
+ ['keydown','keypress','input','compositionstart','compositionupdate'].forEach(function(ev){
+  document.addEventListener(ev,function(){window.__nxLastKeyAt=Date.now()},{capture:true,passive:true});
+ });
+ ['touchstart','mousedown'].forEach(function(ev){
+  document.addEventListener(ev,function(){window.__nxLastKeyAt=Date.now()},{capture:true,passive:true});
+ });
+ /* 2) automaticLayout:false + ResizeObserver واحد بـdebounce 150ms على حاوية المحرر */
+ var ro=null,rt=null,lastW=0,lastH=0;
+ function ed(){try{return window.__proMonaco&&window.__proMonaco.editor}catch(e){return null}}
+ function relayout(){
+  var e=ed(); if(!e||typeof e.layout!=='function')return;
+  try{
+   var host=document.querySelector('.editorWrap')||document.getElementById('monacoHost');
+   if(!host)return;
+   var w=host.clientWidth,h=host.clientHeight;
+   if(w===lastW&&h===lastH)return;
+   lastW=w;lastH=h;
+   e.layout({width:w,height:h});
+  }catch(err){}
+ }
+ function debounced(){clearTimeout(rt);rt=setTimeout(relayout,150)}
+ function install(){
+  var e=ed(); if(!e)return false;
+  if(e.__nxShakeInstalled)return true;
+  e.__nxShakeInstalled=true;
+  try{e.updateOptions({automaticLayout:false})}catch(err){}
+  try{
+   var host=document.querySelector('.editorWrap');
+   if(host&&!ro){ro=new ResizeObserver(debounced);ro.observe(host)}
+  }catch(err){}
+  debounced();
+  return true;
+ }
+ if(!install()){var iv=setInterval(function(){if(install())clearInterval(iv)},400)}
+ window.addEventListener('orientationchange',function(){setTimeout(debounced,200)},{passive:true});
+})();</script>
 </body>
 
 
