@@ -57163,13 +57163,20 @@ def _install_qt(package):
         if self._tk_type == "button":
             self.configure(command=lambda: self.clicked.emit())
     _QtWidget.__init__ = qt_init
+    def _qt_click(self):
+        try:
+            self.clicked.emit()
+        except Exception:
+            pass
+    _QtWidget.click = _qt_click
     _make_module(package, {})
     _make_module(package + ".QtWidgets", widgets)
     _make_module(package + ".QtCore", {"Qt": types.SimpleNamespace(Horizontal=1, Vertical=2, AlignCenter=132),
                                        "QTimer": type("QTimer", (), {
                                            "__init__": lambda self, parent=None: setattr(self, "timeout", _Signal()),
                                            "start": lambda self, ms=0: (_root[0] or Tk()).after(ms, lambda: self.timeout.emit()),
-                                           "stop": lambda self: None})})
+                                           "stop": lambda self: None,
+                                           "singleShot": staticmethod(lambda ms=0, fn=None: ((_root[0] or Tk()).after(int(ms or 0), fn) if callable(fn) else None))})})
     _make_module(package + ".QtGui", {"QFont": lambda *a, **k: a, "QPixmap": PhotoImage, "QIcon": PhotoImage})
 def _install_kivy():
     class KivyWidget(Widget):
@@ -57196,7 +57203,7 @@ def _install_kivy():
             if root_widget is not None:
                 root_widget.pack(fill="both", expand=True)
             _post({"type":"mainloop","id":getattr(root_widget, "_id", None)})
-    _make_module("kivy", {})
+    _make_module("kivy", {"require": lambda *a, **k: None, "__version__": "2.3.0"})
     _make_module("kivy.app", {"App": App})
     _make_module("kivy.uix", {})
     _make_module("kivy.uix.label", {"Label": kclass("Label", "label")})
@@ -72132,7 +72139,7 @@ window.NexoraStable2={
               changed.forEach(function (c) {
                 var base = c.key, n = prevCounts[c.f.path] || 0;
                 /* nx-guard: ممنوع نكتب ملف فاضي فوق ريكورد فيه محتوى — ده كان بيمسح شغل حقيقي */
-                if (!c.f.code && (prevBytes[c.f.path] || 0) > 0) {
+                if (!c.f.code && ((prevBytes[c.f.path] || 0) > 0 || c.f.__bigMissing)) {
                   window.__nxBlockedEmpty = window.__nxBlockedEmpty || [];
                   window.__nxBlockedEmpty.push({ project: sp.meta.name, file: c.f.path, bytes: prevBytes[c.f.path] });
                   return;
@@ -72494,7 +72501,7 @@ window.NexoraStable2={
             chunks.forEach(function (c) { if (!c || typeof c.text !== "string") bad = true; });
             /* nx-empty: ريكورد موجود بس نصه فاضي بينما المفروض فيه بايتات = فقد محتوى،
                لازم يتعامل كـ«مفقود» ويطلع حوار الاسترجاع بدل صفر صامت */
-            if (!bad && !code && n > 0 && chunks.length === n && (fm.bytes || 0) > 0) {
+            if (!bad && !code && (fm.bytes || 0) > 0) {
               var joined = chunks.map(function (c) { return c.text || ""; }).join("");
               if (!joined.length) bad = true;
             }
@@ -75141,6 +75148,108 @@ function syncChromeTiles(){
     }catch(e){}
   }
   if(document.readyState==="complete")compute();else window.addEventListener("load",compute);
+})();</script>
+<script id="nxGuard2">(function(){
+ if(window.__nxGuard2)return; window.__nxGuard2=1;
+ var K="nexora-lab-mohamed-v1";
+ function P(r){try{var d=JSON.parse(r);return (d&&Array.isArray(d.projects))?d:null}catch(e){return null}}
+ function M(d){var m={};if(!d)return m;d.projects.forEach(function(p){(p.files||[]).forEach(function(f){
+   var k=String(p.id)+"|"+((f.dir?f.dir+"/":"")+(f.name||f.path||""));m[k]=String(f.code||"")})});return m}
+ /* الملف الموسوم __bigMissing (التحميل لقى بايتات معلنة ومحتوى صفر) بنستعيد له
+    آخر نص سليم من المرآة بدل ما نكتب فاضي فوق شغل حقيقي */
+ function repair(d){
+  var lost=[];
+  try{
+   if(!d||!d.projects)return lost;
+   var mm=M(P(localStorage.getItem(K))); if(!mm)return lost;
+   d.projects.forEach(function(p){
+    (p.files||[]).forEach(function(f){
+     if(!f||!f.__bigMissing)return;
+     if(String(f.code||"").length)return;
+     var k=String(p.id)+"|"+((f.dir?f.dir+"/":"")+(f.name||f.path||""));
+     if(!mm[k]||!mm[k].length)return;
+     f.code=mm[k]; lost.push({project:p.id,file:k.split("|")[1],bytes:mm[k].length});
+    });
+   });
+   if(lost.length){
+    window.__nxBlockedEmpty=window.__nxBlockedEmpty||[];
+    lost.forEach(function(x){window.__nxBlockedEmpty.push(x)});
+    try{ if(window.__nxMissingBigBanner)window.__nxMissingBigBanner(lost) }catch(e){}
+   }
+  }catch(e){}
+  return lost;
+ }
+ window.__nxGuardRepair=repair;
+ try{
+  if(typeof window.serializeState==="function"){
+   var _ss=window.serializeState;
+   window.serializeState=function(){
+    var out=_ss.apply(this,arguments);
+    try{ repair(out) }catch(e){}
+    return out;
+   };
+  }
+ }catch(e){}
+})();</script>
+<script id="nxTablet3">(function(){
+ if(window.__nxTablet3)return; window.__nxTablet3=1;
+ var css=[
+  'body.inEditor.nxHasOutput #resultsPane,body.nxHasOutput #resultsPane{display:flex!important;visibility:visible!important;flex:45 1 0!important;min-width:210px!important;min-height:180px!important;height:auto!important;max-height:none!important;flex-direction:column!important;position:relative!important}',
+  'body.inEditor.nxHasOutput #resultsPane .resultsPaneBody,body.nxHasOutput #resultsPane .resultsPaneBody{flex:1!important;overflow-y:auto!important;min-height:0!important}',
+  '#symBar,.symBar{overflow-x:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x!important;overscroll-behavior-x:contain!important;scroll-behavior:auto!important}'
+ ].join('\n');
+ try{var st=document.createElement('style');st.id='nxTablet3Css';st.textContent=css;document.head.appendChild(st)}catch(e){}
+ function hidden(el){try{return !el||getComputedStyle(el).display==='none'||el.offsetParent===null&&getComputedStyle(el).position!=='fixed'}catch(e){return false}}
+ function showOut(){
+  try{
+   var p=document.getElementById('resultsPane'); if(!p)return;
+   if((p.textContent||'').trim().length===0)return;
+   if(hidden(p))document.body.classList.add('nxHasOutput');
+   setTimeout(function(){try{
+     var q=document.getElementById('resultsPane');
+     if(q&&(q.offsetHeight<40||q.offsetWidth<80))document.body.classList.add('nxShowDock');
+   }catch(e){}},120);
+  }catch(e){}
+ }
+ function watch(){
+  var p=document.getElementById('resultsPane'); if(!p)return false;
+  try{var mo=new MutationObserver(showOut);mo.observe(p,{childList:true,subtree:true,characterData:true})}catch(e){}
+  return true;
+ }
+ if(!watch()){var iv=setInterval(function(){if(watch())clearInterval(iv)},400)}
+ document.addEventListener('click',function(ev){
+  var t=ev.target;
+  try{ if(t&&t.closest&&t.closest('#runBtn,.runBtn,#runCodeBtn,#nxRun')){ setTimeout(showOut,350);setTimeout(showOut,1200);setTimeout(showOut,3000) } }catch(e){}
+ },true);
+ /* منع إعادة ترتيب شريط الرموز أثناء اللمس: الترتيب بيتحرك تحت الصباع فيلغي السحب */
+ document.addEventListener('touchstart',function(ev){
+  var t=ev.target;
+  try{ if(t&&t.closest&&t.closest('#symBar,.symBar'))window.__nxTouching=true }catch(e){}
+ },{capture:true,passive:true});
+ function endTouch(){window.__nxTouching=false}
+ document.addEventListener('touchend',endTouch,{capture:true,passive:true});
+ document.addEventListener('touchcancel',endTouch,{capture:true,passive:true});
+ /* هزة المحرر: layout متكرر بلا تغيير حجم فعلي */
+ try{
+  var _lay=null,lastW=0,lastH=0,lastT=0;
+  function wrapEd(){
+   var ed=window.state&&window.state.editor; if(!ed||typeof ed.layout!=='function')return false;
+   if(ed.__nxLayWrapped)return true;
+   ed.__nxLayWrapped=true;
+   var orig=ed.layout.bind(ed);
+   ed.layout=function(){
+    try{
+     var host=document.querySelector('.editorWrap')||document.getElementById('editorWrap');
+     var w=host?host.clientWidth:0,h=host?host.clientHeight:0,now=Date.now();
+     if(w===lastW&&h===lastH&&now-lastT<600)return;
+     lastW=w;lastH=h;lastT=now;
+    }catch(e){}
+    return orig.apply(this,arguments);
+   };
+   return true;
+  }
+  if(!wrapEd()){var iv2=setInterval(function(){if(wrapEd())clearInterval(iv2)},500)}
+ }catch(e){}
 })();</script>
 </body>
 
