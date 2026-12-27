@@ -75191,51 +75191,49 @@ function syncChromeTiles(){
   }
  }catch(e){}
 })();</script>
-<script id="nxTablet3">(function(){
- if(window.__nxTablet3)return; window.__nxTablet3=1;
+<script id="nxSide">(function(){
+ if(window.__nxSide)return; window.__nxSide=1;
  var css=[
-  'body.inEditor.nxHasOutput #resultsPane,body.nxHasOutput #resultsPane{display:flex!important;visibility:visible!important;flex:45 1 0!important;min-width:210px!important;min-height:180px!important;height:auto!important;max-height:none!important;flex-direction:column!important;position:relative!important}',
-  'body.inEditor.nxHasOutput #resultsPane .resultsPaneBody,body.nxHasOutput #resultsPane .resultsPaneBody{flex:1!important;overflow-y:auto!important;min-height:0!important}',
-  '#symBar,.symBar{overflow-x:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x!important;overscroll-behavior-x:contain!important;scroll-behavior:auto!important}'
+  'html body.inEditor #work{display:flex!important;flex-direction:row!important}',
+  'html body.inEditor #resultsPane{display:flex!important;visibility:visible!important;flex:var(--resFlex,45) 1 0!important;min-width:180px!important;min-height:0!important;max-height:none!important;height:auto!important;flex-direction:column!important;overflow:hidden!important}',
+  'html body.inEditor #resultsPane .resultsPaneBody{flex:1!important;overflow-y:auto!important;min-height:0!important}',
+  'html body.inEditor #splitDivider{display:flex!important;flex:none!important;width:15px!important;min-width:15px!important;cursor:col-resize!important;touch-action:none!important;z-index:16!important}',
+  'html body.inEditor #work .edCol{flex:var(--edFlex,55) 1 0!important;min-width:170px!important;min-height:0!important}',
+  'html body.inEditor #symBar{overflow-x:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x!important;overscroll-behavior-x:contain!important;scroll-behavior:auto!important}',
+  'html body.inEditor #splitDivider .divDots{display:block!important}'
  ].join('\n');
- try{var st=document.createElement('style');st.id='nxTablet3Css';st.textContent=css;document.head.appendChild(st)}catch(e){}
- function hidden(el){try{return !el||getComputedStyle(el).display==='none'||el.offsetParent===null&&getComputedStyle(el).position!=='fixed'}catch(e){return false}}
- function showOut(){
-  try{
-   var p=document.getElementById('resultsPane'); if(!p)return;
-   if((p.textContent||'').trim().length===0)return;
-   if(hidden(p))document.body.classList.add('nxHasOutput');
-   setTimeout(function(){try{
-     var q=document.getElementById('resultsPane');
-     if(q&&(q.offsetHeight<40||q.offsetWidth<80))document.body.classList.add('nxShowDock');
-   }catch(e){}},120);
-  }catch(e){}
- }
- function watch(){
-  var p=document.getElementById('resultsPane'); if(!p)return false;
-  try{var mo=new MutationObserver(showOut);mo.observe(p,{childList:true,subtree:true,characterData:true})}catch(e){}
+ try{var st=document.createElement('style');st.id='nxSideCss';st.textContent=css;document.head.appendChild(st)}catch(e){}
+ function split(){try{if(typeof window.applySplit==='function')window.applySplit()}catch(e){}}
+ /* الحجم المحفوظ بيتطبق بعد التحميل */
+ split();
+ if(document.readyState==='complete')split(); else window.addEventListener('load',function(){split();setTimeout(split,600);setTimeout(split,2000)});
+ /* إعادة التطبيق لو الحالة اتغيّرت من مكان تاني */
+ document.addEventListener('click',function(ev){var t=ev.target;
+  try{ if(t&&t.closest&&t.closest('#expandResultsBtn,#expandEditorBtn,#collapseResultsBtn,#collapseEditorBtn,#closeResultsBtn,#runBtn,.runBtn')){setTimeout(split,60);setTimeout(split,500)} }catch(e){}
+ },true);
+ /* حفظ العرض بعد أي سحب أو تغيير */
+ function savePct(){try{ if(typeof window.scheduleSave==='function')window.scheduleSave(); else if(typeof window.saveNow==='function')window.saveNow() }catch(e){}}
+ function hookDiv(){
+  var d=document.getElementById('splitDivider'); if(!d)return false;
+  if(d.__nxSideHooked)return true; d.__nxSideHooked=true;
+  ['pointerup','pointercancel','touchend','mouseup'].forEach(function(ev){
+   d.addEventListener(ev,function(){setTimeout(savePct,80)},{passive:true});
+  });
   return true;
  }
- if(!watch()){var iv=setInterval(function(){if(watch())clearInterval(iv)},400)}
- document.addEventListener('click',function(ev){
-  var t=ev.target;
-  try{ if(t&&t.closest&&t.closest('#runBtn,.runBtn,#runCodeBtn,#nxRun')){ setTimeout(showOut,350);setTimeout(showOut,1200);setTimeout(showOut,3000) } }catch(e){}
- },true);
- /* منع إعادة ترتيب شريط الرموز أثناء اللمس: الترتيب بيتحرك تحت الصباع فيلغي السحب */
- document.addEventListener('touchstart',function(ev){
-  var t=ev.target;
-  try{ if(t&&t.closest&&t.closest('#symBar,.symBar'))window.__nxTouching=true }catch(e){}
- },{capture:true,passive:true});
- function endTouch(){window.__nxTouching=false}
- document.addEventListener('touchend',endTouch,{capture:true,passive:true});
- document.addEventListener('touchcancel',endTouch,{capture:true,passive:true});
- /* هزة المحرر: layout متكرر بلا تغيير حجم فعلي */
+ if(!hookDiv()){var iv=setInterval(function(){if(hookDiv())clearInterval(iv)},400)}
+ /* منع إعادة ترتيب شريط الرموز أثناء اللمس */
+ document.addEventListener('touchstart',function(ev){var t=ev.target;
+  try{ if(t&&t.closest&&t.closest('#symBar,.symBar'))window.__nxTouching=true }catch(e){}},{capture:true,passive:true});
+ ['touchend','touchcancel'].forEach(function(ev){document.addEventListener(ev,function(){window.__nxTouching=false},{capture:true,passive:true})});
+ /* كاتم layout للمحرر: بس لو الحجم اتغيّر فعلاً */
  try{
-  var _lay=null,lastW=0,lastH=0,lastT=0;
+  var lastW=0,lastH=0,lastT=0;
   function wrapEd(){
-   var ed=window.state&&window.state.editor; if(!ed||typeof ed.layout!=='function')return false;
-   if(ed.__nxLayWrapped)return true;
-   ed.__nxLayWrapped=true;
+   var ed=window.state&&window.state.editor;
+   if(!ed||typeof ed.layout!=='function')return false;
+   if(ed.__nxSideWrapped)return true;
+   ed.__nxSideWrapped=true;
    var orig=ed.layout.bind(ed);
    ed.layout=function(){
     try{
