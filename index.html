@@ -72058,8 +72058,15 @@ window.NexoraStable2={
           var gone = [];
           var kq = stP.getAllKeys();
           kq.onsuccess = function () {
+            /* nx-nodel: ممنوع نمسح سجل مشروع لمجرد إنه مش في الذاكرة —
+               لو التحميل رجع ناقص (ريكورد فاضي/فشل قراءة) ده بيمسح شغل حقيقي.
+               بنمسح بس اللي المستخدم حذفه صراحةً (deletedLog). */
+            var _del = deletedLog();
             (kq.result || []).forEach(function (k) {
-              if (!wantIds[String(k)]) { gone.push(String(k)); try { stP.delete(k); } catch (e) {} }
+              var _id = String(k);
+              if (wantIds[_id]) return;
+              if (!_del[_id]) return;
+              gone.push(_id); try { stP.delete(k); } catch (e) {}
             });
             if (gone.length) {
               var fq = stF.getAllKeys();
@@ -72097,6 +72104,11 @@ window.NexoraStable2={
           var t = db.transaction(["p", "f"], "readwrite");
           var stP = t.objectStore("p"), stF = t.objectStore("f");
           t.oncomplete = function () {
+            try {
+              if (window.__nxBlockedEmpty && window.__nxBlockedEmpty.length && typeof window.__nxMissingBigBanner === "function") {
+                window.__nxMissingBigBanner(window.__nxBlockedEmpty);
+              }
+            } catch (e) {}
             changed.forEach(function (c) { fileHashCache[c.key] = c.hash; });
             projHashCache[sp.id] = projHash;
             resolve(true);
@@ -72107,8 +72119,8 @@ window.NexoraStable2={
           var prevReq = stP.get(sp.id);
           prevReq.onsuccess = function () {
             try {
-              var prev = prevReq.result, prevCounts = {};
-              if (prev && prev.files) prev.files.forEach(function (pf) { prevCounts[pf.path] = pf.chunks || 0; });
+              var prev = prevReq.result, prevCounts = {}, prevBytes = {};
+              if (prev && prev.files) prev.files.forEach(function (pf) { prevCounts[pf.path] = pf.chunks || 0; prevBytes[pf.path] = pf.bytes || 0; });
               var keep = {};
               sp.files.forEach(function (f) { keep[f.path] = 1; });
               /* ملف اتشال من المشروع: امسح شرائحه */
@@ -72119,6 +72131,12 @@ window.NexoraStable2={
               });
               changed.forEach(function (c) {
                 var base = c.key, n = prevCounts[c.f.path] || 0;
+                /* nx-guard: ممنوع نكتب ملف فاضي فوق ريكورد فيه محتوى — ده كان بيمسح شغل حقيقي */
+                if (!c.f.code && (prevBytes[c.f.path] || 0) > 0) {
+                  window.__nxBlockedEmpty = window.__nxBlockedEmpty || [];
+                  window.__nxBlockedEmpty.push({ project: sp.meta.name, file: c.f.path, bytes: prevBytes[c.f.path] });
+                  return;
+                }
                 for (var i = 0; i < n; i++) stF.delete(base + "\u0000" + i);
                 c.parts.forEach(function (part, i) { stF.put({ text: part, i: i }, base + "\u0000" + i); });
               });
@@ -72127,7 +72145,7 @@ window.NexoraStable2={
                 files: sp.files.map(function (f, i) {
                   var c = changed.filter(function (x) { return x.f === f; })[0];
                   return { path: f.path, name: f.name, dir: f.dir, eol: f.eol,
-                    bytes: f.code.length, hash: c ? c.hash : (fileHashCache[keyOf(sp.id, f.path)] || V3.fastHash(f.code)),
+                    bytes: (c && !c.f.code && (prevBytes[f.path] || 0) > 0) ? prevBytes[f.path] : f.code.length, hash: c ? c.hash : (fileHashCache[keyOf(sp.id, f.path)] || V3.fastHash(f.code)),
                     chunks: c ? c.parts.length : null };
                 })
               }, sp.id);
@@ -72474,6 +72492,12 @@ window.NexoraStable2={
           return Promise.all(gets).then(function (chunks) {
             var bad = false, code = "";
             chunks.forEach(function (c) { if (!c || typeof c.text !== "string") bad = true; });
+            /* nx-empty: ريكورد موجود بس نصه فاضي بينما المفروض فيه بايتات = فقد محتوى،
+               لازم يتعامل كـ«مفقود» ويطلع حوار الاسترجاع بدل صفر صامت */
+            if (!bad && !code && n > 0 && chunks.length === n && (fm.bytes || 0) > 0) {
+              var joined = chunks.map(function (c) { return c.text || ""; }).join("");
+              if (!joined.length) bad = true;
+            }
             if (!bad) code = chunks.map(function (c) { return c.text; }).join("");
             var f = { name: fm.name, dir: fm.dir || "", eol: fm.eol || "\n", code: code };
             if (bad) {
