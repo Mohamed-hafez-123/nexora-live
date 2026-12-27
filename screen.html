@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مقاس الشاشة</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0d17;color:#e9ecff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}
+  .big{font-size:clamp(28px,9vw,64px);font-weight:800;letter-spacing:1px;line-height:1.15}
+  .lbl{opacity:.6;font-size:15px;margin-bottom:-8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .chip{background:#161a2e;border:1px solid #2a3050;border-radius:12px;padding:10px 14px;font-size:16px;font-variant-numeric:tabular-nums}
+  .note{opacity:.55;font-size:14px;max-width:520px;line-height:1.6}
+  button{background:#2b3cff;color:#fff;border:0;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lbl">مقاس نافذة المتصفح (CSS بكسل)</div>
+  <div class="big" id="wh">…</div>
+  <div class="row">
+    <div class="chip">dpr <b id="dpr">…</b></div>
+    <div class="chip">screen <b id="scr">…</b></div>
+    <div class="chip">touch <b id="touch">…</b></div>
+  </div>
+  <div class="note">لو الرقم اللي فوق اتغيّر لما تلفّ التابلت، لفّه بالوضع اللي بتستخدم فيه المحرر واقرا الرقم تاني.</div>
+  <button id="cp">انسخ الأرقام</button>
+  <div class="note" id="done"></div>
+</div>
+<script>
+function read(){
+  var w = window.innerWidth, h = window.innerHeight;
+  document.getElementById('wh').textContent = w + ' × ' + h;
+  document.getElementById('dpr').textContent = (window.devicePixelRatio||1).toFixed(2);
+  document.getElementById('scr').textContent = (screen.width||0) + '×' + (screen.height||0);
+  document.getElementById('touch').textContent = ('ontouchstart' in window) ? 'yes' : 'no';
+  return w + 'x' + h + ' dpr=' + (window.devicePixelRatio||1) + ' screen=' + screen.width + 'x' + screen.height;
+}
+read();
+window.addEventListener('resize', read);
+window.addEventListener('orientationchange', function(){ setTimeout(read, 250); });
+document.getElementById('cp').addEventListener('click', function(){
+  var t = read();
+  var done = document.getElementById('done');
+  function ok(){ done.textContent = 'اتنسخ ✓'; }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok(); } catch(e) { done.textContent = t; }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(ok, fallback);
+  } else { fallback(); }
+});
+</script>
+</body>
+</html>
