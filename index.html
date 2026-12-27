@@ -75102,8 +75102,21 @@ function syncChromeTiles(){
 
 <script id="nxBuildJs">(function(){
   if(window.__nxBuild)return;
-  window.__nxBuild={id:"78c9e288 · 2026-12-27 18:44",sha:"78c9e28826955d2f085919df934fa879c92f73c04a4562ed47124367d30790ae",at:"2026-12-27T18:44:00+02:00",ui:false};
-  try{console.log("[nx] build",window.__nxBuild.id)}catch(e){}
+  window.__nxBuild={id:null,sha:null,at:null,ui:false};
+  function hex(b){var a=new Uint8Array(b),o="";for(var i=0;i<a.length;i++){o+=("0"+a[i].toString(16)).slice(-2)}return o}
+  function compute(){
+    try{
+      fetch(location.href,{cache:"force-cache"}).then(function(r){return r.arrayBuffer()}).then(function(buf){
+        return crypto.subtle.digest("SHA-256",buf);
+      }).then(function(d){
+        window.__nxBuild.sha=hex(d);
+        window.__nxBuild.id=hex(d).slice(0,8);
+        window.__nxBuild.at=document.lastModified||null;
+        try{console.log("[nx] build",window.__nxBuild.id,window.__nxBuild.sha)}catch(e){}
+      }).catch(function(e){try{console.warn("[nx] build hash failed",e&&e.message)}catch(_){}});
+    }catch(e){}
+  }
+  if(document.readyState==="complete")compute();else window.addEventListener("load",compute);
 })();</script>
 </body>
 
