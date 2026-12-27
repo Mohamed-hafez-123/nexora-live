@@ -1,6 +1,72 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script id="nxDiagFreeze">(function(){
+ if(window.__nxDiag)return; window.__nxDiag=1;
+ window.__nxDiagLog={intervals:[],observers:0,viewportListeners:[],layoutCalls:0,transitions:1};
+ var css='*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}';
+ function addCss(){try{var st=document.createElement('style');st.id='nxDiagCss';st.textContent=css;(document.head||document.documentElement).appendChild(st)}catch(e){}}
+ addCss();
+ /* 1) كل setInterval متوقف */
+ var oi=window.setInterval;
+ window.setInterval=function(fn,ms){
+  try{window.__nxDiagLog.intervals.push(String(ms))}catch(e){}
+  return 0;
+ };
+ /* 2) setInterval داخل الـworker مش هنا، بس المؤقتات المتسلسلة بـsetTimeout مسموحة (التهيئة محتاجاها) */
+ /* 3) كل المراقبين متوقفين */
+ function deadObserver(){return {observe:function(){},unobserve:function(){},disconnect:function(){},takeRecords:function(){return []}}}
+ ['ResizeObserver','MutationObserver','IntersectionObserver'].forEach(function(n){
+  try{window[n]=function(){window.__nxDiagLog.observers++;return deadObserver()}}catch(e){}
+ });
+ /* 4) listeners على resize/visualViewport/orientationchange متوقفة */
+ var oa=EventTarget.prototype.addEventListener;
+ EventTarget.prototype.addEventListener=function(type,fn,opt){
+  try{
+   if(type==='resize'||type==='orientationchange'){
+    window.__nxDiagLog.viewportListeners.push(type+':'+(this===window?'window':(this&&this.constructor&&this.constructor.name)||'?'));return;
+   }
+   if(this===window&&this.visualViewport&&type==='scroll'){window.__nxDiagLog.viewportListeners.push('vv:scroll');return}
+  }catch(e){}
+  return oa.call(this,type,fn,opt);
+ };
+ try{
+  if(window.visualViewport){
+   var vv=window.visualViewport;
+   var ovv=vv.addEventListener.bind(vv);
+   vv.addEventListener=function(type,fn,opt){try{window.__nxDiagLog.viewportListeners.push('vv:'+type)}catch(e){};return};
+  }
+ }catch(e){}
+ /* 5) layout / scrollIntoView / revealLine متوقفة */
+ function killLayout(){
+  try{
+   var ed=window.__proMonaco&&window.__proMonaco.editor;
+   if(ed&&!ed.__nxDiagKilled){
+    ed.__nxDiagKilled=1;
+    ed.layout=function(){window.__nxDiagLog.layoutCalls++;return};
+    if(ed.revealLine)ed.revealLine=function(){window.__nxDiagLog.layoutCalls++;return};
+    if(ed.revealLineInCenter)ed.revealLineInCenter=function(){window.__nxDiagLog.layoutCalls++;return};
+    if(ed.setScrollTop)ed.setScrollTop=function(){window.__nxDiagLog.layoutCalls++;return};
+    if(ed.setScrollPosition)ed.setScrollPosition=function(){window.__nxDiagLog.layoutCalls++;return};
+   }
+  }catch(e){}
+ }
+ var tries=0;
+ (function loop(){killLayout();if(++tries<60)window.setTimeout(loop,500)})();
+ try{
+  var oSIE=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(){window.__nxDiagLog.layoutCalls++;return};
+ }catch(e){}
+ /* شارة تشخيص */
+ try{
+  document.addEventListener('DOMContentLoaded',function(){
+   var b=document.createElement('div');
+   b.textContent='DIAGNOSTIC — كل المؤقتات والمراقبين والأنيميشن متوقفين';
+   b.style.cssText='position:fixed;top:0;inset-inline-start:0;z-index:99999;background:#b00020;color:#fff;font:700 12px/1.6 system-ui;padding:3px 10px;border-radius:0 0 8px 0;pointer-events:none';
+   document.body.appendChild(b);
+  });
+ }catch(e){}
+})();</script>
 <script id="nxCaughtHelper">
 (function(){
   var buf=[], seen={};
