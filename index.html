@@ -17083,8 +17083,9 @@ function cloudAfterLogin(source){
 
 /* ---------- تسجيل الدخول ---------- */
 function cloudRedirectTo(){
- /* OAuth لازم يرجع للرابط الدائم المسموح في Supabase، مش رابط إطار المعاينة المؤقت. */
- return "https://nexora-editor-d46.pages.dev/";
+ /* OAuth لازم يرجع لنفس الأصل اللي بدأ منه المستخدم، لأن verifier الـPKCE
+    محفوظ في localStorage بتاع الأصل ده. أي نطاق ثابت كان بيرجّع للقديم. */
+ try{return location.origin+location.pathname}catch(e){return location.origin+"/"}
 }
 function cloudRandomVerifier(){
  var arr=new Uint8Array(48);
