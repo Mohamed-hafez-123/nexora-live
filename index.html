@@ -2577,6 +2577,7 @@ function virtRenderWindow(force){
  paintCursorLine();
 }
 function scheduleHighlight(){
+ if(document.body.classList.contains("monacoOn"))return;
  var code=file().code;
  var key=projKey()+"|"+state.file+"|"+file().name;
  if(virtIsLarge(code)){
@@ -3220,6 +3221,7 @@ function renderGutter(force){
    gutterKey="";renderEditor();toast(state.folded[i]?"تم طي الكتلة — اضغط الشريحة لفتحها":"تم فتح الكتلة")}});
 }
 function paintCursorLine(){
+ if(document.body.classList.contains("monacoOn"))return;
  var cur=$("gutter").querySelector(".gLine.cur");
  if(cur&&+cur.dataset.ln!==state.cursor.ln)cur.classList.remove("cur");
  var el=gutterEls[state.cursor.ln];
@@ -6106,7 +6108,7 @@ function renderStatus(){
  var _sk=window.__nxSaveKind;
  var saveShort=_sk==="error"?"تعذر الحفظ":_sk==="unsaved"?"غير محفوظ":
   _sk==="saving"?"جارٍ الحفظ…":"محفوظ ✓";
- $("status").innerHTML='<span class="mono">'+esc(file().name)+'</span>'+
+ var _nxSt=$("status"),_nxH='<span class="mono">'+esc(file().name)+'</span>'+
   '<span class="mono">Ln '+state.cursor.ln+', Col '+state.cursor.col+'</span>'+
   '<span class="hideMobile">'+linesOf(file().code)+' سطر</span>'+
   '<span class="hideMobile">'+L.name+'</span>'+
@@ -6114,6 +6116,7 @@ function renderStatus(){
   '<span class="hideMobile">'+(L.id==="python"||L.id==="javascript"?"تنفيذ حقيقي":L.id==="typescript"?"فحص أنواع + تنفيذ حقيقي":"تنفيذ حقيقي بمترجم خارجي")+'</span>'+
   '<span id="statusSave">'+esc(saveShort)+'</span>'+
   '<span class="hideMobile" style="margin-inline-start:auto">'+(currentProject?"● مشروعك يا بشمهندس":"")+'</span>';
+ if(_nxSt&&_nxSt.__nxH!==_nxH){_nxSt.__nxH=_nxH;_nxSt.innerHTML=_nxH}
 }
 
 /* ================= Command palette ================= */
@@ -6606,12 +6609,13 @@ function setSaveState(kind,text){
   kind=_v.kind;text=_v.text;
  }catch(e){}
  window.__nxSaveKind=kind||"saved";
- var el=$("saveState");if(el){el.classList.remove("saving","error","unsaved");
+ var el=$("saveState");if(el&&el.__nxK!==(kind||"")){el.__nxK=kind||"";
+  el.classList.remove("saving","error","unsaved");
   if(kind)el.classList.add(kind)}
- var t=$("saveTxt");if(t)t.textContent=text;
- var st=$("statusSave");if(st)st.textContent=
-  kind==="error"?"تعذر الحفظ":kind==="unsaved"?"غير محفوظ":
+ var t=$("saveTxt");if(t&&t.textContent!==text)t.textContent=text;
+ var st=$("statusSave"),_nxST=kind==="error"?"تعذر الحفظ":kind==="unsaved"?"غير محفوظ":
   kind==="saving"?"جارٍ الحفظ…":"محفوظ ✓";
+ if(st&&st.textContent!==_nxST)st.textContent=_nxST;
  try{if(typeof wsPaintBar==="function")wsPaintBar()}catch(e){}
 }
 function saveNow(){
