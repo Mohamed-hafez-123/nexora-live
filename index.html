@@ -1,60 +1,45 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<style id="nxNoFxCss">
-*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;
- box-shadow:none!important;text-shadow:none!important;will-change:auto!important;perspective:none!important;
- backface-visibility:visible!important;transform-style:flat!important}
-/* كل التدرجات والأنماط المتكررة اتشالت — لون واحد لكل سطح */
-*{background-image:none!important;background-repeat:no-repeat!important}
-html,body,#page-editor,#page-home,#page-projects,#page-results,.work,.edCol,.editorWrap,.resultsPane,
-.appCard,.card,.panel,.panelInner,.topbar,.bottomNav,.symBar,#tabs,.status,.monaco-editor,.monaco-editor-background,
-.monaco-editor .margin,.monaco-editor .scroll-decoration{background-color:#0b0d18!important}
-[style*="box-shadow"]{box-shadow:none!important}
+<style id="nxMonacoDiagCss">
+html{overflow:hidden!important;overscroll-behavior:none!important}
+body{overscroll-behavior:none!important}
+/* مفيش position:sticky جوه منطقة المحرر */
+#page-editor .gLine,#page-editor #bigView,#page-editor #nxTabTools,#page-editor #nxSymCustomBtn,
+#page-editor .monaco-editor .sticky-widget,#page-editor .monaco-editor .sticky-line-number{position:static!important}
 </style>
-<script id="nxNoFxJs">(function(){
- if(window.__nxNoFx)return; window.__nxNoFx=1;
- var inv={backdrop:0,filter:0,shadow:0,gradient:0,willchange:0,matrix3d:0,total:0};
- function scan(){
+<script id="nxMonacoDiag">(function(){
+ if(window.__nxMonacoDiag)return; window.__nxMonacoDiag={applied:false,found:false,at:0};
+ var OPTS={
+  minimap:{enabled:false},
+  smoothScrolling:false,
+  cursorBlinking:'solid',
+  renderLineHighlight:'none',
+  overviewRulerLanes:0,
+  hideCursorInOverviewRuler:true,
+  scrollBeyondLastLine:false,
+  renderWhitespace:'none',
+  renderControlCharacters:false,
+  occurrencesHighlight:'off',
+  selectionHighlight:false,
+  fixedOverflowWidgets:false
+ };
+ function apply(){
   try{
-   var all=document.querySelectorAll('body *');inv.total=all.length;
-   for(var i=0;i<all.length;i++){
-    var cs=getComputedStyle(all[i]);
-    if(cs.backdropFilter&&cs.backdropFilter!=='none')inv.backdrop++;
-    if(cs.filter&&cs.filter!=='none')inv.filter++;
-    if(cs.boxShadow&&cs.boxShadow!=='none')inv.shadow++;
-    if(cs.backgroundImage&&cs.backgroundImage.indexOf('gradient')>-1)inv.gradient++;
-    if(cs.willChange&&cs.willChange!=='auto')inv.willchange++;
-    if(cs.transform&&cs.transform.indexOf('matrix3d')===0){inv.matrix3d++;
-     try{all[i].style.transform='none'}catch(e){}
-    }
-   }
-  }catch(e){}
-  window.__nxNoFxInv=inv;
+   var ed=window.__proMonaco&&window.__proMonaco.editor;
+   if(!ed||typeof ed.updateOptions!=='function')return false;
+   ed.updateOptions(OPTS);
+   window.__nxMonacoDiag={applied:true,found:true,at:Date.now()};
+   return true;
+  }catch(e){return false}
  }
- function strip(){
-  try{
-   var all=document.querySelectorAll('body *');
-   for(var i=0;i<all.length;i++){
-    var el=all[i];var cs=getComputedStyle(el);
-    try{
-     if(cs.backgroundImage&&cs.backgroundImage.indexOf('gradient')>-1)el.style.setProperty('background-image','none','important');
-     if(cs.boxShadow&&cs.boxShadow!=='none')el.style.setProperty('box-shadow','none','important');
-     if(cs.filter&&cs.filter!=='none')el.style.setProperty('filter','none','important');
-     if(cs.backdropFilter&&cs.backdropFilter!=='none')el.style.setProperty('backdrop-filter','none','important');
-     if(cs.willChange&&cs.willChange!=='auto')el.style.setProperty('will-change','auto','important');
-     if(cs.transform&&cs.transform.indexOf('matrix3d')===0)el.style.setProperty('transform','none','important');
-    }catch(e){}
-   }
-  }catch(e){}
- }
- function boot(){strip();scan();setTimeout(function(){strip();scan()},1500);setTimeout(function(){strip();scan()},4000)}
- if(document.readyState==='complete')boot(); else window.addEventListener('load',boot);
+ var tries=0;
+ (function loop(){if(apply())return;if(++tries<120)setTimeout(loop,500)})();
  try{
   document.addEventListener('DOMContentLoaded',function(){
    var b=document.createElement('div');
-   b.textContent='DIAGNOSTIC-NOEFFECTS — بدون ظلال ولا blur ولا gradients ولا طبقات 3D';
-   b.style.cssText='position:fixed;top:0;inset-inline-start:0;z-index:99999;background:#0b6b00;color:#fff;font:700 12px/1.6 system-ui;padding:3px 10px;border-radius:0 0 8px 0;pointer-events:none';
+   b.textContent='DIAGNOSTIC-MONACO — إعدادات موناكو للحد الأدنى';
+   b.style.cssText='position:fixed;top:0;inset-inline-start:0;z-index:99999;background:#b58900;color:#111;font:700 12px/1.6 system-ui;padding:3px 10px;border-radius:0 0 8px 0;pointer-events:none';
    document.body.appendChild(b);
   });
  }catch(e){}
