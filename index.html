@@ -1,30 +1,25 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<style id="nxMonacoDiagCss">
+<style id="nxFinalCss">
 html{overflow:hidden!important;overscroll-behavior:none!important}
 body{overscroll-behavior:none!important}
-/* مفيش position:sticky جوه منطقة المحرر */
-#page-editor .gLine,#page-editor #bigView,#page-editor #nxTabTools,#page-editor #nxSymCustomBtn,
-#page-editor .monaco-editor .sticky-widget,#page-editor .monaco-editor .sticky-line-number{position:static!important}
+#page-editor .gLine,#page-editor #bigView,#page-editor #nxTabTools,#page-editor #nxSymCustomBtn{position:static!important}
+@media (max-width:699px){
+ html body.inEditor #work #resultsPane{display:none!important;width:0!important;min-width:0!important;flex:0 0 0!important;padding:0!important;border:0!important}
+ html body.inEditor #work #splitDivider{display:none!important;width:0!important;min-width:0!important}
+ html body.inEditor #work .edCol{flex:1 1 auto!important;width:100%!important;min-width:0!important}
+ html body.inEditor #work{display:block!important}
+}
 </style>
-<script id="nxMonacoDiag">(function(){
- if(window.__nxMonacoDiag)return; window.__nxMonacoDiag={applied:false,found:false,at:0};
- var OPTS={
-  minimap:{enabled:false},
-  smoothScrolling:false,
-  cursorBlinking:'solid',
-  renderLineHighlight:'none',
-  overviewRulerLanes:0,
-  hideCursorInOverviewRuler:true,
-  scrollBeyondLastLine:false,
-  renderWhitespace:'none',
-  renderControlCharacters:false,
-  occurrencesHighlight:'off',
-  selectionHighlight:false,
-  fixedOverflowWidgets:false
- };
- function apply(){
+<script id="nxFinalJs">(function(){
+ if(window.__nxFinal)return; window.__nxFinal=1;
+ /* 1) إعدادات موناكو للحد الأدنى من إعادة الرسم */
+ var OPTS={minimap:{enabled:false},smoothScrolling:false,cursorBlinking:'solid',renderLineHighlight:'none',
+  overviewRulerLanes:0,hideCursorInOverviewRuler:true,scrollBeyondLastLine:false,renderWhitespace:'none',
+  renderControlCharacters:false,occurrencesHighlight:'off',selectionHighlight:false,fixedOverflowWidgets:false};
+ window.__nxMonacoDiag={applied:false,found:false,at:0};
+ function applyMonaco(){
   try{
    var ed=window.__proMonaco&&window.__proMonaco.editor;
    if(!ed||typeof ed.updateOptions!=='function')return false;
@@ -33,13 +28,48 @@ body{overscroll-behavior:none!important}
    return true;
   }catch(e){return false}
  }
- var tries=0;
- (function loop(){if(apply())return;if(++tries<120)setTimeout(loop,500)})();
+ var t1=0;(function loop(){if(applyMonaco())return;if(++t1<120)setTimeout(loop,500)})();
+ /* 2) تخطيط الشاشات الضيقة */
+ var NARROW=699;
+ function enforce(){
+  try{
+   var p=document.getElementById('resultsPane'),d=document.getElementById('splitDivider'),
+       ed=document.querySelector('.edCol'),narrow=(window.innerWidth||document.documentElement.clientWidth||0)<=NARROW;
+   if(!p)return;
+   if(narrow){
+    p.style.setProperty('display','none','important');
+    p.style.setProperty('width','0','important');
+    p.style.setProperty('flex','0 0 0','important');
+    if(d){d.style.setProperty('display','none','important');d.style.setProperty('width','0','important')}
+    if(ed){ed.style.setProperty('flex','1 1 auto','important');ed.style.setProperty('width','100%','important')}
+   }else{
+    p.style.removeProperty('display');p.style.removeProperty('width');p.style.removeProperty('flex');
+    if(d){d.style.removeProperty('display');d.style.removeProperty('width')}
+    if(ed){ed.style.removeProperty('flex');ed.style.removeProperty('width')}
+   }
+  }catch(e){}
+ }
+ window.__nxDiagLayout=enforce;
+ document.addEventListener('DOMContentLoaded',enforce);
+ window.addEventListener('load',enforce);
+ window.addEventListener('resize',enforce);
+ var n=0,iv=setInterval(function(){enforce();if(++n>24)clearInterval(iv)},500);
+ /* 3) بانر الترقية «خد نسخة احتياطية» مش يظهر تلقائي على الشاشات الضيقة */
+ try{
+  var mo=new MutationObserver(function(){
+   try{
+    var b=document.getElementById('nxV3Banner');
+    if(b&&(window.innerWidth||document.documentElement.clientWidth||0)<=NARROW){b.parentNode&&b.parentNode.removeChild(b)}
+   }catch(e){}
+  });
+  mo.observe(document.documentElement,{childList:true,subtree:true});
+ }catch(e){}
+ /* 4) شارة واحدة */
  try{
   document.addEventListener('DOMContentLoaded',function(){
    var b=document.createElement('div');
-   b.textContent='DIAGNOSTIC-MONACO — إعدادات موناكو للحد الأدنى';
-   b.style.cssText='position:fixed;top:0;inset-inline-start:0;z-index:99999;background:#b58900;color:#111;font:700 12px/1.6 system-ui;padding:3px 10px;border-radius:0 0 8px 0;pointer-events:none';
+   b.textContent='DIAGNOSTIC-FINAL — موناكو + تخطيط';
+   b.style.cssText='position:fixed;top:0;inset-inline-start:0;z-index:99999;background:#f2c200;color:#111;font:800 12px/1.7 system-ui;padding:3px 10px;border-radius:0 0 8px 0;pointer-events:none';
    document.body.appendChild(b);
   });
  }catch(e){}
