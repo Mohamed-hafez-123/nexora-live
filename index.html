@@ -13,6 +13,19 @@
  window.__nxCleanState={markersBlocked:false,bracketsOff:false,plainDiagOff:false};
  var NOOPTS={
   automaticLayout:false,
+  fontSize:15,
+  lineHeight:23,
+  quickSuggestions:false,
+  suggestOnTriggerCharacters:false,
+  wordBasedSuggestions:'off',
+  acceptSuggestionOnEnter:'off',
+  snippetSuggestions:'none',
+  suggest:{showWords:false,preview:false,showSnippets:false,showStatusBar:false,insertMode:'insert'},
+  inlineSuggest:{enabled:false},
+  parameterHints:{enabled:false},
+  hover:{enabled:false},
+  lightbulb:{enabled:false},
+  codeLens:false,
   bracketPairColorization:{enabled:false},
   matchBrackets:'never',
   guides:{indentation:true,bracketPairs:false,bracketPairsHorizontal:false,highlightActiveBracketPair:false},
@@ -96,8 +109,65 @@
    if(ids.length){ed.deltaDecorations(ids,[])}
   }catch(e){}
  }
+ /* منع الكتابة على DOM بنفس القيمة */
+ try{
+  var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  if(d&&d.set&&!window.__nxHTMLGuard){
+   window.__nxHTMLGuard=1;
+   Object.defineProperty(Element.prototype,'innerHTML',{
+    get:d.get,
+    set:function(v){
+     try{if(this.innerHTML===v){window.__nxSameWrites=(window.__nxSameWrites||0)+1;return}}catch(e){}
+     return d.set.call(this,v);
+    },
+    configurable:true
+   });
+  }
+ }catch(e){}
+ /* كاتم updateOptions بنفس القيم */
+ window.__nxUO=0;
+ function wrapUO(){
+  try{
+   var ed=window.__proMonaco&&window.__proMonaco.editor;
+   if(!ed||ed.__nxUOWrapped)return;
+   ed.__nxUOWrapped=1;
+   var ou=ed.updateOptions.bind(ed),last='';
+   ed.updateOptions=function(o){
+    /* بندمج إعداداتنا فوق أي إعداد جاي من التطبيق، وبعدين لو الناتج نفسه نتخطى */
+    var merged={};
+    try{for(var k in (o||{}))merged[k]=o[k];for(var f in NOOPTS)merged[f]=NOOPTS[f]}catch(e){}
+    var sig='';
+    try{var ks=Object.keys(merged).sort(),norm={};ks.forEach(function(k){norm[k]=merged[k]});sig=JSON.stringify(norm)}catch(e){sig='?'}
+    if(sig===last)return;
+    last=sig;window.__nxUO++;
+    return ou(merged);
+   };
+  }catch(e){}
+ }
+ /* المحرر النصي المخفي ما يرسمش وهو مش ظاهر (موناكو شغال) */
+ try{
+  var _sh=window.scheduleHighlight;
+  if(typeof _sh==='function'&&!_sh.__nxGuarded){
+   window.scheduleHighlight=function(){
+    try{if(document.body.classList.contains('monacoOn'))return}catch(e){}
+    return _sh.apply(this,arguments);
+   };
+   window.scheduleHighlight.__nxGuarded=1;
+  }
+ }catch(e){}
+ /* عدّاد تغييرات DOM على صفحة المحرر */
+ window.__nxDOM=0;
+ function watchDom(){
+  try{
+   var host=document.getElementById('page-editor');
+   if(!host||host.__nxDomWatch)return;
+   host.__nxDomWatch=1;
+   var mo=new MutationObserver(function(l){window.__nxDOM+=l.length});
+   mo.observe(host,{childList:true,subtree:true,attributes:true,characterData:true});
+  }catch(e){}
+ }
  function loop(){
-  killMarkers();offBrackets();plainOff();stripDecos();queueLayout();
+  killMarkers();wrapUO();offBrackets();plainOff();stripDecos();queueLayout();watchDom();
   setTimeout(loop,400);
  }
  loop();
@@ -187,12 +257,12 @@
    sb=sl?(getComputedStyle(sl).display!=='none'?'Y':'n'):'-';
   }catch(e){}
   bar.textContent='DIAGNOSTIC-METER · L:'+C.layout+' R:'+C.resize+' VV:'+C.vv+' RO:'+C.ro+' AS:'+C.as+
-   ' AN:'+a.n+' INF:'+a.inf+' FR:'+frames+' raf:'+C.raf+
+   ' AN:'+a.n+' INF:'+a.inf+' UO:'+(window.__nxUO||0)+' DOM:'+(window.__nxDOM||0)+' FR:'+frames+' raf:'+C.raf+
    ' · rect:'+rw+'x'+rh+' sb:'+sb+' dpr:'+(window.devicePixelRatio||1)+' '+innerWidth+'x'+innerHeight+' s:'+(vv?vv.scale.toFixed(2):'-')+
    (a.names?(' · '+a.names):'');
-  window.__nxMeterLast={layout:C.layout,resize:C.resize,vv:C.vv,ro:C.ro,as:C.as,an:a.n,inf:a.inf,fr:frames,raf:C.raf,rectW:rw,rectH:rh,sb:sb,
+  window.__nxMeterLast={layout:C.layout,resize:C.resize,vv:C.vv,ro:C.ro,as:C.as,an:a.n,inf:a.inf,uo:(window.__nxUO||0),dom:(window.__nxDOM||0),fr:frames,raf:C.raf,rectW:rw,rectH:rh,sb:sb,
    dpr:window.devicePixelRatio,iw:innerWidth,ih:innerHeight,scale:vv?vv.scale:null,names:a.names};
-  C.layout=0;C.resize=0;C.vv=0;C.ro=0;C.as=0;C.raf=0;frames=0;
+  C.layout=0;C.resize=0;C.vv=0;C.ro=0;C.as=0;C.raf=0;frames=0;window.__nxDOM=0;
  }
  setInterval(tick,1000);
 })();</script>
@@ -11451,9 +11521,10 @@ formatCode=function(){
  toast("اتنسق كود Python يا بشمهندس ✨ — imports مترتبة ومسافات مظبوطة");
 };
 ta.addEventListener("input",function(){
- if(!pyIs())return;
- pyRefreshDiags(false);
-});
+  if(!pyIs())return;
+  clearTimeout(window.__nxPyDT);
+  window.__nxPyDT=setTimeout(function(){pyRefreshDiags(false)},350);
+ });
 ta.addEventListener("keyup",function(e){
  if(!pyIs())return;
  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Home","End"].indexOf(e.key)>-1){
@@ -23415,7 +23486,15 @@ saveNow=function(){
  return r;
 };
 /* الكتابة تحدّث عدّاد غير المحفوظ وشريط الأدوات */
-$("ta").addEventListener("input",function(){wsPaintBar()});
+$("ta").addEventListener("input",function(){
+  clearTimeout(window.__nxWsbT);
+  window.__nxWsbT=setTimeout(function(){
+   var sig="";
+   try{sig=(window.currentProject?currentProject.id:"")+"|"+((window.state&&state.file)||0)+"|"+(window.__nxSaveKind||"")+"|"+((typeof file==="function"&&file()&&file().code||"").length)}catch(e){}
+   if(sig===window.__nxWsbSig)return;
+   window.__nxWsbSig=sig;wsPaintBar();
+  },300);
+ });
 /* اختصارات الـ Workspace */
 document.addEventListener("keydown",function(e){
  var mod=e.ctrlKey||e.metaKey;
@@ -74545,7 +74624,7 @@ function syncChromeTiles(){
   }
  }
  function run(){patchMarkers();tuneEditor()}
- run();setInterval(run,700);
+ run(); /* DIAG: setInterval(run,700) اتشال */
 })();
 
 /* r16.81 — lists only re-render when their data changed, and a re-render never moves his scroll */
