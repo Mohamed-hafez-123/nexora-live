@@ -69792,7 +69792,7 @@ input[type=range]{height:44px}
 (function(){
 "use strict";
 var CFG_KEY="nexora-worker-v1";
-var DEFAULT_WORKER_URL="https://nexora-lab-api.mohamed-mahmoud-hafez-123.workers.dev";
+var DEFAULT_WORKER_URL="https://nexora-api.mohamed-mahmoud-hafez-123-2b8.workers.dev";
 var SESSION_KEY="nexora-worker-session-v1";
 var META_KEY="nexora-worker-sync-meta-v1";
 var PENDING_KEY="nexora-worker-oauth-pending-v1";
@@ -69981,7 +69981,7 @@ function errorText(error){
   return"جلسة Worker/GitHub محتاجة تسجيل دخول من جديد. شغلك المحلي محفوظ. "+msg;
  if(code==="github_scope_missing")return msg;
  if(code==="origin_not_allowed")
-  return"تسجيل دخول Worker لازم يتم من موقعك المنشور nexora-editor-d46.pages.dev، مش من كارت معاينة. "+msg;
+  return"تسجيل دخول Worker لازم يتم من موقع منشور مسموح ("+WORKER_APP_ORIGINS.join(" أو ")+")، مش من كارت معاينة. "+msg;
  return msg;
 }
 function api(path,options){
@@ -70073,11 +70073,25 @@ function sha256Base64Url(value){
   return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
  });
 }
+/* نطاقات التطبيق المسموح لها ببدء OAuth — لازم تطابق APP_ORIGINS على الـWorker */
+var WORKER_APP_ORIGINS=["https://mohamed-hafez-123.github.io","https://nexora-editor-d46.pages.dev"];
+function workerOriginAllowed(){
+ try{
+  if(WORKER_APP_ORIGINS.indexOf(location.origin)>-1)return true;
+  return location.hostname==="localhost"||location.hostname==="127.0.0.1";
+ }catch(e){return false}
+}
+function workerReturnTo(){
+ try{
+  if(location.hostname==="localhost"||location.hostname==="127.0.0.1")
+   return "http://"+location.host+location.pathname;
+  return location.origin+location.pathname;
+ }catch(e){return location.origin+"/"}
+}
 function login(){
  if(!normalizeWorkerUrl(cfg.url)){cfg.url=DEFAULT_WORKER_URL;uiState.draftUrl=cfg.url;saveCfg()}
- if(location.hostname!=="nexora-editor-d46.pages.dev"&&
-    location.hostname!=="localhost"&&location.hostname!=="127.0.0.1"){
-  setStatus("warn","تسجيل دخول Worker لازم يتم من موقعك المنشور nexora-editor-d46.pages.dev. افتحه هناك وسجل دخول GitHub بنفسك؛ متبعتش كلمة سر أو PIN أو توكن لحد.");
+ if(!workerOriginAllowed()){
+  setStatus("warn","تسجيل دخول Worker لازم يتم من موقع منشور مسموح ("+WORKER_APP_ORIGINS.join(" أو ")+"). افتحه هناك وسجل دخول GitHub بنفسك؛ متبعتش كلمة سر أو PIN أو توكن لحد.");
   setOutput("البطاقة دي تقدر تفحص health من هنا، لكن OAuth بيرجع لنطاق موقعك المسموح بس.");
   return;
  }
@@ -70088,7 +70102,7 @@ function login(){
    verifier:verifier,url:cfg.url,createdAt:Date.now()}))}catch(e){}
   return api("/auth/github/start",{method:"POST",auth:false,body:{
    browserChallenge:challenge,
-   returnTo:(location.hostname==="localhost"||location.hostname==="127.0.0.1"?"http://"+location.host+"/":"https://nexora-editor-d46.pages.dev/")
+   returnTo:workerReturnTo()
   }});
  }).then(function(data){
   setStatus("warn","بنحوّلك لـGitHub عشان توافق بنفسك على تسجيل الدخول…");
