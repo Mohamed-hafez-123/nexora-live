@@ -1,6 +1,86 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script id="nxMeter">(function(){
+ if(window.__nxMeter)return; window.__nxMeter=1;
+ var C={layout:0,resize:0,vv:0,ro:0,as:0,raf:0};
+ window.__nxMeterCounts=C;
+ /* 1) عدّ layout مع rAF-coalescing */
+ function wrapEd(ed){
+  if(!ed||ed.__nxMeterWrapped||typeof ed.layout!=='function')return false;
+  ed.__nxMeterWrapped=1;
+  var ol=ed.layout.bind(ed),pending=false,args=null;
+  ed.layout=function(){
+   C.layout++; args=arguments;
+   if(pending){C.raf++;return}
+   pending=true;
+   requestAnimationFrame(function(){pending=false;try{ol.apply(ed,args)}catch(e){}});
+  };
+  return true;
+ }
+ function hookMonaco(){
+  try{
+   if(window.monaco&&window.monaco.editor&&!window.monaco.editor.__nxMeterHook){
+    window.monaco.editor.__nxMeterHook=1;
+    var oc=window.monaco.editor.create;
+    window.monaco.editor.create=function(){var ed=oc.apply(this,arguments);try{wrapEd(ed)}catch(e){}return ed};
+   }
+   if(window.__proMonaco&&window.__proMonaco.editor)wrapEd(window.__proMonaco.editor);
+  }catch(e){}
+  setTimeout(hookMonaco,300);
+ }
+ hookMonaco();
+ /* 2) عدّ resize */
+ window.addEventListener('resize',function(){C.resize++},{passive:true});
+ try{if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){C.vv++},{passive:true})}catch(e){}
+ /* 3) عدّ ResizeObserver */
+ try{
+  var ORO=window.ResizeObserver;
+  window.ResizeObserver=function(cb){
+   C.ro++;
+   var wrapped=function(){C.ro++;return cb.apply(this,arguments)};
+   return new ORO(wrapped);
+  };
+ }catch(e){}
+ /* 5) عدّ applySplit */
+ try{
+  var oas=window.applySplit;
+  if(typeof oas==='function'){
+   window.applySplit=function(){C.as++;return oas.apply(this,arguments)};
+  }else{
+   setTimeout(function(){try{var f=window.applySplit;if(typeof f==='function'){window.applySplit=function(){C.as++;return f.apply(this,arguments)}}}catch(e){}},1500);
+  }
+ }catch(e){}
+ /* الشريط */
+ function mk(){
+  var d=document.createElement('div');d.id='nxMeterBar';
+  d.style.cssText='position:fixed;top:0;inset-inline:0;z-index:100000;background:#b00020;color:#fff;font:700 11px/1.5 ui-monospace,monospace;padding:2px 8px;text-align:center;pointer-events:none;direction:ltr';
+  document.body.appendChild(d);return d;
+ }
+ var bar=null;
+ document.addEventListener('DOMContentLoaded',function(){bar=mk();tick()});
+ function anims(){
+  try{
+   var a=document.getAnimations?document.getAnimations():[];
+   var inf=0,names=[];
+   a.forEach(function(x){var t=x.effect&&x.effect.getTiming?x.effect.getTiming():{};if(t.iterations===Infinity)inf++;if(x.animationName&&names.indexOf(x.animationName)<0)names.push(x.animationName)});
+   return {n:a.length,inf:inf,names:names.slice(0,3).join(',')};
+  }catch(e){return {n:0,inf:0,names:''}}
+ }
+ function tick(){
+  if(!bar){bar=document.getElementById('nxMeterBar');if(!bar)return}
+  var vv=window.visualViewport;
+  var a=anims();
+  bar.textContent='DIAGNOSTIC-METER · L:'+C.layout+' R:'+C.resize+' VV:'+C.vv+' RO:'+C.ro+' AS:'+C.as+
+   ' AN:'+a.n+' INF:'+a.inf+' raf:'+C.raf+
+   ' · dpr:'+(window.devicePixelRatio||1)+' '+innerWidth+'x'+innerHeight+' s:'+(vv?vv.scale.toFixed(2):'-')+
+   (a.names?(' · '+a.names):'');
+  window.__nxMeterLast={layout:C.layout,resize:C.resize,vv:C.vv,ro:C.ro,as:C.as,an:a.n,inf:a.inf,raf:C.raf,
+   dpr:window.devicePixelRatio,iw:innerWidth,ih:innerHeight,scale:vv?vv.scale:null,names:a.names};
+  C.layout=0;C.resize=0;C.vv=0;C.ro=0;C.as=0;C.raf=0;
+ }
+ setInterval(tick,1000);
+})();</script>
 <style id="nxFinalCss">
 html{overflow:hidden!important;overscroll-behavior:none!important}
 body{overscroll-behavior:none!important}
