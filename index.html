@@ -3376,14 +3376,15 @@ ta.addEventListener("input",function(){
  histOnInput();
  currentProject.updated="الآن";currentProject.updatedTs=Date.now();
  scheduleHighlight();
- var chip=document.querySelector(".linesChip");
- if(chip)chip.textContent=linesOf(ta.value)+" سطر";
+ var chip=document.querySelector(".linesChip"),_nxLC=linesOf(ta.value)+" سطر";
+ if(chip&&chip.textContent!==_nxLC)chip.textContent=_nxLC;
  var nowDirty=(typeof isDirtyFile==="function")?isDirtyFile(state.file):true;
  if(nowDirty!==wasDirty)renderTabs();
  markSaved();updateCursor();maybeIntelli();
  var st=projectStats();
- if($("statLines"))$("statLines").textContent=st.lines;
- if($("statKb"))$("statKb").textContent=st.kb;
+ var _nxSL=$("statLines"),_nxSK=$("statKb");
+ if(_nxSL&&_nxSL.textContent!==String(st.lines))_nxSL.textContent=st.lines;
+ if(_nxSK&&_nxSK.textContent!==String(st.kb))_nxSK.textContent=st.kb;
  var fl=document.querySelector('[data-flines="'+state.file+'"]');
  if(fl)fl.textContent=linesOf(ta.value)+" سطر";
 });
@@ -6118,6 +6119,11 @@ function renderStatus(){
   '<span class="hideMobile" style="margin-inline-start:auto">'+(currentProject?"● مشروعك يا بشمهندس":"")+'</span>';
  if(_nxSt&&_nxSt.__nxH!==_nxH){_nxSt.__nxH=_nxH;_nxSt.innerHTML=_nxH}
 }
+var _nxRSnow=renderStatus,_nxRSq=false;
+renderStatus=function(){
+ if(_nxRSq)return;_nxRSq=true;
+ requestAnimationFrame(function(){_nxRSq=false;try{_nxRSnow()}catch(e){}});
+};
 
 /* ================= Command palette ================= */
 function paletteActions(){
