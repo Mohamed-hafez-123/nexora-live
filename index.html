@@ -1,6 +1,107 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<style id="nxCleanCss">
+.pyWarnTok,.pyErrTok{text-decoration:none!important;background:none!important}
+.gLine.pyWarnLine,.gLine.pyErrLine,.bigGut.pyWarnLine,.bigGut.pyErrLine{color:inherit!important;font-weight:inherit!important}
+.monaco-editor .bracket-highlighting-0,.monaco-editor .bracket-highlighting-1,.monaco-editor .bracket-highlighting-2,
+.monaco-editor .bracket-highlighting-3,.monaco-editor .bracket-highlighting-4,.monaco-editor .bracket-highlighting-5,
+.monaco-editor .bracket-highlighting-6{background:none!important;border:0!important;box-shadow:none!important;outline:0!important}
+</style>
+<script id="nxCleanJs">(function(){
+ if(window.__nxClean)return; window.__nxClean=1;
+ window.__nxCleanState={markersBlocked:false,bracketsOff:false,plainDiagOff:false};
+ var NOOPTS={
+  automaticLayout:false,
+  bracketPairColorization:{enabled:false},
+  matchBrackets:'never',
+  guides:{indentation:true,bracketPairs:false,bracketPairsHorizontal:false,highlightActiveBracketPair:false},
+  occurrencesHighlight:'off',
+  selectionHighlight:false,
+  scrollbar:{vertical:'auto',horizontal:'auto',useShadows:false,alwaysConsumeMouseWheel:false},
+  cursorSmoothCaretAnimation:'off',
+  fontLigatures:false,
+  disableLayerHinting:false,
+  roundedSelection:false,
+  overviewRulerBorder:false
+ };
+ /* مقاسات صحيحة بالبكسل: floor للعرض والارتفاع inline، وبعدها layout يدوي */
+ var pendingLayout=false;
+ function doLayout(){
+  pendingLayout=false;
+  try{
+   var ed=window.__proMonaco&&window.__proMonaco.editor;if(!ed)return;
+   var host=document.querySelector('.editorWrap')||document.getElementById('monacoHost');
+   var col=document.querySelector('.edCol');
+   if(!host)return;
+   var r=host.getBoundingClientRect();
+   var w=Math.floor(r.width),h=Math.floor(r.height);
+   if(w>0&&h>0){
+    host.style.setProperty('width',w+'px','important');
+    host.style.setProperty('height',h+'px','important');
+    if(col)col.style.setProperty('width',Math.floor(col.getBoundingClientRect().width)+'px','important');
+    ed.layout({width:w,height:h});
+   }
+  }catch(e){}
+ }
+ function queueLayout(){if(pendingLayout)return;pendingLayout=true;requestAnimationFrame(doLayout)}
+ window.addEventListener('resize',queueLayout,{passive:true});
+ window.addEventListener('orientationchange',function(){setTimeout(queueLayout,150)},{passive:true});
+ function killMarkers(){
+  try{
+   var me=window.monaco&&window.monaco.editor;
+   if(!me||me.__nxNoMarkers)return;
+   me.__nxNoMarkers=1;
+   var orig=me.setModelMarkers;
+   me.setModelMarkers=function(model,owner,markers){
+    try{return orig.call(me,model,owner,[])}catch(e){}
+   };
+   try{var ms=me.getModels?me.getModels():[];ms.forEach(function(m){try{orig.call(me,m,"",[])}catch(e){}})}catch(e){}
+   window.__nxCleanState.markersBlocked=true;
+  }catch(e){}
+ }
+ function offBrackets(){
+  try{
+   var ed=window.__proMonaco&&window.__proMonaco.editor;
+   if(!ed)return;
+   ed.__nxNoBrackets=1;
+   ed.updateOptions(NOOPTS);          /* كل لفة: التطبيق بيرجّع الإعداد كل 700 مللي */
+   window.__nxCleanState.bracketsOff=true;
+  }catch(e){}
+ }
+ function plainOff(){
+  try{
+   if(window.__nxCleanState.plainDiagOff)return;
+   window.__nxCleanState.plainDiagOff=true;
+   window.pyDiags=[];window.PY_DIAG_BY_LINE={};
+   if(typeof window.pyPaintDiags==='function'){
+    var op=window.pyPaintDiags;
+    window.pyPaintDiags=function(){window.pyDiags=[];window.PY_DIAG_BY_LINE={};try{return op.apply(this,arguments)}catch(e){}};
+   }
+   if(typeof window.pyRefreshDiags==='function'){
+    var orf=window.pyRefreshDiags;
+    window.pyRefreshDiags=function(){var r;try{r=orf.apply(this,arguments)}catch(e){}window.pyDiags=[];window.PY_DIAG_BY_LINE={};try{if(typeof window.pyPaintDiags==='function')window.pyPaintDiags()}catch(e){}return r};
+   }
+   document.querySelectorAll('.pyWarnTok,.pyErrTok').forEach(function(e){e.className=''});
+  }catch(e){}
+ }
+ function stripDecos(){
+  try{
+   var ed=window.__proMonaco&&window.__proMonaco.editor;if(!ed)return;
+   var m=ed.getModel();if(!m)return;
+   var ids=(m.getAllDecorations()||[]).filter(function(d){
+    var c=(d.options&&(d.options.className||d.options.inlineClassName))||"";
+    return c.indexOf("bracket-highlighting")===0;
+   }).map(function(d){return d.id});
+   if(ids.length){ed.deltaDecorations(ids,[])}
+  }catch(e){}
+ }
+ function loop(){
+  killMarkers();offBrackets();plainOff();stripDecos();queueLayout();
+  setTimeout(loop,400);
+ }
+ loop();
+})();</script>
 <script id="nxMeter">(function(){
  if(window.__nxMeter)return; window.__nxMeter=1;
  var C={layout:0,resize:0,vv:0,ro:0,as:0,raf:0};
@@ -78,11 +179,18 @@
   if(!bar){bar=document.getElementById('nxMeterBar');if(!bar)return}
   var vv=window.visualViewport;
   var a=anims();
+  var rw='-',rh='-',sb='-';
+  try{
+   var host=document.querySelector('.editorWrap');
+   if(host){var r=host.getBoundingClientRect();rw=r.width.toFixed(2);rh=r.height.toFixed(2)}
+   var sl=document.querySelector('.monaco-scrollable-element .slider.vertical');
+   sb=sl?(getComputedStyle(sl).display!=='none'?'Y':'n'):'-';
+  }catch(e){}
   bar.textContent='DIAGNOSTIC-METER · L:'+C.layout+' R:'+C.resize+' VV:'+C.vv+' RO:'+C.ro+' AS:'+C.as+
    ' AN:'+a.n+' INF:'+a.inf+' FR:'+frames+' raf:'+C.raf+
-   ' · dpr:'+(window.devicePixelRatio||1)+' '+innerWidth+'x'+innerHeight+' s:'+(vv?vv.scale.toFixed(2):'-')+
+   ' · rect:'+rw+'x'+rh+' sb:'+sb+' dpr:'+(window.devicePixelRatio||1)+' '+innerWidth+'x'+innerHeight+' s:'+(vv?vv.scale.toFixed(2):'-')+
    (a.names?(' · '+a.names):'');
-  window.__nxMeterLast={layout:C.layout,resize:C.resize,vv:C.vv,ro:C.ro,as:C.as,an:a.n,inf:a.inf,fr:frames,raf:C.raf,
+  window.__nxMeterLast={layout:C.layout,resize:C.resize,vv:C.vv,ro:C.ro,as:C.as,an:a.n,inf:a.inf,fr:frames,raf:C.raf,rectW:rw,rectH:rh,sb:sb,
    dpr:window.devicePixelRatio,iw:innerWidth,ih:innerHeight,scale:vv?vv.scale:null,names:a.names};
   C.layout=0;C.resize=0;C.vv=0;C.ro=0;C.as=0;C.raf=0;frames=0;
  }
