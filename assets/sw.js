@@ -12,11 +12,10 @@
 */
 var CACHE = "nexora-lab-pwa-v6"; /* r17.20 — v5 كان فيه نسخة قديمة من index.html */
 var CORE = [
-  "./manifest.webmanifest",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./favicon.svg",
+  "./assets/manifest.webmanifest",
+  "./assets/manifest.json",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
   "./favicon.ico"
 ];
 
