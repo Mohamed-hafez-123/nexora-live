@@ -2,12 +2,16 @@
 /* Nexora Lab — service worker التثبيت والفتح السريع.
    على رابط النشر بيتحط في الجذر جنب index.html (sw.js)
    فيتحكم في الصفحة كلها، وجوه الكارت بيشتغل من assets/.
-   الصفحة نفسها شبكة أولاً عشان أي نسخة جديدة منشورة
-   توصل على طول، والكاش بديل بس لو النت قطع.
-   كاش Pyodide ومحركات التشغيل ما بيتمسش هنا أبداً. */
-var CACHE = "nexora-lab-pwa-v5"; /* r17.19 — نسخة جديدة عشان كاش v4 الملوّث يتمسح */
+
+   r17.20 — استراتيجية جديدة ضد الكاش القديم:
+   - الصفحة (HTML) شبكة أولاً دايماً، وبطلب بيتعدّى كاش المتصفح نفسه
+     (cache: "reload")، والكاش بديل بس لو الشبكة وقعت فعلاً.
+   - الـHTML ما بيتخزنش ولا بيتقدّم كأنه ملف أصول أبداً.
+   - كاش جديد v6، وكل كاشات nexora القديمة بتتمسح في activate.
+   - ملفات المحركات (Pyodide/Monaco/TypeScript/pglite) شبكة على طول.
+*/
+var CACHE = "nexora-lab-pwa-v6"; /* r17.20 — v5 كان فيه نسخة قديمة من index.html */
 var CORE = [
-  "../index.html",
   "./manifest.webmanifest",
   "./manifest.json",
   "./icon-192.png",
@@ -30,18 +34,27 @@ self.addEventListener("install", function (event) {
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
+      /* كل كاشات Nexora القديمة بتتمسح — مفيش استثناء.
+         أي كاش مش بتاعنا (مثلاً بتاع إضافة تانية على نفس الأصل) بيتمسك. */
       return Promise.all(keys.map(function (key) {
-        /* بنمسح كاشاتنا القديمة بس، وكاش Pyodide يفضل زي ما هو */
-        return (key.indexOf("nexora-lab-pwa-") === 0 && key !== CACHE)
+        return (key !== CACHE && /^nexora/i.test(key))
           ? caches.delete(key) : null;
       }));
-    }).then(function () { return self.clients.claim(); })
+    }).then(function () {
+      return self.clients.claim();
+    }).then(function () {
+      /* نقول لأي صفحة مفتوحة إن فيه نسخة جديدة اتثبتت */
+      return self.clients.matchAll({ type: "window", includeUncontrolled: true })
+        .then(function (list) {
+          list.forEach(function (c) {
+            try { c.postMessage({ type: "NEXORA_SW_UPDATED", cache: CACHE }); } catch (e) {}
+          });
+        });
+    })
   );
 });
 
-/* r17.19 — الحماية: ممنوع أي رد HTML يتخزن أو يتقدّم كأنه ملف أصول.
-   ده اللي سمّم الكاش قبل كده: صفحات Pages بترجّع index.html بـ200 على
-   أي مسار مش موجود، والـworker كان بيخزنه ويقدّمه للأبد. */
+/* الحماية: ممنوع أي رد HTML يتخزن أو يتقدّم كأنه ملف أصول. */
 var ENGINE_ASSET = /\/assets\/(pyodide|monaco|typescript|pglite)\//;
 function nxIsHtml(res){
   try{ return String((res&&res.headers&&res.headers.get("content-type"))||"").toLowerCase().indexOf("text/html")>-1; }
@@ -55,18 +68,20 @@ self.addEventListener("fetch", function (event) {
   /* المزامنة وPyodide والخطوط وكل الخارجي: شبكة على طول */
   if (url.origin !== self.location.origin) return;
 
+  /* التنقّل (فتح الصفحة): شبكة أولاً، وبطلب بيتعدّى كاش المتصفح.
+     الكاش بديل بس لو الشبكة فشلت فعلاً. */
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: "reload" }).then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
           caches.open(CACHE).then(function (cache) {
-            cache.put("../index.html", copy).catch(function () {});
+            cache.put("shell.html", copy).catch(function () {});
           });
         }
         return res;
       }).catch(function () {
-        return caches.match("../index.html").then(function (hit) {
+        return caches.match("shell.html").then(function (hit) {
           return hit || new Response(
             "<!doctype html><html lang=\"ar\" dir=\"rtl\">" +
             "<meta charset=\"utf-8\">" +
@@ -84,8 +99,7 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* ملفات المحركات (Pyodide/Monaco/TypeScript/pglite): شبكة على طول،
-     لا قراءة من كاش ولا كتابة فيه — دي أكتر حاجة اتسممت قبل كده. */
+  /* ملفات المحركات: شبكة على طول، لا قراءة من كاش ولا كتابة فيه. */
   if (ENGINE_ASSET.test(url.pathname)) {
     event.respondWith(fetch(req).catch(function () {
       return new Response("", { status: 504, statusText: "offline" });
@@ -93,6 +107,22 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
+  /* أي HTML بيتطلب بأي شكل تاني: شبكة أولاً برضه، ومش بيتخزن. */
+  var looksHtml = req.destination === "document" ||
+    /\/$|\.html?$/i.test(url.pathname);
+
+  if (looksHtml) {
+    event.respondWith(
+      fetch(req, { cache: "reload" }).catch(function () {
+        return caches.match("shell.html").then(function (hit) {
+          return hit || new Response("", { status: 504, statusText: "offline" });
+        });
+      })
+    );
+    return;
+  }
+
+  /* أصول ثابتة (JS/CSS/صور): كاش أولاً مع تحديث في الخلفية. */
   event.respondWith(
     caches.match(req).then(function (cached) {
       if (cached && nxIsHtml(cached)) {
