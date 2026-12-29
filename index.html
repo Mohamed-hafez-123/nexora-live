@@ -70136,8 +70136,10 @@ function login(){
  uiState.busy=true;paintCard();
  var verifier=randomVerifier();
  sha256Base64Url(verifier).then(function(challenge){
-  try{sessionStorage.setItem(PENDING_KEY,JSON.stringify({
-   verifier:verifier,url:cfg.url,createdAt:Date.now()}))}catch(e){}
+  var pendingRec={verifier:verifier,url:cfg.url,createdAt:Date.now()};
+  try{sessionStorage.setItem(PENDING_KEY,JSON.stringify(pendingRec))}catch(e){}
+  /* نسخة localStorage: لو الرجوع حصل في تاب/سياق تاني، sessionStorage بيبقى فاضي */
+  try{localStorage.setItem(PENDING_KEY+"-ls",JSON.stringify(pendingRec))}catch(e){}
   return api("/auth/github/start",{method:"POST",auth:false,body:{
    browserChallenge:challenge,
    returnTo:workerReturnTo()
@@ -70149,6 +70151,15 @@ function login(){
   uiState.busy=false;workerLoginError(error);
  });
 }
+function workerCallbackErrorText(code){
+ var c=S(code);
+ if(c==="bad_state")return"الرجوع من GitHub مش مطابق للطلب اللي بدأناه. اضغط «الدخول بـ GitHub» تاني.";
+ if(c==="bad_verification_code")return"GitHub رفض الكود (ممكن يكون استُخدم قبل كده). اضغط الدخول تاني.";
+ if(c==="access_denied")return"انت لغيت الموافقة على GitHub. مفيش حاجة اتغيرت.";
+ if(c==="exchange_failed"||c==="no_token")return"تعذر إكمال تسجيل الدخول مع GitHub. جرّب تاني.";
+ if(c==="github_user_failed")return"GitHub رجّع بيانات حساب ناقصة. جرّب تاني.";
+ return"تسجيل الدخول ما كملش: "+c;
+}
 function handleCallback(){
  if(!location.hash||location.hash.length<2)return;
  var params=new URLSearchParams(location.hash.slice(1));
@@ -70157,13 +70168,20 @@ function handleCallback(){
  if(!code&&!oauthError)return;
  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
  if(oauthError){
-  setStatus("err","GitHub ما كملش تسجيل الدخول: "+oauthError+". شغلك المحلي محفوظ.");
+  workerLoginError({message:workerCallbackErrorText(oauthError)});
   return;
  }
  var pending=null;
  try{pending=JSON.parse(sessionStorage.getItem(PENDING_KEY)||"null")}catch(e){}
  if(!pending||!pending.verifier||!pending.url){
-  setStatus("err","رجعنا من GitHub لكن ربط المتصفح ضاع. ابدأ تسجيل الدخول من جديد من نفس المتصفح.");
+  try{pending=JSON.parse(localStorage.getItem(PENDING_KEY+"-ls")||"null")}catch(e){}
+ }
+ if(!pending||!pending.verifier||!pending.url){
+  workerLoginError({message:"رجعنا من GitHub لكن ربط المتصفح ضاع. اضغط «الدخول بـ GitHub» تاني من نفس المتصفح."});
+  return;
+ }
+ if(pending.createdAt&&(Date.now()-pending.createdAt)>15*60*1000){
+  workerLoginError({message:"رجعنا من GitHub بعد أكثر من 15 دقيقة، والربط انتهت صلاحيته. اضغط الدخول تاني."});
   return;
  }
  cfg.url=normalizeWorkerUrl(pending.url)||cfg.url;uiState.draftUrl=cfg.url;saveCfg();
@@ -70175,13 +70193,14 @@ function handleCallback(){
   saveSession();
   nameState=loadDisplayName();suggestDisplayName(data.user);
   try{sessionStorage.removeItem(PENDING_KEY)}catch(e){}
+  try{localStorage.removeItem(PENDING_KEY+"-ls")}catch(e){}
   setStatus("ok","سجلت دخول Worker بـGitHub ✓ حسابك "+(data.user&&data.user.login||"")+
    ". بنزامن مشاريعك وإعداداتك من غير أسرار .env.");
   toastSafe("أهلاً بيك يا بشمهندس، Worker اتربط بحساب GitHub ✓");
   uiState.busy=false;paintCard();
   return syncNow(true);
  }).catch(function(error){
-  uiState.busy=false;setStatus("err",errorText(error));paintCard();
+  uiState.busy=false;workerLoginError(error);
  });
 }
 function logout(){
