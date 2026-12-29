@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var KEEP = "nexora-lab-pwa-v3";
+  var KEEP = "nexora-lab-pwa-v6";
   var OLD = [/^nexora-shell-/, /^nexora-vendor-/, /^nexora-.*-v\d+$/];
 
   function isOld(key) {
