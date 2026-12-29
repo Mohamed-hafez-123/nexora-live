@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://gcore.jsdelivr.net https://unpkg.com https://docs.opencv.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net https://gcore.jsdelivr.net; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' blob: data: https:; media-src 'self' blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self' https://github.com">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script id="nxNoLog">(function(){try{var n=function(){};console.log=n;console.debug=n;console.info=n}catch(e){}})();</script>
 <style id="nxCleanCss">
 .pyWarnTok,.pyErrTok{text-decoration:none!important;background:none!important}
 .gLine.pyWarnLine,.gLine.pyErrLine,.bigGut.pyWarnLine,.bigGut.pyErrLine{color:inherit!important;font-weight:inherit!important}
@@ -16448,8 +16451,9 @@ window.NexoraBig={
    بتتحفظ كمشروع منفصل ونسخة السحابة بتنزل مكانها، وانت تختار.
    وضع الضيف زي ما هو: حفظ محلي على الجهاز من غير أي حساب.
    ===================================================================== */
-var SB_URL="https://giulbepopzghtzvqaudt.supabase.co";
-var SB_KEY="sb_publishable_oLJMfrkc2P1Qsz5JC9KSJg_yCDpyAlr";
+/* الحساب على Worker — مفيش عنوان ولا مفتاح Supabase في الكود */
+var SB_URL="";
+var SB_KEY="";
 var SB_SESSION_KEY="nexora-sb-session-v1";
 var SB_PKCE_KEY="nexora-sb-pkce-v1";
 var SB_TOMB_KEY="nexora-sb-tombstones-v1";
@@ -37392,7 +37396,7 @@ function toastSafe(msg){if(typeof toast==="function")toast(msg)}
 
 var CFG_KEY="nexora-server-v1";
 /* الـWorker الحي اللي محمد اختاره (عنوان عام بس، مفيش أي مفتاح هنا) */
-var NX_WORKER_URL="https://nexora-lab-api.mohamed-mahmoud-hafez-123.workers.dev";
+var NX_WORKER_URL="https://nexora-api.mohamed-mahmoud-hafez-123-2b8.workers.dev";
 var cfg={url:NX_WORKER_URL,lspEnabled:false};
 try{
  var rawCfg=localStorage.getItem(CFG_KEY);
@@ -37628,7 +37632,7 @@ var ENV_TEMPLATE=[
 "PUBLIC_URL=https://YOUR-SERVER.example.com",
 "APP_URL=https://nexora-editor-d46.pages.dev",
 "APP_ORIGINS=https://nexora-editor-d46.pages.dev",
-"SUPABASE_URL=https://giulbepopzghtzvqaudt.supabase.co",
+"SUPABASE_URL=replace-with-your-supabase-url",
 "SUPABASE_ANON_KEY=replace-with-publishable-or-anon-key",
 "SUPABASE_SERVICE_ROLE_KEY=replace-with-service-role-key",
 "GITHUB_CLIENT_ID=replace-with-github-oauth-client-id",
@@ -37662,7 +37666,7 @@ function serverCardHTML(){
   "<div class='nxOut' id='nxServerStatus' role='status'>"+E(serverStatusText())+"</div>"+
   "<label class='fieldLabel' for='nxServerUrl'>رابط السيرفر بعد نشره</label>"+
   "<div class='nxRow'><input class='nxInp' id='nxServerUrl' dir='ltr' "+
-  "inputmode='url' autocomplete='url' placeholder='https://nexora-lab-api.mohamed-mahmoud-hafez-123.workers.dev' value='"+
+  "inputmode='url' autocomplete='url' placeholder='https://nexora-api.mohamed-mahmoud-hafez-123-2b8.workers.dev' value='"+
   E(cfg.url)+"'>"+
   "<button class='btn primary' id='nxServerSave'>احفظ واختبر</button>"+
   "<button class='btn' id='nxServerTest'>اختبر الاتصال</button></div>"+
@@ -37672,7 +37676,7 @@ function serverCardHTML(){
   (githubConnected?"<button class='btn' id='nxGithubOAuthOff'>افصل GitHub OAuth</button>":"")+
   "<button class='btn' id='nxLspToggle' aria-pressed='"+(cfg.lspEnabled?"true":"false")+"'>"+
   (cfg.lspEnabled?"LSP الخارجي: شغال ✓":"شغّل LSP الخارجي")+"</button>"+
-  "<a class='btn' href='assets/nexora-full-ide-backend.zip' download='nexora-full-ide-backend.zip' style='text-decoration:none'>"+
+  "<span class='btn' style='text-decoration:none;opacity:.6'>"+
   "نزّل حزمة Docker/LSP الاختيارية</a></div>"+
   "<div class='nxRow'>"+
   "<select class='nxSel' id='nxServerTestLang' aria-label='لغة اختبار LSP'>"+
@@ -59557,7 +59561,7 @@ function paintFullIdeCard(card){
   '<button class="btn primary" id="nxTestClock">▶ اختبار ساعة Tkinter</button>'+
   '<button class="btn" id="nxTestWidgets">▶ اختبار Widgets</button>'+
   '<button class="btn" id="nxVuePreview">◧ معاينة Vue</button>'+
-  '<a class="btn green" href="assets/nexora-full-ide-backend.zip" download>⬇ حزمة Docker الاختيارية للبيئة البعيدة</a>'+
+  '<span class="btn" style="opacity:.6">حزمة Docker الاختيارية مش منشورة على الموقع</span>'+
   "</div>"+
   '<div id="nxFullIdeTestHost"></div>'+
   '<div id="nxFullIdeOut" role="status">'+E(cfg.url?
@@ -65778,7 +65782,7 @@ async function runBatch43(out){
   var src=srcText();
   var marker="data:application/octet-stream;base64,"+"UEsDB";
   assert(src.indexOf(marker)===-1,"لسه فيه ZIP مضمّن base64 في المصدر");
-  assert(src.indexOf("assets/nexora-full-ide-backend.zip")>-1,
+  assert(src.indexOf("href=\"assets/nexora-full-ide-backend.zip\"")===-1,
    "رابط حزمة Backend الحالية مفقود");
   return "التنزيل من assets الحالي، والمصدر أخف بحوالي 164KB";
  });
