@@ -1,0 +1,88 @@
+/* Nexora AI Engineering — أنماط مقيّدة ببادئة nxai فقط */
+.nxai-root{position:fixed;inset:0;z-index:2147482000;display:none;flex-direction:column;
+  background:#0b0d1f;color:#e9ecf5;font-family:"Cairo","Noto Sans Arabic",system-ui,sans-serif;
+  direction:rtl;font-size:14px;line-height:1.6}
+.nxai-root[data-open="1"]{display:flex}
+@media(min-width:700px){
+  .nxai-root{inset:0 0 0 auto;left:auto;right:0;width:52vw;max-width:780px;
+    border-right:1px solid #2a3050;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  html.nxai-open #nxai-root{display:flex}
+}
+.nxai-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px;background:linear-gradient(90deg,#111634,#0b0d1f);border-bottom:1px solid #232a4a;flex:0 0 auto}
+.nxai-brand{display:flex;align-items:center;gap:8px}
+.nxai-logo{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+  border-radius:9px;background:linear-gradient(135deg,#e8bd3a,#3d7ca8);color:#0b0d1f;font-weight:800;font-size:13px}
+.nxai-title{font-weight:700;font-size:15px;letter-spacing:.2px}
+.nxai-head-actions{display:flex;gap:6px}
+.nxai-icon{width:34px;height:34px;border-radius:10px;border:1px solid #2a3050;background:#151a35;
+  color:#e9ecf5;font-size:19px;line-height:1;cursor:pointer}
+.nxai-icon:hover{background:#1d2445}
+.nxai-main{display:flex;flex:1 1 auto;min-height:0}
+.nxai-rail{flex:0 0 172px;overflow-y:auto;background:#0e1229;border-left:1px solid #1e2444;padding:8px}
+.nxai-nav{display:block;width:100%;text-align:right;background:transparent;border:0;border-radius:9px;
+  padding:7px 9px;color:#b9c0d4;cursor:pointer;margin-bottom:2px}
+.nxai-nav b{display:block;font-size:12.5px;font-weight:600;color:#dfe4f2;direction:ltr;text-align:right;unicode-bidi:isolate}
+.nxai-nav i{display:block;font-size:11px;font-style:normal;color:#7d869e}
+.nxai-nav:hover{background:#151a35}
+.nxai-nav.on{background:#1b2145;box-shadow:inset -3px 0 0 #e8bd3a}
+.nxai-body{flex:1 1 auto;overflow-y:auto;padding:12px;min-width:0}
+@media(max-width:699px){
+  .nxai-main{flex-direction:column}
+  .nxai-rail{flex:0 0 auto;max-height:24vh;border-left:0;border-bottom:1px solid #1e2444}
+  .nxai-nav{display:inline-block;width:auto;margin:2px;padding:5px 8px}
+  .nxai-nav b{font-size:11.5px}
+  .nxai-nav i{display:none}
+  .nxai-body{padding:10px}
+}
+.nxai-card{background:#111634;border:1px solid #232a4a;border-radius:12px;padding:11px 12px;margin-bottom:10px}
+.nxai-card h3{margin:0 0 8px;font-size:14px;color:#fff}
+.nxai-card p{margin:0 0 8px;color:#b9c0d4;font-size:13px}
+.nxai-dim{color:#7d869e;font-size:12px}
+.nxai-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.nxai-inp,.nxai-sel,.nxai-ta{max-width:100%;background:#0b0f24;border:1px solid #2a3050;border-radius:9px;color:#e9ecf5;
+  padding:8px 10px;font-family:inherit;font-size:13px;min-width:0;flex:1 1 160px}
+.nxai-ta{width:100%;min-height:88px;resize:vertical;direction:ltr;text-align:left;font-family:"DejaVu Sans Mono",monospace;font-size:12px}
+.nxai-ta.rtl{direction:rtl;text-align:right;font-family:inherit;font-size:13px}
+.nxai-btn{border:1px solid #2a3050;background:#1a2044;color:#e9ecf5;border-radius:9px;padding:8px 13px;
+  font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.nxai-btn:hover{background:#232a55}
+.nxai-btn.primary{background:linear-gradient(135deg,#e8bd3a,#d9a41f);color:#151600;border-color:#e8bd3a;font-weight:700}
+.nxai-btn.primary:hover{filter:brightness(1.06)}
+.nxai-btn.ghost{background:transparent}
+.nxai-btn:disabled{opacity:.5;cursor:not-allowed}
+.nxai-out{background:#080b1c;border:1px solid #1e2444;border-radius:10px;padding:10px;
+  font-family:"DejaVu Sans Mono",monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;
+  direction:ltr;text-align:left;max-height:260px;overflow:auto;color:#cfe3ff}
+.nxai-out.rtl{direction:rtl;text-align:right;font-family:inherit;font-size:13px;color:#dfe4f2;unicode-bidi:plaintext}
+.nxai-msg{background:#151a35;border:1px solid #232a4a;border-radius:10px;padding:9px 11px;margin-bottom:8px}
+.nxai-msg.me{background:#1b2547;border-color:#2c3a6b}
+.nxai-msg b{display:block;font-size:11px;color:#8fa0c4;margin-bottom:4px}
+.nxai-msg .body{white-space:pre-wrap;word-break:break-word;font-size:13.5px}
+.nxai-chat{max-height:44vh;overflow-y:auto;margin-bottom:10px}
+.nxai-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.nxai-kv>div{background:#0b0f24;border:1px solid #1e2444;border-radius:10px;padding:8px;text-align:center}
+.nxai-kv b{display:block;font-size:16px;color:#e8bd3a}
+.nxai-kv span{font-size:11px;color:#8fa0c4}
+.nxai-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid #2a3050}
+.nxai-badge.ok{background:#12341f;border-color:#1e6b3a;color:#7ee2a1}
+.nxai-badge.part{background:#3a2f10;border-color:#7a6117;color:#e8cf7a}
+.nxai-badge.no{background:#33151a;border-color:#7a2430;color:#f0a3ad}
+.nxai-list{margin:0;padding-right:18px}
+.nxai-list li{margin-bottom:4px;font-size:12.5px;color:#c6cde0}
+.nxai-toast{position:absolute;bottom:14px;right:14px;left:14px;background:#1b2145;border:1px solid #3a4470;
+  border-radius:10px;padding:9px 12px;font-size:13px;transition:opacity .4s;z-index:5}
+.nxai-toast.out{opacity:0}
+.nxai-entry{display:inline-flex;align-items:center;gap:5px;margin-inline-start:6px;padding:4px 10px;
+  border-radius:999px;border:1px solid #e8bd3a55;background:#e8bd3a1a;color:#f0d67a;font:inherit;font-size:12px;cursor:pointer}
+.nxai-entry-float{position:fixed;bottom:16px;left:16px;z-index:2147481000;background:#1b2145;color:#f0d67a;
+  padding:10px 14px;border-radius:999px;border:1px solid #e8bd3a66;font:inherit;font-size:13px;cursor:pointer}
+.nxai-entry-dot{font-size:13px}
+.nxai-loading{padding:24px;text-align:center;color:#8fa0c4}
+.nxai-tag{font-size:11px;padding:1px 7px;border-radius:6px;background:#1b2145;color:#9fb0d6;margin-inline-start:6px;direction:ltr;unicode-bidi:isolate}
+.nxai-bar{height:8px;border-radius:6px;background:#0b0f24;border:1px solid #1e2444;overflow:hidden;margin:6px 0}
+.nxai-bar>i{display:block;height:100%;background:linear-gradient(90deg,#3d7ca8,#e8bd3a)}
+.nxai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.nxai-chip{background:#0b0f24;border:1px solid #1e2444;border-radius:10px;padding:8px;font-size:12px;color:#c6cde0}
+.nxai-chip b{display:block;color:#fff;font-size:12.5px;direction:ltr;text-align:right;unicode-bidi:isolate}
+.nxai-warn{background:#2a1f0c;border:1px solid #7a6117;color:#e8cf7a;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:8px}
