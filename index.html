@@ -17241,6 +17241,11 @@ function cloudHandleCallback(){
 function cloudAccountCardHTML(){
  var head='<section class="setCard" id="cloudCard">'+
   '<h3>حسابك وحفظك السحابي</h3>';
+ var _err=(window.__nxAccountError&&window.__nxAccountError.msg)||"";
+ var _heal=window.__nxWorkerHealed?"اتصلح عنوان السيرفر تلقائيًا ✓ — اضغط الدخول تاني":"";
+ var tail='<div id="cloudAuthErr" style="margin-top:10px;color:#e06a6a;font-size:13px;line-height:1.7;display:'+
+  (_err?"block":"none")+'">'+esc(_err)+'</div>'+
+  (_heal?'<p style="margin-top:8px;color:#1d9e4b;font-size:12.5px">'+esc(_heal)+'</p>':'');
  var st=null;
  try{st=window.NexoraWorkerBackend&&window.NexoraWorkerBackend.state?window.NexoraWorkerBackend.state():null}catch(e){st=null}
  var user=st&&st.user?st.user:null;
@@ -17258,7 +17263,7 @@ function cloudAccountCardHTML(){
    '<div class="backupRow">'+
    '<button class="bigBtn primary" id="cloudSyncBtn" style="min-height:48px;font-size:14px">↻ مزامنة وحفظ الآن</button>'+
    '<button class="bigBtn ghost" id="cloudSignOutBtn" style="min-height:48px;font-size:14px">تسجيل الخروج</button>'+
-   '</div></section>';
+   '</div>'+tail+'</section>';
  }
  return head+
   '<p>انت شغال كضيف دلوقتي ومشاريعك محفوظة على الجهاز ده بس. '+
@@ -17269,7 +17274,7 @@ function cloudAccountCardHTML(){
   '</div>'+
   '<p style="margin-top:12px">الدخول بيفتح صفحة GitHub الرسمية عشان توافق بنفسك. '+
   'لو الصفحة ما فتحتش، افتح رابط المحرر الدائم في متصفحك وسجّل دخول من هناك.</p>'+
-  '</section>';
+  tail+'</section>';
 }
 function cloudBindAccountCard(){
  var gh=$("cloudGithubBtn");
@@ -70087,11 +70092,45 @@ function workerReturnTo(){
   return location.origin+location.pathname;
  }catch(e){return location.origin+"/"}
 }
+function workerLoginError(error){
+ var msg="";
+ try{msg=errorText(error)}catch(e){msg=String((error&&error.message)||error||"")}
+ try{window.__nxAccountError={msg:msg,at:Date.now()}}catch(e){}
+ try{if(typeof toast==="function")toast(msg)}catch(e){}
+ try{var box=document.getElementById("cloudAuthErr");
+  if(box){box.textContent=msg;box.style.display="block"}}catch(e){}
+ try{setStatus("err",msg);paintCard()}catch(e){}
+}
+/* تصحيح ذاتي: عنوان Worker قديم محفوظ في localStorage بيتصحّح لوحده */
+function healWorkerUrl(){
+ var saved=normalizeWorkerUrl(cfg.url);
+ if(!saved||saved===DEFAULT_WORKER_URL)return Promise.resolve(false);
+ var probe=saved.replace(/\/+$/,"")+"/health";
+ return fetch(probe,{method:"GET",cache:"no-store"})
+  .then(function(r){return r.text().then(function(t){
+    /* لازم يكون هو الـWorker بتاعنا بالاسم، مش أي Worker قديم بيرد 200 */
+    var j=null;try{j=JSON.parse(t)}catch(e){j=null}
+    if(r.ok&&j&&j.ok===true&&j.service==="nexora-api")return false;
+    throw new Error("not-our-worker "+(j&&j.service||r.status));})})
+  .catch(function(){
+   cfg.url=DEFAULT_WORKER_URL;uiState.draftUrl=cfg.url;saveCfg();
+   /* لازم خانة الرابط تتحدّث كمان، وإلا healthCheck بيقرا القيمة القديمة
+      من الخانة ويكتبها فوق cfg.url تاني */
+   try{var inp=document.getElementById("nxWorkerUrl");if(inp)inp.value=cfg.url}catch(e){}
+   try{paintCard()}catch(e){}
+   try{window.__nxWorkerHealed={from:saved,at:Date.now()}}catch(e){}
+   try{setStatus("warn","اتصلح عنوان السيرفر تلقائيًا — بنكلم الـWorker الجديد.")}catch(e){}
+   try{var box=document.getElementById("cloudAuthErr");
+    if(box){box.textContent="اتصلح عنوان السيرفر تلقائيًا ✓ — اضغط الدخول تاني";
+     box.style.display="block";box.style.color="#1d9e4b"}}catch(e){}
+   return true;});
+}
 function login(){
  if(!normalizeWorkerUrl(cfg.url)){cfg.url=DEFAULT_WORKER_URL;uiState.draftUrl=cfg.url;saveCfg()}
  if(!workerOriginAllowed()){
   setStatus("warn","تسجيل دخول Worker لازم يتم من موقع منشور مسموح ("+WORKER_APP_ORIGINS.join(" أو ")+"). افتحه هناك وسجل دخول GitHub بنفسك؛ متبعتش كلمة سر أو PIN أو توكن لحد.");
   setOutput("البطاقة دي تقدر تفحص health من هنا، لكن OAuth بيرجع لنطاق موقعك المسموح بس.");
+  workerLoginError({message:"تسجيل الدخول لازم يتم من موقع منشور مسموح ("+WORKER_APP_ORIGINS.join(" أو ")+")."});
   return;
  }
  uiState.busy=true;paintCard();
@@ -70107,7 +70146,7 @@ function login(){
   setStatus("warn","بنحوّلك لـGitHub عشان توافق بنفسك على تسجيل الدخول…");
   location.assign(data.authorizeUrl);
  }).catch(function(error){
-  uiState.busy=false;setStatus("err",errorText(error));paintCard();
+  uiState.busy=false;workerLoginError(error);
  });
 }
 function handleCallback(){
@@ -70948,9 +70987,11 @@ window.addEventListener("online",function(){
  if(cfg.url&&session)scheduleAutoSync();
 });
 handleCallback();
-if(cfg.url&&!location.hash.includes("nx_worker_code")){
- setTimeout(function(){healthCheck(false)},600);
-}
+healWorkerUrl().then(function(){
+ if(cfg.url&&!location.hash.includes("nx_worker_code")){
+  setTimeout(function(){healthCheck(false)},600);
+ }
+});
 window.NexoraDisplayName={
  get:function(){return nameState.name},
  set:function(v){return setDisplayName(v,{chosen:true})},
