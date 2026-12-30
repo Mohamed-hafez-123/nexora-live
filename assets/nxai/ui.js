@@ -89,7 +89,7 @@
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
-    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230f";
+    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230g";
     document.head.appendChild(l);
   }
 
@@ -313,7 +313,7 @@
           ]);
         })));
       }
-      try { def.render(UI.body); decorate(UI.body, sec.id); glossary(sec.id); }
+      try { def.render(UI.body); decorate(UI.body, sec.id); renderDemo(sec.id); glossary(sec.id); }
       catch (e) { NX.log("render:" + sec.id, e); UI.body.innerHTML = '<div class="nxai-card"><h3>خطأ في العرض</h3><p>' + NX.esc(e.message) + "</p></div>"; }
     }).catch(function (e) {
       NX.log("group:" + sec.g, e);
@@ -375,6 +375,77 @@
   function glossary(id) {
     if (!GLOSS[id]) return;
     UI.body.appendChild(NX.el("div", { class: "nxai-gloss", text: GLOSS[id] }));
+  }
+
+  /* بيانات Demo موسومة بوضوح — عرض فقط، لا تلمس بيانات محمد ولا منطق Instinct.
+     تختفي بزر واضح، وتتراجع تلقائياً عند وجود بيانات/نتائج حقيقية في القسم. */
+  function demoOn() { try { return localStorage.getItem("nxai-demo") !== "off"; } catch (e) { return true; } }
+  function setDemo(on) { try { localStorage.setItem("nxai-demo", on ? "on" : "off"); } catch (e) {} }
+  function hasRealData(body) {
+    try {
+      var outs = body.querySelectorAll(".nxai-out,.nxai-result");
+      for (var i = 0; i < outs.length; i++) if (outs[i].textContent.trim().length > 3) return true;
+      var rows = body.querySelectorAll("table tr");
+      if (rows.length > 2) return true;
+      var msgs = body.querySelectorAll(".nxai-msg");
+      if (msgs.length > 0) return true;
+      var kvs = body.querySelectorAll(".nxai-kv b,.nxai-metrics b");
+      for (var j = 0; j < kvs.length; j++) {
+        var v = kvs[j].textContent.trim();
+        if (v && v !== "0" && v !== "—" && v !== "-") return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function dm(label, value) { return '<div class="nxai-demo-metric"><b>' + value + '</b><span>' + label + '</span></div>'; }
+  function dbar(label, pct) { return '<div class="nxai-demo-bar"><span>' + label + '</span><div class="nxai-demo-track"><i style="width:' + pct + '%"></i></div><b>' + pct + '%</b></div>'; }
+  function drow(icon, title, sub, badge) { return '<div class="nxai-demo-row"><span class="nxai-demo-row-ico">' + icon + '</span><span class="nxai-demo-row-txt"><b>' + title + '</b><i>' + sub + '</i></span>' + (badge ? '<span class="nxai-demo-badge">' + badge + '</span>' : '') + '</div>'; }
+  var DEMO = {
+    assistant: '<div class="nxai-demo-chat"><div class="nxai-demo-msg me">Demo: Explain this Python error</div><div class="nxai-demo-msg">Demo answer: IndexError means the list index is out of range. Check len(items) before items[5]. <i>يعني الرقم أكبر من حجم القائمة.</i></div></div>' + dbar("Context used", 42),
+    modelslab: drow("⬢", "Demo Model A", "Fast · Arabic + English", "Ready") + drow("⬢", "Demo Model B", "Strong reasoning", "Ready") + drow("⬢", "Demo Model C", "Small · on-device", "Local"),
+    llm: dm("Demo model", "nexora-demo-7b") + dm("Temperature", "0.7") + dm("Max tokens", "512") + '<div class="nxai-demo-out">Demo output: Nexora Lab helps you learn AI step by step.</div>',
+    tok: '<div class="nxai-demo-tokens"><span>Nex</span><span>ora</span><span> Lab</span><span> is</span><span> fun</span></div>' + dm("Tokens", "5") + dm("Characters", "17") + dm("Words", "3"),
+    embed: dbar("cat ↔ kitten", 91) + dbar("cat ↔ dog", 64) + dbar("cat ↔ car", 12) + '<div class="nxai-demo-map"><i style="left:18%;top:30%"></i><i style="left:28%;top:42%"></i><i style="left:70%;top:65%"></i><i style="left:80%;top:25%"></i></div>',
+    rag: drow("▤", "demo-notes.pdf", "24 chunks indexed", "Indexed") + drow("▤", "demo-guide.md", "12 chunks indexed", "Indexed") + '<div class="nxai-demo-out">Demo retrieved chunk: “Run the training after checking the dataset.” · score 0.92</div>',
+    agents: drow("⬡", "Demo Research Agent", "Search → Summarize → Report", "Idle") + drow("⬡", "Demo Code Agent", "Read → Edit → Test", "Idle") + dbar("Demo task progress", 60),
+    mldl: dm("Demo accuracy", "0.91") + dm("Demo loss", "0.24") + dbar("Neural network", 91) + dbar("Regression", 78),
+    training: dm("Demo accuracy", "0.924") + dm("Demo F1", "0.901") + dm("Demo loss", "0.187") + dm("Demo epoch", "12 / 20") + dbar("Training progress", 60) + '<div class="nxai-demo-out">Demo log: epoch 12 · loss 0.187 · accuracy 0.924</div>',
+    finetune: dm("Demo base", "nexora-demo-7b") + dm("LoRA rank", "16") + dm("Demo epoch", "2 / 3") + dbar("Fine-tuning progress", 66),
+    eval: dbar("Demo Model A", 92) + dbar("Demo Model B", 86) + dbar("Demo Model C", 79) + dm("Best demo F1", "0.90"),
+    frameworks: drow("⬣", "TensorFlow.js", "Demo status", "Ready") + drow("⬣", "ONNX Runtime", "Demo status", "Ready") + drow("⬣", "PyTorch / JAX", "Demo status", "Remote"),
+    multimodal: drow("◐", "Demo image", "Cat on a desk", "Captioned") + drow("◐", "Demo audio", "0:12 voice note", "Transcribed") + '<div class="nxai-demo-out">Demo caption: A cat sitting beside a laptop.</div>',
+    research: drow("✧", "Demo Experiment 1", "Accuracy 0.91", "Done") + drow("✧", "Demo Experiment 2", "Accuracy 0.88", "Done") + dbar("Best demo run", 91),
+    mlops: drow("⇪", "demo-model v3", "Serving · healthy", "Live") + dm("Demo latency", "120 ms") + dm("Demo drift", "Low"),
+    security: dm("Demo safety score", "96") + drow("⛨", "Secret scan", "No demo secrets found", "Clean") + drow("⛨", "Permissions", "Demo policy", "OK"),
+    remote: dm("Demo GPU", "A10G") + dm("Demo memory", "6.2 / 16 GB") + dbar("Demo compute", 68) + dbar("Demo memory use", 39)
+  };
+  /* tok قسم واحد يجمع Tokenizers/Datasets، فتظهر له بيانات الاثنين */
+  DEMO.tok += '<div class="nxai-demo-tablewrap"><table class="nxai-demo-table"><tr><th>name</th><th>score</th><th>label</th></tr><tr><td>demo-1</td><td>91</td><td>pass</td></tr><tr><td>demo-2</td><td>74</td><td>pass</td></tr><tr><td>demo-3</td><td>42</td><td>retry</td></tr></table></div>' + dm("Demo rows", "1,240") + dm("Demo quality", "98%");
+  function renderDemo(secId) {
+    try {
+      var real = hasRealData(UI.body);
+      var wrap = NX.el("div", { class: "nxai-demo", id: "nxaiDemo" });
+      function paint() {
+        var on = demoOn() && !real;
+        wrap.innerHTML = "";
+        if (!on) {
+          wrap.appendChild(NX.el("button", { class: "nxai-demo-show", type: "button",
+            text: real ? "Demo hidden — real data shown · التجريبي مخفي عشان بياناتك الحقيقية ظاهرة" : "Show Demo data · إظهار البيانات التجريبية",
+            onclick: function () { real = false; setDemo(true); paint(); } }));
+          return;
+        }
+        var head = NX.el("div", { class: "nxai-demo-head" }, [
+          NX.el("span", { class: "nxai-demo-tag", text: "Demo · تجريبي" }),
+          NX.el("span", { class: "nxai-demo-note", text: "Example data only — not your project · دي أمثلة للشكل بس، مش مشروعك" }),
+          NX.el("button", { class: "nxai-demo-hide", type: "button", text: "Hide Demo · إخفاء التجريبي",
+            onclick: function () { setDemo(false); paint(); } })
+        ]);
+        var content = NX.el("div", { class: "nxai-demo-content", html: DEMO[secId] || dm("Demo", "—") });
+        wrap.appendChild(head); wrap.appendChild(content);
+      }
+      paint();
+      UI.body.appendChild(wrap);
+    } catch (e) {}
   }
 
   function loadGroup(g) {
