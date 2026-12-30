@@ -9,6 +9,9 @@
   function call(path, opts) {
     var c = cfg();
     if (!c.url) return Promise.reject(new Error("لم تحدد رابط Runtime بعد"));
+    if (!/^https:\/\//i.test(c.url)) {
+      return Promise.reject(new Error("الرابط لازم يبدأ بـhttps:// — سياسة أمان الصفحة (CSP) بتسمح بـhttps وsame-origin بس، فأي http هيتحجب. استخدم رابط Codespaces أو أي خدمة https."));
+    }
     var url = c.url.replace(/\/$/, "") + path;
     var ctrl = new AbortController();
     var t = setTimeout(function () { ctrl.abort(); }, (opts && opts.timeout) || 20000);
@@ -25,7 +28,7 @@
       return r.json();
     }, function (e) {
       clearTimeout(t);
-      throw new Error(e.name === "AbortError" ? "Runtime لم يرد في الوقت المحدد" : "تعذر الوصول إلى Runtime (تحقق من الرابط والعامودية)");
+      throw new Error(e.name === "AbortError" ? "Runtime لم يرد في الوقت المحدد" : "تعذر الوصول إلى Runtime — تأكد إن الرابط شغّال وفيه /health، وإن الخدمة بتسمح بـCORS");
     });
   }
 

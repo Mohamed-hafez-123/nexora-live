@@ -116,9 +116,13 @@
       stopBtn.disabled = false;
 
       var msgs = [{ role: "system", content: "أنت مساعد هندسة ذكاء اصطناعي داخل محرر أكواد اسمه Nexora. أجب بالعربية البسيطة، وكن محددًا وعمليًا. لو أعطيت كودًا فاذكره في كتلة كود واحدة." }];
+      var sources = [];
       var chain = idxSel.value
         ? NX.vector.query(idxSel.value, text, 5).then(function (r) {
             if (!r.length) return;
+            sources = r.map(function (x, i) {
+              return { n: i + 1, file: (x.meta && x.meta.file) || x.id, score: x.score };
+            });
             msgs.push({ role: "system", content: "مقتطفات من فهرس المشروع:\n" + r.map(function (x, i) {
               return "[" + (i + 1) + "] " + String(x.meta.text || "").slice(0, 400); }).join("\n") });
           }).catch(function () {})
@@ -137,7 +141,11 @@
         });
       }).then(function (r) {
         live.remove();
-        chat.push({ role: "assistant", content: r.text, provider: r.provider, ms: r.ms });
+        var body2 = r.text;
+        if (sources.length) {
+          body2 += "\n\nالمصادر: " + sources.map(function (s) { return "[" + s.n + "] " + s.file + " (" + s.score.toFixed(2) + ")"; }).join(" · ");
+        }
+        chat.push({ role: "assistant", content: body2, provider: r.provider, ms: r.ms, sources: sources });
         NX.ls.set("chat", chat); paint();
         NX.toast("رد في " + r.ms + "ms");
       }).catch(function (e) {
@@ -182,7 +190,14 @@
       wrap.appendChild(K.kv([["نداءات", u.calls], ["توكن داخل", u.inTok], ["توكن خارج", u.outTok], ["متوسط ms", u.calls ? Math.round(u.ms / u.calls) : 0]]));
       provs.forEach(function (p) {
         var keyInp = NX.el("input", { class: "nxai-inp", type: "password", placeholder: "المفتاح (يُخزَّن على جهازك فقط)", value: NX.llm.keyFor(p.id) });
-        var modelInp = NX.el("input", { class: "nxai-inp", placeholder: "اسم النموذج", value: (NX.llm.cfg().models || {})[p.id] || p.model });
+        var modelInp = NX.el("input", { class: "nxai-inp", placeholder: "اسم النموذج (سيبه فاضي = أول موديل متاح من القائمة)", value: NX.llm.chosenModel(p.id) });
+        var modelSel = NX.el("select", { class: "nxai-inp" });
+        modelSel.style.display = "none";
+        modelSel.addEventListener("change", function () {
+          modelInp.value = modelSel.value;
+          NX.llm.setModel(p.id, modelSel.value);
+          NX.toast("الموديل اتحدد: " + modelSel.value);
+        });
         var out = K.out(true);
         var card = K.card(p.label + (p.hasKey ? " ✓" : ""), [
           K.p(p.note + " · الطبقة: " + p.tier, "nxai-dim"),
@@ -191,13 +206,26 @@
             NX.llm.setCfg({ keys: c.keys, provider: p.id });
             NX.toast("اتحفظ المفتاح على جهازك"); NX.ui.show("modelslab");
           })]),
+          K.row([K.btn("اجلب الموديلات", function () {
+            out.textContent = "… بنجيب قائمة الموديلات من " + p.label;
+            NX.need(["llm"]).then(function () { return NX.llm.listModels(p.id); }).then(function (ids) {
+              modelSel.innerHTML = "";
+              ids.forEach(function (id) { modelSel.appendChild(NX.el("option", { value: id, text: id })); });
+              var cur = NX.llm.chosenModel(p.id);
+              if (cur && ids.indexOf(cur) >= 0) modelSel.value = cur;
+              modelSel.style.display = "";
+              modelInp.value = modelSel.value;
+              NX.llm.setModel(p.id, modelSel.value);
+              out.textContent = "الموديلات المتاحة (" + ids.length + "):\n" + ids.slice(0, 40).join("\n") + (ids.length > 40 ? "\n…" : "");
+            }).catch(function (e) { out.textContent = e.message; });
+          }), modelSel]),
           K.row([modelInp, K.btn("اختبر النداء", function () {
             out.textContent = "…";
-            var c = NX.llm.cfg(); c.models = c.models || {}; c.models[p.id] = modelInp.value.trim();
-            NX.llm.setCfg({ models: c.models });
+            var mv = modelInp.value.trim();
+            if (mv) NX.llm.setModel(p.id, mv);
             var t0 = Date.now();
             NX.llm.chat({ messages: [{ role: "user", content: "اكتب جملة واحدة تقول إن الاتصال شغال." }],
-              provider: p.id, model: modelInp.value.trim(), maxTokens: 60 }).then(function (r) {
+              provider: p.id, model: mv || undefined, maxTokens: 60 }).then(function (r) {
               out.textContent = "OK " + (Date.now() - t0) + "ms\n" + r.text.slice(0, 300);
             }).catch(function (e) { out.textContent = "فشل: " + e.message; });
           })])
@@ -346,31 +374,45 @@
       K.row([K.badge(NX.embed.modelName, "part"), K.badge(NX.embed.DIM + " بُعد", "ok")])
     ]));
 
-    body.appendChild(K.card("المسار العصبي (اختياري)", [
+    body.appendChild(K.card("المسار العصبي (MiniLM)", [
       (function () {
         var st = NX.el("div", { class: "nxai-dim", text: "جاري الفحص…" });
+        var bar = NX.el("div", { class: "nxai-bar" }, [NX.el("i", { style: "width:0%" })]);
+        var fill = bar.firstChild;
         var out2 = K.out(true);
-        setTimeout(function () {
+        var btn = K.btn("حمّل النموذج وابدأ", null, true);
+        function refresh() {
           NX.embed.neural.probe().then(function (ok) {
-            st.textContent = ok ? "الملفات موجودة، يمكن التحميل." : "الملفات غير مضمّنة (الحجم ≈ 39.2MB).";
+            NX.embed.neural.cachedBytes().then(function (c) {
+              var tot = NX.embed.neural.totalBytes();
+              st.textContent = !ok ? "الملفات غير موجودة على السيرفر." :
+                (c >= tot ? "محفوظ محليًا بالكامل (" + NX.bytes(c) + ") — مش هيتنزّل تاني."
+                          : "جاهز للتنزيل: " + NX.bytes(tot) + " (المحفوظ حاليًا " + NX.bytes(c) + ")");
+            });
           });
-        }, 50);
+        }
+        refresh();
+        btn.onclick = function () {
+          btn.disabled = true; out2.textContent = "";
+          var t0 = Date.now();
+          NX.embed.neural.load(function (p) {
+            var pct = Math.round((p.done / p.total) * 100);
+            fill.style.width = pct + "%";
+            out2.textContent = "تنزيل " + p.label + " · " + pct + "% · " + NX.bytes(p.done) + " من " + NX.bytes(p.total);
+          }).then(function () {
+            fill.style.width = "100%";
+            out2.textContent = "تم التحميل والتهيئة في " + ((Date.now() - t0) / 1000).toFixed(1) + " ثانية. جرّب فهرسًا بتمثيل عصبي من قسم RAG.";
+            refresh();
+          }).catch(function (e) {
+            out2.textContent = "فشل التحميل: " + e.message + "\nالمسار اللفظي شغال زي ما هو.";
+          }).then(function () { btn.disabled = false; });
+        };
         return NX.el("div", {}, [
-          st,
-          K.row([
-            K.btn("اختبر الحالة", function () {
-              NX.embed.neural.probe().then(function (ok) {
-                st.textContent = ok ? "الملفات موجودة." : "الملفات غير مضمّنة.";
-              });
-            }),
-            K.btn("حمّل النموذج", function () {
-              out2.textContent = "…";
-              NX.embed.neural.load().then(function () {
-                out2.textContent = "تم تحميل النموذج. جرّب فهرسًا بتمثيل عصبي من قسم RAG.";
-              }).catch(function (e) { out2.textContent = e.message; });
-            })
-          ]),
-          K.p("غير مضمّن افتراضيًا. لتضمينه: bash assets/nxai/models/fetch-model.sh (≈39.2MB). بدونه يعمل التمثيل اللفظي.", "nxai-dim"),
+          st, bar,
+          K.row([btn, K.btn("امسح الكاش", function () {
+            NX.embed.neural.clearCache().then(function () { fill.style.width = "0%"; out2.textContent = "اتمسح."; refresh(); });
+          }), K.btn("حدّث", refresh)]),
+          K.p("التنزيل يبدأ عند أول استخدام فقط (" + NX.bytes(NX.embed.neural.totalBytes()) + ")، ويُحفظ في Cache Storage فيرجع فورًا بعد إعادة تحميل الصفحة.", "nxai-dim"),
           out2
         ]);
       })()
@@ -426,7 +468,10 @@
     var sizeInp = K.inp("حجم القطعة", "900");
     var neuralBox = NX.el("input", { type: "checkbox" });
     var neuralLbl = NX.el("label", { class: "nxai-dim" }, [neuralBox, document.createTextNode(" تمثيل عصبي (إن كان مضمّنًا)")]);
-    NX.embed.neural.probe().then(function (ok) { if (!ok) { neuralBox.disabled = true; neuralLbl.title = "الملفات غير مضمّنة"; } });
+    NX.embed.neural.probe().then(function (ok) {
+      if (!ok) { neuralBox.disabled = true; neuralLbl.title = "الملفات غير مضمّنة"; }
+      else { neuralLbl.title = "أول استخدام ينزّل " + NX.bytes(NX.embed.neural.totalBytes()); }
+    });
     var paste = K.ta("النص", "", true);
     paste.style.display = "none";
     var out = K.out(true);
@@ -487,11 +532,38 @@
     });
     var q = K.inp("سؤالك", "");
     var res = K.out(true);
+    var trBox = NX.el("input", { type: "checkbox" });
+    trBox.checked = true;
+    var trLbl = NX.el("label", { class: "nxai-dim" }, [trBox, document.createTextNode(" ترجمة السؤال للإنجليزية قبل البحث (الموديل إنجليزي)")]);
     body.appendChild(K.card("استرجاع", [
-      K.row([idxSel, q, K.btn("ابحث", function () {
+      K.row([idxSel, q]),
+      K.row([trLbl]),
+      K.row([K.btn("ابحث", function () {
         if (!idxSel.value) return NX.toast("اختر فهرس");
         res.textContent = "…";
-        NX.vector.query(idxSel.value, q.value, 6).then(function (r) {
+        NX.need(["vector"]).then(function () { return NX.vector.load(idxSel.value); }).then(function (idx) {
+          var neural = idx && idx.model === "neural";
+          if (!neural || !trBox.checked) return q.value;
+          res.textContent = "بترجم السؤال…";
+          return NX.need(["llm"]).then(function () {
+            function once(n) {
+              return NX.llm.chat({
+                messages: [{ role: "system", content: "Translate the user's question into English. Reply with the translation only, no quotes." },
+                           { role: "user", content: q.value }],
+                maxTokens: 80, temperature: 0
+              }).then(function (r) {
+                var t = (r.text || "").trim().replace(/^["']|["']$/g, "");
+                if (!t || /[\u0600-\u06FF]/.test(t)) throw new Error("ترجمة غير صالحة");
+                return t;
+              }).catch(function (e) {
+                if (n >= 2) throw e;
+                return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return once(n + 1); });
+              });
+            }
+            return once(0).catch(function () { return q.value; });
+          });
+        }).then(function (text) {
+          return NX.vector.query(idxSel.value, text, 6).then(function (r) {
           res.innerHTML = "";
           if (!r.length) { res.textContent = "لا نتائج"; return; }
           r.forEach(function (x) {
@@ -500,7 +572,8 @@
               NX.el("div", { class: "body", text: String(x.meta.text || "").slice(0, 300) })
             ]));
           });
-          NX.ls.set("lastRag", { index: idxSel.value, query: q.value, hits: r.length });
+          NX.ls.set("lastRag", { index: idxSel.value, query: q.value, used: text, hits: r.length });
+        });
         });
       }, true)]),
       res,

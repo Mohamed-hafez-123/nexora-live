@@ -71,11 +71,24 @@
     return out;
   }
 
-  /* ---------- المسار العصبي (اختياري، ملفات محلية فقط، بلا CDN) ---------- */
-  var NMODEL = "minilm", NDIM = 384;
-  var nState = { status: "unknown", pipe: null, mod: null, error: "" };
+  /* ---------- المسار العصبي: تنزيل كسول + كاش محلي + تقدّم ---------- */
+  var NMODEL = "minilm", NDIM = 384, NCACHE = "nxai-models-v1";
+  var nState = { status: "unknown", pipe: null, mod: null, error: "", progress: 0, label: "", bytes: 0 };
   function nBase() { return new URL(NX.base + "models/minilm/", location.href).href; }
   function vBase() { return new URL(NX.base + "vendor/", location.href).href; }
+
+  function nFiles() {
+    return [
+      { u: nBase() + "config.json", size: 650, label: "config" },
+      { u: nBase() + "tokenizer_config.json", size: 1256, label: "tokenizer_config" },
+      { u: nBase() + "special_tokens_map.json", size: 125, label: "tokens_map" },
+      { u: nBase() + "vocab.txt", size: 232240, label: "vocab" },
+      { u: nBase() + "tokenizer.json", size: 711661, label: "tokenizer" },
+      { u: nBase() + "onnx/model_quantized.onnx", size: 22972370, label: "model" },
+      { u: vBase() + "ort-wasm-simd-threaded.asyncify.wasm", size: 28747738, label: "engine" }
+    ];
+  }
+  function nTotal() { return nFiles().reduce(function (a, f) { return a + f.size; }, 0); }
 
   function nProbe() {
     return fetch(nBase() + "config.json", { method: "GET", cache: "no-store" })
@@ -83,26 +96,93 @@
       .catch(function () { nState.status = "missing"; return false; });
   }
 
-  function nLoad() {
+  function nCached() {
+    if (!window.caches) return Promise.resolve(0);
+    return caches.open(NCACHE).then(function (c) {
+      return Promise.all(nFiles().map(function (f) {
+        return c.match(f.u).then(function (m) { return m ? f.size : 0; });
+      })).then(function (a) { return a.reduce(function (x, y) { return x + y; }, 0); });
+    }).catch(function () { return 0; });
+  }
+
+  function nEnsure(onProgress) {
+    var files = nFiles(), total = nTotal(), done = 0;
+    if (!window.caches) return Promise.reject(new Error("Cache Storage غير متاح في هذا المتصفح"));
+    return caches.open(NCACHE).then(function (c) {
+      var chain = Promise.resolve();
+      files.forEach(function (f) {
+        chain = chain.then(function () {
+          return c.match(f.u).then(function (hit) {
+            if (hit) { done += f.size; nState.progress = done / total; if (onProgress) onProgress({ label: f.label, cached: true, done: done, total: total }); return; }
+            return fetch(f.u).then(function (res) {
+              if (!res.ok) throw new Error("تعذر تنزيل " + f.label + " (HTTP " + res.status + ")");
+              var len = Number(res.headers.get("content-length")) || f.size;
+              if (!res.body || !res.body.getReader) {
+                return res.blob().then(function (b) { return c.put(f.u, new Response(b)); }).then(function () {
+                  done += f.size; nState.progress = done / total;
+                  if (onProgress) onProgress({ label: f.label, done: done, total: total, got: f.size, part: f.size });
+                });
+              }
+              var reader = res.body.getReader(), chunks = [], got = 0;
+              function pump() {
+                return reader.read().then(function (r) {
+                  if (r.done) {
+                    var blob = new Blob(chunks, { type: "application/octet-stream" });
+                    return c.put(f.u, new Response(blob)).then(function () {
+                      done += f.size; nState.progress = done / total;
+                      if (onProgress) onProgress({ label: f.label, done: done, total: total, got: f.size, part: f.size });
+                    });
+                  }
+                  chunks.push(r.value); got += r.value.length;
+                  nState.progress = (done + got) / total; nState.label = f.label;
+                  if (onProgress) onProgress({ label: f.label, done: done + got, total: total, got: got, part: len });
+                  return pump();
+                });
+              }
+              return pump();
+            });
+          });
+        });
+      });
+      return chain;
+    });
+  }
+
+  function nLoad(onProgress) {
     if (nState.pipe) return Promise.resolve(nState.pipe);
     if (nState.loading) return nState.loading;
-    nState.loading = import(vBase() + "transformers.min.js").then(function (mod) {
+    nState.status = "loading";
+    nState.loading = nEnsure(onProgress).then(function () {
+      return import(vBase() + "transformers.min.js");
+    }).then(function (mod) {
       nState.mod = mod;
       mod.env.allowRemoteModels = false;
       mod.env.allowLocalModels = true;
-      mod.env.localModelPath = new URL(NX.base + "models/", location.href).href;
+      // لازم مسار نسبي: pathJoin في المكتبة بيكسر الروابط المطلقة
+      mod.env.localModelPath = "assets/nxai/models/";
       if (mod.env.backends && mod.env.backends.onnx && mod.env.backends.onnx.wasm) {
-        mod.env.backends.onnx.wasm.wasmPaths = vBase();
+        mod.env.backends.onnx.wasm.wasmPaths = vBase();   // مطلق: ORT بيعمل import() للمسار
       }
+      // يخدم من Cache Storage أولًا (تنزيل مرة واحدة)
+      mod.env.fetch = function (u, opts) {
+        var abs;
+        try { abs = new URL(String(u), location.href).href; } catch (e) { return fetch(u, opts); }
+        return caches.open(NCACHE).then(function (c) {
+          return c.match(abs);
+        }).then(function (hit) {
+          if (hit) return hit;
+          return fetch(u, opts);
+        }).catch(function () { return fetch(u, opts); });
+      };
       return mod.pipeline("feature-extraction", NMODEL, { dtype: "q8" });
     }).then(function (pipe) {
-      nState.pipe = pipe; nState.status = "ready";
+      nState.pipe = pipe; nState.status = "ready"; nState.progress = 1;
       NX.emit("embed:neural-ready", { model: NMODEL });
       return pipe;
     }).catch(function (e) {
       nState.status = "error"; nState.error = String((e && e.message) || e);
       nState.loading = null;
-      throw new Error("تعذر تحميل النموذج العصبي: " + nState.error);
+      throw new Error("تعذر تحميل النموذج العصبي — " + nState.error);
     });
     return nState.loading;
   }
@@ -112,8 +192,7 @@
       return pipe(texts, { pooling: "mean", normalize: true });
     }).then(function (out) {
       var dim = out.dims[out.dims.length - 1];
-      var data = out.data;
-      var vecs = [];
+      var data = out.data, vecs = [];
       for (var i = 0; i < texts.length; i++) vecs.push(data.slice(i * dim, (i + 1) * dim));
       return vecs;
     });
@@ -140,6 +219,29 @@
     probe: nProbe, load: nLoad, encode: nEncode
   };
 
+  NX.embed.mode = function () { return NX.ls.get("embedMode", "lexical"); };
+  NX.embed.setMode = function (m) { NX.ls.set("embedMode", m); NX.emit("embed:mode", m); return m; };
+  NX.embed.encodeAsync = function (texts, idf, model) {
+    if (model === "neural") return nEncode(texts);
+    return Promise.resolve(texts.map(function (t) { return encodeWith(t, idf || null); }));
+  };
+
+  NX.embed.neural = {
+    model: NMODEL, dim: NDIM,
+    state: function () {
+      return { status: nState.status, error: nState.error, progress: nState.progress,
+               label: nState.label, bytes: nTotal(), model: NMODEL, dim: NDIM };
+    },
+    totalBytes: nTotal,
+    cachedBytes: nCached,
+    probe: nProbe, load: nLoad, encode: nEncode,
+    clearCache: function () {
+      return (window.caches ? caches.delete(NCACHE) : Promise.resolve(false)).then(function () {
+        nState.pipe = null; nState.loading = null; nState.status = "unknown"; nState.progress = 0;
+        return true;
+      });
+    }
+  };
   NX.embed.mode = function () { return NX.ls.get("embedMode", "lexical"); };
   NX.embed.setMode = function (m) { NX.ls.set("embedMode", m); NX.emit("embed:mode", m); return m; };
   NX.embed.encodeAsync = function (texts, idf, model) {
