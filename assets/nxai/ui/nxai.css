@@ -232,3 +232,12 @@
   .nxai-hero-txt b{font-size:21px}
   .nxai-card{padding:15px}
 }
+
+/* عربي أولاً وبسيط */
+.nxai-hero-txt b.nxai-hero-ar{direction:rtl;text-align:right;font-size:21px}
+.nxai-nav b.nxai-nav-ar{direction:rtl;text-align:right;font-size:14px}
+.nxai-nav i{direction:ltr;text-align:right;unicode-bidi:isolate}
+.nxai-quick-btn{direction:rtl;font-size:11.5px}
+.nxai-gloss{background:#141a42;border:1px dashed var(--nx-acc);border-radius:13px;padding:11px 13px;
+  margin-top:4px;font-size:13.5px;color:#dfe4f2;line-height:1.7}
+.nxai-current{direction:rtl}

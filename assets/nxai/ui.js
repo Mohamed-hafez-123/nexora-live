@@ -34,23 +34,23 @@
   ];
   /* هوية بصرية لكل قسم من الـ17 (أيقونة + لون + عنوان عربي) — عرض فقط */
   var META = {
-    assistant:  { i: "✦", c: "#7b5cff", ar: "المساعد الذكي",     tag: "محادثة بالسياق وبث مباشر" },
-    modelslab:  { i: "⬢", c: "#38bdf8", ar: "مختبر النماذج",     tag: "المزوّدون والنماذج الجاهزة" },
-    tok:        { i: "✂", c: "#f472b6", ar: "التقطيع والبيانات", tag: "Tokens وجداول ومعاينة" },
-    embed:      { i: "◉", c: "#34d399", ar: "التضمينات",         tag: "متجهات وتشابه دلالي" },
-    rag:        { i: "▤", c: "#22d3ee", ar: "الاسترجاع",         tag: "مصادر معرفة وفهرسة وبحث" },
-    agents:     { i: "⬡", c: "#a78bfa", ar: "الوكلاء",           tag: "وكلاء وأدوات ومهام" },
-    mldl:       { i: "◈", c: "#60a5fa", ar: "تعلم الآلة والعميق", tag: "شبكات وتدريب تفاعلي" },
-    training:   { i: "⚗", c: "#818cf8", ar: "مختبر التدريب",     tag: "خطوات ومؤشرات وسجل تشغيل" },
-    finetune:   { i: "⚙", c: "#fb923c", ar: "الضبط الدقيق",      tag: "LoRA وكمّية وتقدم" },
-    eval:       { i: "◎", c: "#e8bd3a", ar: "التقييم",           tag: "مقارنة نتائج ومقاييس جودة" },
-    llm:        { i: "◆", c: "#c084fc", ar: "النماذج اللغوية",   tag: "كتالوج Hugging Face وتوليد" },
-    frameworks: { i: "⬣", c: "#f87171", ar: "المحركات",          tag: "PyTorch وTensorFlow وJAX وONNX" },
-    multimodal: { i: "◐", c: "#e879f9", ar: "متعدد الوسائط",     tag: "صورة وصوت ونص" },
-    research:   { i: "✧", c: "#93c5fd", ar: "البحث",             tag: "تجارب ونتائج ومقارنات" },
-    mlops:      { i: "⇪", c: "#2dd4bf", ar: "التشغيل والنشر",    tag: "سجل نماذج ومراقبة" },
-    security:   { i: "⛨", c: "#fb7185", ar: "الأمان والخصوصية",  tag: "فحص أسرار ومخاطر وصلاحيات" },
-    remote:     { i: "☁", c: "#7dd3fc", ar: "التشغيل البعيد",    tag: "موارد وحدود وحالة خدمات" }
+    assistant:  { i: "✦", c: "#7b5cff", ar: "المساعد الذكي",     tag: "ده بيعمل إيه؟ تكلمه بالعربي فيساعدك في الكود ويشرح ويصلّح معاك." },
+    modelslab:  { i: "⬢", c: "#38bdf8", ar: "مختبر النماذج",     tag: "ده بيعمل إيه؟ تختار منه نموذج الذكاء اللي هيشتغل معاك." },
+    tok:        { i: "✂", c: "#f472b6", ar: "التقطيع والبيانات", tag: "ده بيعمل إيه؟ يوريك إزاي الكلام بيتقسم حتت صغيرة، وبياناتك شكلها إيه." },
+    embed:      { i: "◉", c: "#34d399", ar: "التضمينات",         tag: "ده بيعمل إيه؟ يحوّل الكلام لأرقام عشان الكمبيوتر يفهم المعنى والتشابه." },
+    rag:        { i: "▤", c: "#22d3ee", ar: "الاسترجاع",         tag: "ده بيعمل إيه؟ تديله ملفاتك، فيدور فيها ويجاوبك منها." },
+    agents:     { i: "⬡", c: "#a78bfa", ar: "الوكلاء",           tag: "ده بيعمل إيه؟ مساعدين بينفذوا مهام خطوة خطوة بأدوات." },
+    mldl:       { i: "◈", c: "#60a5fa", ar: "تعلم الآلة والعميق", tag: "ده بيعمل إيه؟ تعلّم الكمبيوتر من أمثلة، وتشوف الشبكة وهي بتتعلم." },
+    training:   { i: "⚗", c: "#818cf8", ar: "مختبر التدريب",     tag: "ده بيعمل إيه؟ تدرب نموذج على بياناتك وتشوف نتيجته." },
+    finetune:   { i: "⚙", c: "#fb923c", ar: "الضبط الدقيق",      tag: "ده بيعمل إيه؟ تظبط نموذج جاهز على شغلك أنت بالذات." },
+    eval:       { i: "◎", c: "#e8bd3a", ar: "التقييم",           tag: "ده بيعمل إيه؟ يقيس النموذج شاطر قد إيه ويقارنه بغيره." },
+    llm:        { i: "◆", c: "#c084fc", ar: "النماذج اللغوية",   tag: "ده بيعمل إيه؟ نماذج كلام كبيرة جاهزة تختار منها وتجربها." },
+    frameworks: { i: "⬣", c: "#f87171", ar: "المحركات",          tag: "ده بيعمل إيه؟ يوريك أدوات التدريب شغالة ولا لأ." },
+    multimodal: { i: "◐", c: "#e879f9", ar: "متعدد الوسائط",     tag: "ده بيعمل إيه؟ يتعامل مع الصور والصوت والكلام مع بعض." },
+    research:   { i: "✧", c: "#93c5fd", ar: "البحث",             tag: "ده بيعمل إيه؟ تجاربك ونتائجها محفوظة وتقدر تقارنها." },
+    mlops:      { i: "⇪", c: "#2dd4bf", ar: "التشغيل والنشر",    tag: "ده بيعمل إيه؟ ينشر النموذج ويراقبه بعد ما يشتغل." },
+    security:   { i: "⛨", c: "#fb7185", ar: "الأمان والخصوصية",  tag: "ده بيعمل إيه؟ يحمي مفاتيحك وبياناتك وينبهك لأي خطر." },
+    remote:     { i: "☁", c: "#7dd3fc", ar: "التشغيل البعيد",    tag: "ده بيعمل إيه؟ يشغّل الشغل التقيل على جهاز بعيد أقوى." }
   };
   var loadedGroups = {};
   var UI = NX.ui = { root: null, body: null, mounted: false, current: null };
@@ -89,7 +89,7 @@
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
-    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230c";
+    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230d";
     document.head.appendChild(l);
   }
 
@@ -123,21 +123,21 @@
         box.appendChild(NX.el("button", {
           class: "nxai-nav", "data-sec": s.id, type: "button",
           onclick: function () { open(s.id); if (window.innerWidth < 700) setRail(false); }
-        }, [NX.el("span", { class: "nxai-nav-dot", text: (META[s.id] || {}).i || "✦", style: "--nx-acc:" + ((META[s.id] || {}).c || "#7b5cff") }), NX.el("span", { class: "nxai-nav-txt" }, [NX.el("b", { text: s.n }), NX.el("i", { text: s.d })]), NX.el("span", { class: "nxai-nav-chev", text: "‹" })]));
+        }, [NX.el("span", { class: "nxai-nav-dot", text: (META[s.id] || {}).i || "✦", style: "--nx-acc:" + ((META[s.id] || {}).c || "#7b5cff") }), NX.el("span", { class: "nxai-nav-txt" }, [NX.el("b", { class: "nxai-nav-ar", text: (META[s.id]||{}).ar || s.n }), NX.el("i", { text: s.n + " · " + s.d })]), NX.el("span", { class: "nxai-nav-chev", text: "‹" })]));
       });
       rail.appendChild(box);
     });
     var scrim = NX.el("div", { class: "nxai-scrim", id: "nxaiScrim" });
     var body = NX.el("div", { class: "nxai-body", id: "nxaiBody" });
     var quick = NX.el("nav", { class: "nxai-quick", "aria-label": "تنقل سريع" });
-    [["assistant","✦","Assistant"],["modelslab","⬢","Models"],["training","⚗","Training"],["rag","▤","RAG"]].forEach(function (q) {
+    [["assistant","✦","المساعد"],["modelslab","⬢","النماذج"],["training","⚗","التدريب"],["rag","▤","البحث"]].forEach(function (q) {
       quick.appendChild(NX.el("button", { class: "nxai-quick-btn", "data-sec": q[0], type: "button",
         onclick: function () { setRail(false); open(q[0]); } },
         [NX.el("span", { class: "nxai-quick-ico", text: q[1] }), NX.el("span", { text: q[2] })]));
     });
     quick.appendChild(NX.el("button", { class: "nxai-quick-btn", type: "button",
       onclick: function () { setRail(true); } },
-      [NX.el("span", { class: "nxai-quick-ico", text: "•••" }), NX.el("span", { text: "More" })]));
+      [NX.el("span", { class: "nxai-quick-ico", text: "•••" }), NX.el("span", { text: "المزيد" })]));
     root.appendChild(head);
     root.appendChild(NX.el("div", { class: "nxai-main" }, [rail, scrim, body]));
     root.appendChild(quick);
@@ -216,7 +216,7 @@
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
     var cur = document.getElementById("nxaiCurrent");
-    if (cur) cur.textContent = sec.n;
+    if (cur) cur.textContent = (META[sec.id]||{}).ar || sec.n;
     UI.body.setAttribute("data-sec", sec.id);
     UI.body.innerHTML = '<div class="nxai-loading">بنحمّل القسم…</div>';
     loadGroup(sec.g).then(function () {
@@ -234,12 +234,12 @@
       UI.body.appendChild(NX.el("div", { class: "nxai-hero" }, [
         NX.el("span", { class: "nxai-hero-ico", text: meta.i }),
         NX.el("span", { class: "nxai-hero-txt" }, [
-          NX.el("b", { text: sec.n }),
-          NX.el("i", { text: meta.ar + " · " + meta.tag })
+          NX.el("b", { class: "nxai-hero-ar", text: meta.ar }),
+          NX.el("i", { text: sec.n + " — " + meta.tag })
         ]),
         NX.el("span", { class: "nxai-hero-num", text: String(num) })
       ]));
-      try { def.render(UI.body); }
+      try { def.render(UI.body); arabize(UI.body); glossary(sec.id); }
       catch (e) { NX.log("render:" + sec.id, e); UI.body.innerHTML = '<div class="nxai-card"><h3>خطأ في العرض</h3><p>' + NX.esc(e.message) + "</p></div>"; }
     }).catch(function (e) {
       NX.log("group:" + sec.g, e);
@@ -247,6 +247,61 @@
     });
   }
   UI.show = show;
+
+  /* عربي أولاً: ترجمة أزرار وحقول الواجهة، دون لمس الكود أو النتائج */
+  var TR = [
+    ["Run Training","ابدأ التدريب"],["Start Training","ابدأ التدريب"],["Run","تشغيل"],["Train","تدريب"],
+    ["Stop","إيقاف"],["Search","بحث"],["Send","إرسال"],["Ask","اسأل"],["Save","حفظ"],["Load","تحميل"],
+    ["Download","تنزيل"],["Upload","رفع"],["Delete","حذف"],["Clear","مسح"],["Reset","تصفير"],
+    ["Refresh","تحديث"],["Settings","الإعدادات"],["Dataset","مجموعة البيانات"],["Model","النموذج"],
+    ["Target","الهدف"],["Seed","رقم البداية"],["Epochs","عدد مرات التدريب"],["Epoch","مرة تدريب"],
+    ["Batch","حجم الدفعة"],["Learning Rate","سرعة التعلم"],["Accuracy","الدقة"],["Loss","الخطأ"],
+    ["Ready","جاهز"],["Loading","بيحمّل"],["Error","خطأ"],["Result","النتيجة"],["Results","النتائج"],
+    ["Output","المخرجات"],["Input","المدخلات"],["Text","النص"],["Name","الاسم"],["Type","النوع"],
+    ["Size","الحجم"],["Status","الحالة"],["Provider","المزوّد"],["Providers","المزوّدون"],
+    ["Source","المصدر"],["Sources","المصادر"],["Index","فهرسة"],["Query","سؤال البحث"],
+    ["Score","الدرجة"],["Compare","قارن"],["Evaluate","قيّم"],["Generate","ولّد"],["Create","أنشئ"],
+    ["Add","أضف"],["Remove","شيل"],["Check","افحص"],["Test","اختبر"],["View","عرض"],["All","الكل"],
+    ["Local","على الجهاز"],["Remote","بعيد"],["Online","متصل"],["Offline","غير متصل"]
+  ];
+  function arabize(root) {
+    try {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+      var nodes = [], n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach(function (node) {
+        var el = node.parentElement;
+        if (!el || el.closest("pre,code,.nxai-out,.nxai-chat,.nxai-hero,textarea")) return;
+        var t = node.nodeValue;
+        if (!t || !/[A-Za-z]/.test(t)) return;
+        TR.forEach(function (pair) {
+          t = t.replace(new RegExp("\\b" + pair[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g"),
+            pair[1] + " (" + pair[0] + ")");
+        });
+        node.nodeValue = t;
+      });
+      root.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(function (el) {
+        TR.forEach(function (pair) {
+          if (el.placeholder && el.placeholder.indexOf(pair[0]) > -1 && el.placeholder.indexOf(pair[1]) === -1)
+            el.placeholder = el.placeholder.replace(pair[0], pair[1] + " (" + pair[0] + ")");
+        });
+      });
+    } catch (e) {}
+  }
+  var GLOSS = {
+    tok: "يعني إيه Token؟ حتة صغيرة من الكلام، النموذج بيقرأ الكلام حتت حتت كده.",
+    embed: "يعني إيه Embedding؟ تحويل الكلام لأرقام، والكلام اللي معناه قريب أرقامه قريبة.",
+    rag: "يعني إيه RAG؟ النموذج يدور في ملفاتك الأول، وبعدين يجاوب من اللي لقاه.",
+    finetune: "يعني إيه LoRA؟ طريقة خفيفة تظبط بيها نموذج كبير من غير ما تعيد تدريبه كله.",
+    training: "يعني إيه Epoch؟ مرة واحدة النموذج يشوف فيها كل بيانات التدريب.",
+    agents: "يعني إيه Agent؟ مساعد بيخطط وينفذ خطوات بنفسه بأدوات، مش بيجاوب بس.",
+    mlops: "يعني إيه MLOps؟ نشر النموذج ومراقبته بعد ما يشتغل عشان يفضل شغال صح.",
+    remote: "يعني إيه Runtime؟ المكان والجهاز اللي الشغل بيتنفذ عليهم فعلياً."
+  };
+  function glossary(id) {
+    if (!GLOSS[id]) return;
+    UI.body.appendChild(NX.el("div", { class: "nxai-gloss", text: GLOSS[id] }));
+  }
 
   function loadGroup(g) {
     if (loadedGroups[g]) return loadedGroups[g];
