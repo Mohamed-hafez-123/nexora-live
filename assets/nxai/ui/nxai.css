@@ -451,3 +451,80 @@ button.nxai-step{cursor:pointer;font:inherit;color:inherit;background:none;borde
 .nxai-quick-btn{font-size:10.5px}
 .nxai-quick-ar{font-size:9.5px;color:#79829e}
 .nxai-quick-btn.on .nxai-quick-ar{color:#cfc2ff}
+
+/* ===== نظام الصور البصري: نفس الخط والتباين والتوهج والألوان (2026-12-30) ===== */
+.nxai-root{
+  background:radial-gradient(130% 55% at 50% -8%,#141a4d 0%,#070a24 48%,#04061a 100%);
+  color:#f4f6ff;font-size:14px;line-height:1.5;letter-spacing:.1px;
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Cairo","Noto Sans Arabic","Segoe UI Arabic",Tahoma,sans-serif;
+  --nx-bg:#04061a;--nx-panel:#0a0e2c;--nx-panel2:#10163c;--nx-line:#252d63;
+  --nx-txt:#f4f6ff;--nx-dim:#9aa7cf;--nx-blue:#38bdf8;--nx-violet:#8b5cf6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.nxai-root b,.nxai-root strong,.nxai-title,.nxai-sectitle,.nxai-card h3,.nxai-panel h3{font-weight:800;color:#fff}
+.nxai-head{background:linear-gradient(90deg,#0d1238,#05071f);border-bottom:1px solid #232a5e;
+  box-shadow:0 6px 24px rgba(2,4,20,.55)}
+.nxai-logo{background:linear-gradient(135deg,#7c3aed,#2563eb);box-shadow:0 0 16px #7c3aed88,inset 0 0 8px #ffffff33}
+.nxai-current{color:#c4b5fd;text-shadow:0 0 12px #8b5cf666}
+.nxai-back{border-color:#8b5cf6aa;background:linear-gradient(135deg,#2a1a6e,#141a42);color:#e9e4ff;
+  box-shadow:0 0 14px -2px #7c3aed88}
+.nxai-icon{background:#10163c;border-color:#2a3468;box-shadow:inset 0 0 10px #2563eb22}
+.nxai-rail{background:radial-gradient(120% 50% at 50% -10%,#141a4d 0%,#05071f 60%)}
+.nxai-group{background:linear-gradient(180deg,#0b1030,#070b26);border-color:#202860;border-radius:16px;
+  box-shadow:0 8px 22px rgba(2,4,20,.45),inset 0 1px 0 #ffffff0d}
+.nxai-group-title{font-size:13px;letter-spacing:.2px}
+.nxai-nav{border-radius:12px}
+.nxai-nav b{font-size:13.5px;font-weight:700;color:#eef1ff}
+.nxai-nav i{color:#8f9cc4}
+.nxai-nav-dot{background:linear-gradient(145deg,#1a2160,#0d1238);border-color:#33408a;
+  box-shadow:inset 0 0 10px #7c3aed33,0 0 8px -2px #7c3aed66}
+.nxai-nav.on{background:linear-gradient(90deg,#4c1d95,#2a1a6e 65%,#1e1b6e);border-color:#8b5cf6;
+  box-shadow:0 0 18px -2px #7c3aedaa,inset 0 0 14px #7c3aed44}
+.nxai-rail-search input,.nxai-inp,.nxai-sel,.nxai-ta{background:#070b26;border-color:#2a3468;color:#f4f6ff;
+  border-radius:12px;box-shadow:inset 0 2px 8px rgba(2,4,20,.5)}
+.nxai-inp::placeholder,.nxai-ta::placeholder{color:#7787b5}
+.nxai-inp:focus,.nxai-sel:focus,.nxai-ta:focus{border-color:#8b5cf6;outline:2px solid #8b5cf655;
+  box-shadow:0 0 14px -2px #7c3aed99}
+.nxai-card,.nxai-panel{background:linear-gradient(180deg,#0e1440,#080c2a);border:1px solid #252d63;
+  border-radius:16px;box-shadow:0 10px 26px rgba(2,4,20,.5),inset 0 1px 0 #ffffff0d}
+.nxai-card h3,.nxai-panel h3{font-size:15px;letter-spacing:.2px}
+.nxai-card p{color:#c3cbE8}
+.nxai-dim,.nxai-gloss{color:#93a2ca}
+.nxai-btn{background:linear-gradient(180deg,#1a2160,#12173f);border-color:#33408a;color:#eef1ff;border-radius:12px;
+  box-shadow:inset 0 1px 0 #ffffff14,0 4px 14px rgba(2,4,20,.4)}
+.nxai-btn:hover{border-color:#8b5cf6;box-shadow:0 0 14px -2px #7c3aed88}
+.nxai-btn.primary,.nxai-cta,.nxai-send{background:linear-gradient(90deg,#7c3aed,#4f46e5 55%,#2563eb);
+  border-color:#a78bfa;color:#fff;font-weight:800;
+  box-shadow:0 0 20px -2px #7c3aedcc,inset 0 1px 0 #ffffff40}
+.nxai-btn.primary:active,.nxai-cta:active{box-shadow:0 0 26px 0 #7c3aed}
+.nxai-out,.nxai-body pre{background:#05071c;border-color:#202860;color:#d7e6ff;border-radius:13px;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.55)}
+.nxai-kv>div,.nxai-metrics>div,.nxai-chip{background:linear-gradient(180deg,#0d133c,#080c2a);
+  border:1px solid #252d63;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff0d}
+.nxai-kv b,.nxai-metrics b{color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #8b5cf655}
+.nxai-badge.ok{background:#0b2e1e;border-color:#10b981;color:#6ee7b7;box-shadow:0 0 10px -2px #10b98188}
+.nxai-badge.part{background:#33270a;border-color:#f59e0b;color:#fcd34d}
+.nxai-badge.no{background:#33101c;border-color:#f43f5e;color:#fda4af}
+.nxai-bar{background:#05071c;border-color:#202860;height:9px}
+.nxai-bar>i{background:linear-gradient(90deg,#38bdf8,#8b5cf6,#e879f9);box-shadow:0 0 12px #8b5cf6aa}
+.nxai-msg{background:linear-gradient(180deg,#121a4d,#0b1033);border-color:#2a3468;
+  box-shadow:0 6px 18px rgba(2,4,20,.45)}
+.nxai-msg.me{background:linear-gradient(135deg,#4c1d95,#1e2a6e);border-color:#8b5cf688;
+  box-shadow:0 0 16px -4px #7c3aedaa}
+.nxai-tool,.nxai-sugg-btn{background:linear-gradient(180deg,#111845,#0a0f33);border-color:#2a3468;border-radius:13px}
+.nxai-tool:hover,.nxai-sugg-btn:hover{border-color:#8b5cf6;box-shadow:0 0 14px -2px #7c3aed88}
+.nxai-steps{background:linear-gradient(180deg,#0e1440,#080c2a);border-color:#252d63}
+.nxai-step.now b{border-color:#a78bfa;background:radial-gradient(circle,#4c1d95,#241a63);
+  box-shadow:0 0 18px #7c3aedaa;color:#fff}
+.nxai-body table th{background:#141c52;color:#fff}
+.nxai-body th,.nxai-body td{border-color:#202860;color:#d5dbf2}
+.nxai-body canvas,.nxai-body svg{filter:drop-shadow(0 0 10px #7c3aed33)}
+.nxai-quick{background:rgba(5,7,28,.97);border-top:1px solid #252d63;
+  box-shadow:0 -8px 26px rgba(2,4,20,.6)}
+.nxai-quick-btn{color:#93a2ca;font-weight:700}
+.nxai-quick-btn.on{background:linear-gradient(180deg,#4c1d95,#241a63);border-color:#8b5cf6;color:#fff;
+  box-shadow:0 0 18px -2px #7c3aedcc,inset 0 0 12px #7c3aed55}
+.nxai-entry-float{background:linear-gradient(90deg,#7c3aed,#2563eb);border-color:#a78bfa;
+  box-shadow:0 10px 26px rgba(2,4,20,.55),0 0 18px -2px #7c3aedcc}
+.nxai-sectitle{letter-spacing:.2px;text-shadow:0 0 18px #8b5cf644}
+.nxai-subtitle{color:#a5b2d9}
+@media(prefers-reduced-motion:reduce){.nxai-root *{transition:none!important;animation:none!important}}
