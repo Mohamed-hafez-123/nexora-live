@@ -174,6 +174,80 @@
     });
   }
 
+  /* ---------- بث (SSE) للمزوّدات المتوافقة مع OpenAI ---------- */
+  function chatStream(req) {
+    req = req || {};
+    var c = cfg();
+    var pid = req.provider || c.provider || "free";
+    var p = PROVIDERS[pid] || PROVIDERS.free;
+    var model = req.model || c.model || p.model;
+    var msgs = (req.messages || []).slice();
+    if (!msgs.length) return Promise.reject(new Error("لا توجد رسائل"));
+    if (!NX.policy.get().allowCloud) return Promise.reject(new Error("الذكاء السحابي مقفول من سياسة nxai"));
+    if (p.needsKey && !keyFor(pid)) return Promise.reject(new Error("مفتاح " + p.label + " غير محفوظ"));
+    if (pid === "gemini" || pid === "anthropic") {
+      // لا يوجد بث موحّد لهما هنا: نرجع للنداء العادي
+      return chat(req).then(function (r) {
+        if (req.onDelta) req.onDelta(r.text);
+        return r;
+      });
+    }
+    if (NX.policy.get().redactSecrets) {
+      msgs = msgs.map(function (m) { return { role: m.role, content: redact(String(m.content || "")) }; });
+    }
+    var base = pid === "openrouter" ? "https://openrouter.ai/api/v1" : (pid === "free" ? p.base : (c.base || "").replace(/\/$/, ""));
+    if (!base) return Promise.reject(new Error("رابط الخدمة غير محدد"));
+    var url = pid === "free" ? base : base + "/chat/completions";
+    var headers = { "Content-Type": "application/json" };
+    if (p.needsKey) headers.Authorization = "Bearer " + keyFor(pid);
+
+    var ctrl = req.signal ? null : new AbortController();
+    var signal = req.signal || (ctrl && ctrl.signal);
+    var t0 = Date.now(), out = "";
+    NX.audit.add({ kind: "llm.stream", provider: pid, model: model });
+
+    return fetch(url, {
+      method: "POST", headers: headers, signal: signal,
+      body: JSON.stringify({ model: model, messages: msgs, stream: true, temperature: req.temperature == null ? 0.4 : req.temperature, max_tokens: req.maxTokens || 1200 })
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      if (!r.body || !r.body.getReader) throw new Error("المتصفح لا يدعم البث");
+      var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
+      function pump() {
+        return reader.read().then(function (res) {
+          if (res.done) {
+            var ms = Date.now() - t0;
+            addUsage({ inTok: estimateTokens(msgs.map(function (m) { return m.content; }).join(" ")), outTok: estimateTokens(out), ms: ms });
+            return { text: out, provider: pid, model: model, ms: ms, streamed: true };
+          }
+          buf += dec.decode(res.value, { stream: true });
+          var lines = buf.split("\n");
+          buf = lines.pop() || "";
+          lines.forEach(function (line) {
+            line = line.trim();
+            if (!line || line.indexOf("data:") !== 0) return;
+            var payload = line.slice(5).trim();
+            if (payload === "[DONE]") return;
+            try {
+              var j = JSON.parse(payload);
+              var d = j.choices && j.choices[0] && j.choices[0].delta;
+              var piece = (d && (d.content || "")) || "";
+              if (piece) { out += piece; if (req.onDelta) { try { req.onDelta(piece, out); } catch (e) {} } }
+            } catch (e) {}
+          });
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function (r) {
+      if (!r.text.trim()) throw new Error("رد فارغ من الخدمة");
+      return r;
+    }).catch(function (e) {
+      if (e && e.name === "AbortError") { var err = new Error("تم إيقاف الرد"); err.aborted = true; throw err; }
+      throw new Error(/HTTP 429/.test(e.message) ? "الخدمة وصلت حدها المؤقت (429)" : e.message);
+    });
+  }
+
   NX.llm = {
     PROVIDERS: PROVIDERS,
     cfg: cfg, setCfg: setCfg, keyFor: keyFor,
@@ -183,7 +257,7 @@
         return { id: id, label: p.label, model: p.model, tier: p.tier, note: p.note, hasKey: !!keyFor(id) };
       });
     },
-    chat: chat, estimateTokens: estimateTokens,
+    chat: chat, chatStream: chatStream, estimateTokens: estimateTokens,
     usage: usage, resetUsage: function () { NX.ls.set("usage", { calls: 0, inTok: 0, outTok: 0, ms: 0 }); }
   };
   NX.define("llm", NX.llm);

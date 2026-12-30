@@ -24,59 +24,127 @@
   }
 
   /* ================= 7) ML / DL ================= */
+  function workerTrain(X, y, Xte, task, opts, onEpoch) {
+    return new Promise(function (res, rej) {
+      var w;
+      try { w = new Worker(NX.base + "mlp-worker.js"); }
+      catch (e) { return rej(new Error("تعذر تشغيل Worker: " + e.message)); }
+      var done = false;
+      w.onmessage = function (ev) {
+        var d = ev.data || {};
+        if (d.type === "epoch") { if (onEpoch) onEpoch(d); }
+        else if (d.type === "done") { done = true; w.terminate(); res(d); }
+        else if (d.type === "error") { done = true; w.terminate(); rej(new Error(d.message)); }
+      };
+      w.onerror = function (e) { if (!done) { w.terminate(); rej(new Error("خطأ في Worker: " + (e.message || "unknown"))); } };
+      w.postMessage({ cmd: "train", X: X, y: y, Xte: Xte, task: task, units: opts.units, epochs: opts.epochs, lr: opts.lr });
+    });
+  }
+
   S.mldl = { render: function (body) {
     var dsSel = K.sel([{ v: "", t: "اختر مجموعة" }], "");
     NX.dataset.list().forEach(function (n) { dsSel.appendChild(NX.el("option", { value: n, text: n })); });
     var targetInp = K.inp("العمود الهدف (فاضي = الأخير)", "");
-    var kindSel = K.sel([{ v: "linreg", t: "انحدار خطي" }, { v: "logreg", t: "تصنيف لوجستي" }, { v: "kmeans", t: "تجميع K-Means" }], "linreg");
-    var epochs = K.inp("Epochs", "300");
-    var lr = K.inp("Learning rate", "0.05");
+    var kindSel = K.sel([
+      { v: "linreg", t: "انحدار خطي (مرجع)" },
+      { v: "logreg", t: "تصنيف لوجستي (مرجع)" },
+      { v: "kmeans", t: "تجميع K-Means" },
+      { v: "mlp", t: "شبكة عصبية MLP (TF.js)" },
+      { v: "compare", t: "مقارنة: انحدار/لوجستي ↔ MLP" }
+    ], "mlp");
+    var epochs = K.inp("Epochs", "60");
+    var lr = K.inp("Learning rate", "0.01");
+    var units = K.inp("Units", "16");
     var seed = K.inp("Seed", "42");
     var out = K.out(true);
     var viz = NX.el("div", {});
+    var progress = NX.el("div", { class: "nxai-dim" });
 
     body.appendChild(K.card("تدريب سريع", [
-      K.p("التدريب حقيقي داخل المتصفح على بياناتك. لا يُرسل شيء لأي خدمة.", ""),
+      K.p("التدريب حقيقي داخل المتصفح. الشبكة العصبية تعمل في Web Worker معزول حتى لا تتجمد الواجهة على الهاتف.", ""),
       K.row([dsSel, kindSel]),
-      K.row([targetInp, epochs, lr, seed]),
+      K.row([targetInp, epochs, lr, units, seed]),
       K.row([K.btn("درّب", function () {
-        out.textContent = "…"; viz.innerHTML = "";
+        out.textContent = "…"; viz.innerHTML = ""; progress.textContent = "";
         var name = dsSel.value;
         if (!name) return out.textContent = "اختر مجموعة بيانات أولًا (من قسم Tokenizers / Datasets).";
         NX.dataset.get(name).then(function (ds) {
           if (!ds || !ds.rows || !ds.rows.length) throw new Error("المجموعة فاضية أو ليست جدولية");
           var target = targetInp.value.trim() || ds.header[ds.header.length - 1];
           var mat = NX.dataset.toMatrix(ds, null, target);
-          if (mat.X.length < 5) throw new Error("صفوف قليلة جدًا (" + mat.X.length + ")");
-          var t0 = Date.now();
-          if (kindSel.value === "kmeans") {
-            var km = NX.train.kmeans(mat.X, Math.min(3, Math.max(2, Math.round(Math.sqrt(mat.X.length / 2)))), { seed: Number(seed.value) || 42 });
-            out.textContent = "K-Means: k=" + km.k + " · تكرارات=" + km.hist.length + "\nآخر inertia=" + km.hist[km.hist.length - 1] +
+          if (mat.X.length < 8) throw new Error("صفوف قليلة جدًا (" + mat.X.length + ")");
+          var sd = Number(seed.value) || 42;
+          var kind = kindSel.value;
+
+          if (kind === "kmeans") {
+            var km = NX.train.kmeans(mat.X, Math.min(3, Math.max(2, Math.round(Math.sqrt(mat.X.length / 2)))), { seed: sd });
+            out.textContent = "K-Means: k=" + km.k + " · تكرارات=" + km.hist.length +
+              "\nآخر inertia=" + km.hist[km.hist.length - 1] +
               "\nتوزيع العناقيد: " + JSON.stringify(km.assign.reduce(function (a, v) { a[v] = (a[v] || 0) + 1; return a; }, {}));
             viz.appendChild(chart(km.hist));
             return;
           }
-          var sp = NX.train.split(mat.X, mat.y, 0.8, Number(seed.value) || 42);
-          if (kindSel.value === "linreg") {
-            var m = NX.train.linreg(sp.Xtr, sp.ytr, { lr: Number(lr.value) || 0.05, epochs: Number(epochs.value) || 300 });
-            var met = NX.train.metricsReg(sp.yte, m.predict(sp.Xte));
-            out.textContent = "انحدار خطي · " + (Date.now() - t0) + "ms\nاختبار: " + JSON.stringify(met) +
-              "\nالأوزان: " + m.w.map(function (v) { return v.toFixed(3); }).join(", ") + " · bias=" + m.b.toFixed(3);
-            viz.appendChild(chart(m.hist));
-            NX.ls.set("lastModel", { kind: "linreg", w: m.w, b: m.b, scaler: m.scaler, metrics: met, features: mat.features, target: target, dataset: name });
-          } else {
-            var yb = sp.ytr.map(function (v) { return v > 0 ? 1 : 0; });
-            var lgm = NX.train.logreg(sp.Xtr, yb, { lr: Number(lr.value) || 0.15, epochs: Number(epochs.value) || 400 });
-            var pr = lgm.proba(sp.Xte).map(function (p) { return p >= 0.5 ? 1 : 0; });
-            var metc = NX.train.metricsCls(sp.yte.map(function (v) { return v > 0 ? 1 : 0; }), pr);
-            out.textContent = "تصنيف لوجستي · " + (Date.now() - t0) + "ms\n" + JSON.stringify(metc);
-            viz.appendChild(chart(lgm.hist));
-            NX.ls.set("lastModel", { kind: "logreg", w: lgm.w, b: lgm.b, scaler: lgm.scaler, metrics: metc, features: mat.features, target: target, dataset: name });
+
+          var sp = NX.train.split(mat.X, mat.y, 0.8, sd);
+          var isBin = mat.y.every(function (v) { return v === 0 || v === 1; });
+          var task = isBin ? "cls" : "reg";
+
+          if (kind === "linreg" || kind === "logreg") {
+            return classical(kind, sp, mat, target, name, sd);
+          }
+
+          // MLP (أو مقارنة): تدريب واحد في Worker، وتوقّع على الاختبار في نفس الجلسة
+          var hist = [];
+          viz.appendChild(chart([0, 1]));
+          var ytr = isBin ? sp.ytr.map(function (v) { return v > 0 ? 1 : 0; }) : sp.ytr;
+          return workerTrain(sp.Xtr, ytr, sp.Xte, task,
+            { units: Number(units.value) || 16, epochs: Number(epochs.value) || 60, lr: Number(lr.value) || 0.01 },
+            function (d) {
+              hist.push(d.loss);
+              progress.textContent = "epoch " + d.epoch + " · loss=" + Number(d.loss).toFixed(4) + (d.acc != null ? " · acc=" + Number(d.acc).toFixed(3) : "");
+              viz.innerHTML = ""; viz.appendChild(chart(hist));
+            }
+          ).then(function (r) {
+            if (!r.predTest) throw new Error("لم تُرجع الشبكة توقعات الاختبار");
+            var metrics = isBin
+              ? NX.train.metricsCls(sp.yte.map(function (v) { return v > 0 ? 1 : 0; }), r.predTest.map(function (p) { return p >= 0.5 ? 1 : 0; }))
+              : NX.train.metricsReg(sp.yte, r.predTest);
+            out.textContent = "MLP · TF.js " + r.version + " · " + r.ms + "ms · معاملات=" + r.params + "\n" + JSON.stringify(metrics);
+            if (kind === "compare") {
+              var lin = isBin
+                ? NX.train.logreg(sp.Xtr, ytr, { epochs: 400 })
+                : NX.train.linreg(sp.Xtr, sp.ytr, { epochs: 300 });
+              var base = isBin
+                ? NX.train.metricsCls(sp.yte.map(function (v) { return v > 0 ? 1 : 0; }), lin.proba(sp.Xte).map(function (p) { return p >= 0.5 ? 1 : 0; }))
+                : NX.train.metricsReg(sp.yte, lin.predict(sp.Xte));
+              out.textContent += "\n\nالمرجع (" + (isBin ? "لوجستي" : "خطي") + "): " + JSON.stringify(base);
+              out.textContent += "\n\nالفارق: " + (isBin
+                ? ("دقة MLP " + (metrics.accuracy * 100).toFixed(1) + "% مقابل " + (base.accuracy * 100).toFixed(1) + "%")
+                : ("R² MLP " + metrics.r2 + " مقابل " + base.r2));
+            }
+            NX.ls.set("lastModel", { kind: "mlp", metrics: metrics, target: target, dataset: name, seed: sd });
+          });
+
+          function classical(k, sp, mat, target, name, sd) {
+            var t0 = Date.now();
+            if (k === "linreg") {
+              var m = NX.train.linreg(sp.Xtr, sp.ytr, { lr: Number(lr.value) || 0.05, epochs: Number(epochs.value) || 300 });
+              var met = NX.train.metricsReg(sp.yte, m.predict(sp.Xte));
+              out.textContent = "انحدار خطي · " + (Date.now() - t0) + "ms\n" + JSON.stringify(met);
+              viz.appendChild(chart(m.hist));
+              NX.ls.set("lastModel", { kind: "linreg", w: m.w, b: m.b, scaler: m.scaler, metrics: met, features: mat.features, target: target, dataset: name });
+            } else {
+              var lgm = NX.train.logreg(sp.Xtr, sp.ytr.map(function (v) { return v > 0 ? 1 : 0; }), { lr: Number(lr.value) || 0.15, epochs: Number(epochs.value) || 400 });
+              var metc = NX.train.metricsCls(sp.yte.map(function (v) { return v > 0 ? 1 : 0; }), lgm.proba(sp.Xte).map(function (p) { return p >= 0.5 ? 1 : 0; }));
+              out.textContent = "تصنيف لوجستي · " + (Date.now() - t0) + "ms\n" + JSON.stringify(metc);
+              viz.appendChild(chart(lgm.hist));
+              NX.ls.set("lastModel", { kind: "logreg", w: lgm.w, b: lgm.b, scaler: lgm.scaler, metrics: metc, features: mat.features, target: target, dataset: name });
+            }
           }
         }).catch(function (e) { out.textContent = "فشل: " + e.message; });
       }, true)])
     ]));
-    body.appendChild(K.card("النتيجة", [viz, out]));
+    body.appendChild(K.card("النتيجة", [progress, viz, out]));
   } };
 
   /* ================= 8) Frameworks ================= */

@@ -236,6 +236,23 @@
       try { if (typeof window.lang === "function") return window.lang().id; } catch (e) {}
       return "python";
     },
+    /* إدخال نص في المحرر عند المؤشر، مع تحديث حالة التطبيق */
+    insert: function (text) {
+      var ta = NX.ctx.ta();
+      if (!ta) return { ok: false, why: "لا يوجد محرر" };
+      var s = ta.selectionStart, e = ta.selectionEnd;
+      try { ta.focus(); ta.setSelectionRange(s, e); } catch (x) {}
+      var ok = false;
+      try { ok = document.execCommand("insertText", false, text); } catch (x) {}
+      if (!ok || ta.value.slice(Math.max(0, s), s + text.length) !== text) {
+        var before = ta.value.slice(0, s), after = ta.value.slice(e);
+        ta.value = before + text + after;
+        try { ta.dispatchEvent(new Event("input", { bubbles: true })); } catch (x) {}
+        try { ta.setSelectionRange(s + text.length, s + text.length); } catch (x) {}
+      }
+      var landed = ta.value.indexOf(text) > -1;
+      return { ok: landed, why: landed ? "" : "لم يتم الإدخال" };
+    },
     diagnostics: function () {
       try {
         if (window.NexoraPhases && typeof window.NexoraPhases.diagnoseAll === "function") {

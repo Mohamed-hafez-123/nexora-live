@@ -74,7 +74,24 @@
       title: "AI Engineering", "aria-label": "AI Engineering",
       onclick: function () { open(NX.ls.get("lastSection", "assistant")); }
     }, [NX.el("span", { class: "nxai-entry-dot", text: "✦" }), NX.el("span", { text: "AI" })]);
-    if (bar) { bar.appendChild(btn); return "sumbar"; }
+    if (bar) {
+      // أول الشريط (يمين في RTL) حتى يظهر بلا سحب
+      if (bar.firstChild) bar.insertBefore(btn, bar.firstChild);
+      else bar.appendChild(btn);
+      btn.classList.add("nxai-entry-sticky");
+      setTimeout(function () {
+        var r = btn.getBoundingClientRect();
+        var covered = false;
+        try { covered = document.elementFromPoint(Math.min(r.left + r.width / 2, window.innerWidth - 2), Math.min(r.top + r.height / 2, window.innerHeight - 2)) !== btn; } catch (e) {}
+        if (r.width === 0 || r.right < 4 || r.left > (window.innerWidth - 4) || covered) {
+          // نخرجه من الشريط حتى لا يقصّه أي overflow أو transform في Core
+          btn.classList.remove("nxai-entry-sticky");
+          btn.classList.add("nxai-entry-float");
+          try { document.body.appendChild(btn); } catch (e) {}
+        }
+      }, 600);
+      return "sumbar-first";
+    }
     btn.classList.add("nxai-entry-float");
     document.body.appendChild(btn);
     return "float";

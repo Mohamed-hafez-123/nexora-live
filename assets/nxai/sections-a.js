@@ -39,15 +39,30 @@
   S.assistant = { render: function (body) {
     var chat = NX.ls.get("chat", []);
     var box = NX.el("div", { class: "nxai-chat", id: "nxChat" });
+    var stopBtn = null, ctrl = null;
+
+    function msgEl(m, idx) {
+      var el = NX.el("div", { class: "nxai-msg " + (m.role === "user" ? "me" : "") }, [
+        NX.el("b", { text: m.role === "user" ? "أنت" : "AI" }),
+        NX.el("div", { class: "body", text: m.content })
+      ]);
+      if (m.role === "assistant" && m.content && !/^تعذر/.test(m.content)) {
+        el.appendChild(NX.el("div", { class: "nxai-row" }, [
+          K.btn("أدخل في الكود", function () {
+            var r = NX.ctx.insert(m.content);
+            NX.toast(r.ok ? "اتكتب في المحرر" : ("فشل الإدخال: " + r.why), r.ok ? "" : "warn");
+          }),
+          K.btn("انسخ", function () {
+            try { navigator.clipboard.writeText(m.content); NX.toast("اتنسخ"); } catch (e) { NX.toast("تعذر النسخ"); }
+          })
+        ]));
+      }
+      return el;
+    }
     function paint() {
       box.innerHTML = "";
-      if (!chat.length) box.appendChild(K.p("المحادثة فاضية. اكتب سؤالك، وحدد كود في المحرر لو عايز تسأل عنه.", "nxai-dim"));
-      chat.slice(-40).forEach(function (m) {
-        box.appendChild(NX.el("div", { class: "nxai-msg " + (m.role === "user" ? "me" : "") }, [
-          NX.el("b", { text: m.role === "user" ? "أنت" : "AI" }),
-          NX.el("div", { class: "body", text: m.content })
-        ]));
-      });
+      if (!chat.length) box.appendChild(K.p("المحادثة فاضية. حدد كودًا في المحرر واسأل عنه.", "nxai-dim"));
+      chat.slice(-40).forEach(function (m, i) { box.appendChild(msgEl(m, i)); });
       box.scrollTop = box.scrollHeight;
     }
     paint();
@@ -55,11 +70,24 @@
     var ctxSel = K.sel([
       { v: "sel", t: "التحديد الحالي" },
       { v: "file", t: "الملف الحالي" },
-      { v: "project", t: "المشروع (بحد أقصى)" },
+      { v: "project", t: "المشروع" },
       { v: "none", t: "بدون سياق" }
     ], NX.ls.get("ctxMode", "sel"));
-    var provSel = K.sel(NX.need(["llm"]).then ? [] : [], "");
+    ctxSel.onchange = function () { NX.ls.set("ctxMode", ctxSel.value); refreshCtx(); };
+
     var provWrap = K.sel([{ v: "", t: "…" }], "");
+    var idxSel = K.sel([{ v: "", t: "بدون فهرس" }], "");
+    var ctxInfo = NX.el("div", { class: "nxai-dim", id: "nxCtxInfo" });
+    function refreshCtx() {
+      var n = 0;
+      if (ctxSel.value === "sel") n = NX.ctx.selection().length;
+      else if (ctxSel.value === "file") n = NX.ctx.code().length;
+      else if (ctxSel.value === "project") n = NX.ctx.files().reduce(function (a, f) { return a + f.code.length; }, 0);
+      ctxInfo.textContent = ctxSel.value === "none" ? "بدون سياق" :
+        "السياق المتاح: " + n.toLocaleString("ar-EG") + " حرف" + (n ? "" : " (لا يوجد تحديد، جرّب تحديد كود)");
+    }
+    refreshCtx();
+
     NX.need(["llm"]).then(function () {
       provWrap.innerHTML = "";
       NX.llm.providers().forEach(function (p) {
@@ -68,27 +96,21 @@
         provWrap.appendChild(o);
       });
     });
-
-    var idxSel = K.sel([{ v: "", t: "بدون فهرس" }], "");
-    NX.need(["vector"]).then(function () {
-      return NX.vector.list();
-    }).then(function (l) {
-      l.forEach(function (x) { idxSel.appendChild(NX.el("option", { value: x.name, text: x.name + " (" + x.count + ")" })); });
+    NX.need(["vector"]).then(function () { return NX.vector.list(); }).then(function (l) {
+      l.forEach(function (x) { idxSel.appendChild(NX.el("option", { value: x.name, text: x.name })); });
     }).catch(function () {});
 
     var input = K.ta("اكتب سؤالك…", "", true);
-    input.style.minHeight = "70px";
+    input.style.minHeight = "64px";
 
     function contextText() {
       var mode = ctxSel.value, pol = NX.policy.get(), out = [];
-      if (mode === "sel") { var s = NX.ctx.selection(); if (s) out.push("الكود المحدد:\n```\n" + s.slice(0, pol.maxContextBytes) + "\n```"); }
+      if (mode === "sel") { var sel = NX.ctx.selection(); if (sel) out.push("الكود المحدد:\n```\n" + sel.slice(0, pol.maxContextBytes) + "\n```"); }
       else if (mode === "file") out.push("الملف " + NX.ctx.activeName() + ":\n```\n" + NX.ctx.code().slice(0, pol.maxContextBytes) + "\n```");
       else if (mode === "project") {
-        var files = NX.ctx.files().slice(0, pol.maxFiles), used = 0;
+        var files = NX.ctx.files().slice(0, pol.maxFiles);
         files.forEach(function (f) {
-          var piece = f.code.slice(0, Math.max(400, Math.floor(pol.maxContextBytes / files.length)));
-          used += piece.length;
-          out.push("--- " + f.name + " ---\n" + piece);
+          out.push("--- " + f.name + " ---\n" + f.code.slice(0, Math.max(400, Math.floor(pol.maxContextBytes / files.length))));
         });
       }
       return out.join("\n\n");
@@ -100,49 +122,71 @@
       input.value = "";
       chat.push({ role: "user", content: text });
       paint(); NX.ls.set("chat", chat);
-      var pending = NX.el("div", { class: "nxai-msg" }, [NX.el("b", { text: "AI" }), NX.el("div", { class: "body", text: "…" })]);
-      box.appendChild(pending); box.scrollTop = box.scrollHeight;
 
-      var msgs = [{ role: "system", content: "أنت مساعد هندسة ذكاء اصطناعي داخل محرر أكواد اسمه Nexora. أجب بالعربية البسيطة، وكن محددًا وعمليًا." }];
-      var ctx = contextText();
-      var rag = "";
-      var pIdx = idxSel.value;
-      var chain = pIdx ? NX.vector.query(pIdx, text, 5).then(function (r) {
-        rag = r.map(function (x, i) { return "[" + (i + 1) + "] " + String(x.meta.text || "").slice(0, 400); }).join("\n");
-      }).catch(function () {}) : Promise.resolve();
+      var live = NX.el("div", { class: "nxai-msg" }, [
+        NX.el("b", { text: "AI" }),
+        NX.el("div", { class: "body", text: "…" })
+      ]);
+      box.appendChild(live); box.scrollTop = box.scrollHeight;
+      var liveBody = live.querySelector(".body");
+
+      ctrl = new AbortController();
+      stopBtn.disabled = false;
+
+      var msgs = [{ role: "system", content: "أنت مساعد هندسة ذكاء اصطناعي داخل محرر أكواد اسمه Nexora. أجب بالعربية البسيطة، وكن محددًا وعمليًا. لو أعطيت كودًا فاذكره في كتلة كود واحدة." }];
+      var chain = idxSel.value
+        ? NX.vector.query(idxSel.value, text, 5).then(function (r) {
+            if (!r.length) return;
+            msgs.push({ role: "system", content: "مقتطفات من فهرس المشروع:\n" + r.map(function (x, i) {
+              return "[" + (i + 1) + "] " + String(x.meta.text || "").slice(0, 400); }).join("\n") });
+          }).catch(function () {})
+        : Promise.resolve();
 
       chain.then(function () {
-        if (rag) msgs.push({ role: "system", content: "مقتطفات من فهرس المشروع (استخدمها وأشر لأرقامها):\n" + rag });
+        var ctx = contextText();
         if (ctx) msgs.push({ role: "system", content: "سياق الكود:\n" + ctx });
         msgs.push({ role: "user", content: text });
         return NX.need(["llm"]).then(function () {
-          return NX.llm.chat({ messages: msgs, provider: provWrap.value || undefined, maxTokens: 900 });
+          return NX.llm.chatStream({
+            messages: msgs, provider: provWrap.value || undefined,
+            maxTokens: 1000, signal: ctrl.signal,
+            onDelta: function (piece, all) { liveBody.textContent = all; box.scrollTop = box.scrollHeight; }
+          });
         });
       }).then(function (r) {
-        pending.remove();
-        chat.push({ role: "assistant", content: r.text + "\n\n(" + r.provider + " · " + r.ms + "ms)" });
+        live.remove();
+        chat.push({ role: "assistant", content: r.text, provider: r.provider, ms: r.ms });
         NX.ls.set("chat", chat); paint();
+        NX.toast("رد في " + r.ms + "ms");
       }).catch(function (e) {
-        pending.remove();
-        chat.push({ role: "assistant", content: "تعذر: " + e.message });
+        live.remove();
+        var why = e.aborted ? "تم إيقاف الرد." : ("تعذر: " + e.message);
+        chat.push({ role: "assistant", content: why });
         NX.ls.set("chat", chat); paint();
+      }).then(function () {
+        ctrl = null; stopBtn.disabled = true;
       });
     }
 
+    stopBtn = K.btn("إيقاف", function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } });
+    stopBtn.disabled = true;
+
     body.appendChild(K.card("Assistant", [
       K.row([provWrap, ctxSel, idxSel]),
+      ctxInfo,
       box,
       input,
       K.row([
         K.btn("إرسال", send, true),
-        K.btn("أضف التحديد للرسالة", function () {
+        stopBtn,
+        K.btn("أدخل التحديد", function () {
           var s = NX.ctx.selection();
           if (!s) return NX.toast("مفيش تحديد في المحرر");
           input.value += (input.value ? "\n\n" : "") + s.slice(0, 2000);
         }),
-        K.btn("مسح المحادثة", function () { chat = []; NX.ls.set("chat", []); paint(); })
+        K.btn("مسح", function () { chat = []; NX.ls.set("chat", []); paint(); })
       ]),
-      K.p("كل إرسال يمر على سياسة nxai (تنقيح الأسرار + سجل تدقيق).", "nxai-dim")
+      K.p("كل إرسال يمر على سياسة nxai (تنقيح الأسرار + سجل تدقيق). البث يعمل مع المزوّدات المتوافقة مع OpenAI؛ Gemini وClaude يردّان كاملين بلا بث.", "nxai-dim")
     ]));
   } };
 
@@ -320,6 +364,36 @@
       K.row([K.badge(NX.embed.modelName, "part"), K.badge(NX.embed.DIM + " بُعد", "ok")])
     ]));
 
+    body.appendChild(K.card("المسار العصبي (اختياري)", [
+      (function () {
+        var st = NX.el("div", { class: "nxai-dim", text: "جاري الفحص…" });
+        var out2 = K.out(true);
+        setTimeout(function () {
+          NX.embed.neural.probe().then(function (ok) {
+            st.textContent = ok ? "الملفات موجودة، يمكن التحميل." : "الملفات غير مضمّنة (الحجم ≈ 39.2MB).";
+          });
+        }, 50);
+        return NX.el("div", {}, [
+          st,
+          K.row([
+            K.btn("اختبر الحالة", function () {
+              NX.embed.neural.probe().then(function (ok) {
+                st.textContent = ok ? "الملفات موجودة." : "الملفات غير مضمّنة.";
+              });
+            }),
+            K.btn("حمّل النموذج", function () {
+              out2.textContent = "…";
+              NX.embed.neural.load().then(function () {
+                out2.textContent = "تم تحميل النموذج. جرّب فهرسًا بتمثيل عصبي من قسم RAG.";
+              }).catch(function (e) { out2.textContent = e.message; });
+            })
+          ]),
+          K.p("غير مضمّن افتراضيًا. لتضمينه: bash assets/nxai/models/fetch-model.sh (≈39.2MB). بدونه يعمل التمثيل اللفظي.", "nxai-dim"),
+          out2
+        ]);
+      })()
+    ]));
+
     var t1 = K.ta("النص الأول", "", true);
     var t2 = K.ta("النص الثاني", "", true);
     var out = K.out(false);
@@ -368,6 +442,9 @@
     var srcSel = K.sel([{ v: "project", t: "ملفات المشروع" }, { v: "paste", t: "نص ألصقه" }], "project");
     var nameInp = K.inp("اسم الفهرس", "proj");
     var sizeInp = K.inp("حجم القطعة", "900");
+    var neuralBox = NX.el("input", { type: "checkbox" });
+    var neuralLbl = NX.el("label", { class: "nxai-dim" }, [neuralBox, document.createTextNode(" تمثيل عصبي (إن كان مضمّنًا)")]);
+    NX.embed.neural.probe().then(function (ok) { if (!ok) { neuralBox.disabled = true; neuralLbl.title = "الملفات غير مضمّنة"; } });
     var paste = K.ta("النص", "", true);
     paste.style.display = "none";
     var out = K.out(true);
@@ -390,6 +467,7 @@
 
     body.appendChild(K.card("بناء فهرس", [
       K.row([srcSel, nameInp, sizeInp]),
+      K.row([neuralLbl]),
       paste,
       K.row([K.btn("ابنِ الفهرس", function () {
         out.textContent = "…";
@@ -410,8 +488,8 @@
           }
           if (!docs.length) throw new Error("لا يوجد نص للفهرسة");
           var t0 = Date.now();
-          return NX.vector.build(nameInp.value.trim() || "proj", docs).then(function (r) {
-            out.textContent = "تم بناء " + r.count + " قطعة في " + (Date.now() - t0) + "ms";
+          return NX.vector.build(nameInp.value.trim() || "proj", docs, { model: (neuralBox.checked ? "neural" : "lexical") }).then(function (r) {
+            out.textContent = "تم بناء " + r.count + " قطعة (" + (r.model || "lexical") + ") في " + (Date.now() - t0) + "ms";
             paintList();
           });
         }).catch(function (e) { out.textContent = "فشل: " + e.message; });

@@ -40,8 +40,38 @@
     });
   }
 
+  function build(name, docs, opts) {
+    opts = opts || {};
+    var model = opts.model || "lexical";
+    var idf = model === "neural" ? {} : NX.embed.buildIDF(docs.map(function (d) { return d.text; }));
+    return NX.embed.encodeAsync(docs.map(function (d) { return d.text; }), idf, model).then(function (vecs) {
+      var items = docs.map(function (d, i) { return { id: d.id, vec: vecs[i], meta: d.meta || {} }; });
+      return NX.idb.put("vectors", key(name), {
+        name: name, dim: model === "neural" ? NX.embed.neural.dim : NX.embed.DIM,
+        idf: idf, model: model, items: items, createdAt: Date.now(), updatedAt: Date.now()
+      }).then(function () { return { count: items.length, dim: model === "neural" ? NX.embed.neural.dim : NX.embed.DIM, model: model }; });
+    });
+  }
+
+  function query2(name, text, k) {
+    return load(name).then(function (idx) {
+      if (!idx || !idx.items.length) return [];
+      var model = idx.model || "lexical";
+      return NX.embed.encodeAsync([text], idx.idf, model).then(function (vecs) {
+        var q = vecs[0];
+        var scored = idx.items.map(function (it) {
+          var v = it.vec;
+          if (!(v instanceof Float32Array)) v = new Float32Array(v);
+          return { id: it.id, score: NX.embed.cosine(q, v), meta: it.meta || {} };
+        });
+        scored.sort(function (a, b) { return b.score - a.score; });
+        return scored.slice(0, k || 8);
+      });
+    });
+  }
+
   NX.vector = {
-    create: create, load: load, upsert: upsert, query: query,
+    create: create, load: load, upsert: upsert, query: query2, build: build,
     list: function () {
       return NX.idb.keys("vectors").then(function (ks) {
         return Promise.all(ks.map(function (k) {
@@ -52,14 +82,6 @@
       });
     },
     drop: function (name) { return NX.idb.del("vectors", key(name)); },
-    build: function (name, docs) {
-      // docs: [{id, text, meta}]
-      var idf = NX.embed.buildIDF(docs.map(function (d) { return d.text; }));
-      var items = docs.map(function (d) {
-        return { id: d.id, vec: NX.embed.encode(d.text, idf), meta: d.meta || {} };
-      });
-      return create(name).then(function () { return upsert(name, items, idf); });
-    }
   };
   NX.define("vector", NX.vector);
 })();

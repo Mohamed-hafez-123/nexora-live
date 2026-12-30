@@ -75,8 +75,10 @@
 .nxai-toast.out{opacity:0}
 .nxai-entry{display:inline-flex;align-items:center;gap:5px;margin-inline-start:6px;padding:4px 10px;
   border-radius:999px;border:1px solid #e8bd3a55;background:#e8bd3a1a;color:#f0d67a;font:inherit;font-size:12px;cursor:pointer}
-.nxai-entry-float{position:fixed;bottom:16px;left:16px;z-index:2147481000;background:#1b2145;color:#f0d67a;
-  padding:10px 14px;border-radius:999px;border:1px solid #e8bd3a66;font:inherit;font-size:13px;cursor:pointer}
+.nxai-entry-sticky{position:sticky;inset-inline-start:0;z-index:3;background:#1b2145;box-shadow:0 0 0 1px #e8bd3a33}
+.nxai-entry-float{position:fixed;bottom:92px;left:14px;z-index:2147481000;background:#1b2145;color:#f0d67a;
+  padding:10px 14px;border-radius:999px;border:1px solid #e8bd3a99;font:inherit;font-size:13px;cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .nxai-entry-dot{font-size:13px}
 .nxai-loading{padding:24px;text-align:center;color:#8fa0c4}
 .nxai-tag{font-size:11px;padding:1px 7px;border-radius:6px;background:#1b2145;color:#9fb0d6;margin-inline-start:6px;direction:ltr;unicode-bidi:isolate}

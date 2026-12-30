@@ -13,9 +13,11 @@
 - `ui/nxai.css` أنماط مقيّدة ببادئة `.nxai-`.
 - محركات: `llm.js`، `tokenizer.js`، `dataset.js`، `embed.js`، `vector.js`، `train.js`، `eval.js`، `agents.js`، `security.js`، `remote.js`، `mcp.js`.
 - أقسام الواجهة: `sections-a.js`، `sections-b.js`، `sections-c.js`.
+- `mlp-worker.js` تدريب الشبكة العصبية في Worker معزول.
+- `models/` ملفات النموذج العصبي الاختياري (غير مضمّنة) + `fetch-model.sh`.
 
 ## ما يعمل فعليًا بلا خدمة خارجية
-Tokenizer BPE، تقطيع، TF-IDF embeddings، فهرس متجهات في IndexedDB، تدريب انحدار/تصنيف/K-Means، كمّية int8، تقييم، فحص أسرار، تدقيق، تحليل صور، وكيل بأدوات (يحتاج مزوّد LLM).
+Tokenizer BPE، تقطيع، TF-IDF embeddings، فهرس متجهات في IndexedDB، تدريب انحدار/تصنيف/K-Means، **شبكة عصبية MLP عبر TF.js في Worker**، كمّية int8، تقييم، فحص أسرار، تدقيق، تحليل صور، وكيل بأدوات (يحتاج مزوّد LLM)، **مساعد ببث SSE وزر إيقاف وإدخال الرد في الكود**.
 
 ## ما يحتاج خدمة أو مفتاحًا (معلن بصراحة في الواجهة)
 LLM سحابي (مفتاح أو الخدمة المجانية)، Hugging Face (شبكة)، PyTorch/JAX/ONNX، Fine-tuning/LoRA، Serving، MCP/A2A، Remote Runtime.
