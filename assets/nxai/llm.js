@@ -214,6 +214,7 @@
     });
 
     function run(model, attempt) {
+      var tms = Math.max(2000, Number(req.timeoutMs) || 60000);
       var maxTokens = req.maxTokens || 1200;
       var temp = (req.temperature == null) ? 0.4 : req.temperature;
       var inTok = msgs.reduce(function (a, m) { return a + estimateTokens(m.content); }, 0);
@@ -234,7 +235,7 @@
             contents: rest.map(function (m) { return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }; }),
             generationConfig: { temperature: temp, maxOutputTokens: maxTokens }
           })
-        }).then(function (raw) {
+        }, tms).then(function (raw) {
           var j = JSON.parse(raw);
           var cand = (j.candidates && j.candidates[0]) || null;
           if (!cand) {
@@ -254,7 +255,7 @@
           },
           body: JSON.stringify({ model: model, max_tokens: maxTokens, system: sys || undefined,
             messages: rest.map(function (m) { return { role: m.role === "assistant" ? "assistant" : "user", content: m.content }; }) })
-        }).then(function (raw) {
+        }, tms).then(function (raw) {
           var j = JSON.parse(raw);
           return (j.content || []).map(function (b) { return b.text || ""; }).join("");
         });
@@ -267,7 +268,7 @@
         pr = post(url, {
           method: "POST", headers: headers,
           body: JSON.stringify({ model: model, messages: msgs, temperature: temp, max_tokens: maxTokens })
-        }, 55000).then(function (raw) { return parseBody(raw); });
+        }, tms).then(function (raw) { return parseBody(raw); });
       }
 
       return pr.then(function (text) {

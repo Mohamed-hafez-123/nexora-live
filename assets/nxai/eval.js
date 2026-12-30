@@ -69,9 +69,12 @@
         var avg = scores.reduce(function (a, b) { return a + b; }, 0) / (scores.length || 1);
         var res = { kind: "llm", n: out.length, avg: +avg.toFixed(4),
           exact: out.filter(function (o) { return o.score === 1; }).length,
+          errors: out.filter(function (o) { return /^ERR:/.test(String(o.got)); }).length,
           avgMs: Math.round(out.reduce(function (a, o) { return a + o.ms; }, 0) / (out.length || 1)),
           items: out };
-        return save(opts.name || "llm-eval", res);
+        var rec = save(opts.name || "llm-eval", res);
+        res.savedAt = rec && rec.at;
+        return res;
       }
       var c = cases[i++], t0 = Date.now();
       return NX.llm.chat({

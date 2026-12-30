@@ -37,10 +37,15 @@
           var cs = NX.eval.parseCases(cases.value);
           if (!cs.length) return out.textContent = "الصيغة: سؤال | إجابة";
           NX.need(["eval", "llm"]).then(function () { return NX.eval.llmEval(cs, {}); }).then(function (r) {
-            out.textContent = "متوسط التشابه: " + r.avg + "\nمطابق تمامًا: " + r.exact + "/" + r.n + "\nمتوسط الزمن: " + r.avgMs + "ms\n" +
-              r.items.map(function (i) { return i.score + " | " + i.q + " → " + String(i.got).slice(0, 60); }).join("\n");
+            r = r || {};
+            var items = r.items || [];
+            out.textContent = "متوسط التشابه: " + (r.avg == null ? "-" : r.avg) +
+              "\nمطابق تمامًا: " + (r.exact || 0) + "/" + (r.n || items.length) +
+              "\nمتوسط الزمن: " + (r.avgMs || 0) + "ms" +
+              (r.errors ? "\nفشل نداءات: " + r.errors + " من " + (r.n || items.length) + " (المزوّد مش متاح أو السقف خلص — الأخطاء ظاهرة تحت)" : "") +
+              "\n" + items.map(function (i) { return (i.score == null ? "-" : i.score) + " | " + i.q + " → " + String(i.got || "").slice(0, 60); }).join("\n");
             paint();
-          }).catch(function (e) { out.textContent = "فشل: " + e.message; });
+          }).catch(function (e) { out.textContent = "فشل: " + (e && e.message || e); });
         } else {
           if (!mSel.value || !dSel.value) return out.textContent = "اختر نموذجًا ومجموعة";
           NX.need(["eval"]).then(function () { return NX.eval.modelEval(mSel.value, dSel.value, {}); })
@@ -155,6 +160,7 @@
   /* ================= 15) AI Research ================= */
   S.research = { render: function (body) {
     var list = NX.el("div", {});
+    var reportOut = K.out(true);
     function paint() {
       list.innerHTML = "";
       var exps = NX.ls.get("experiments", []);
@@ -172,15 +178,23 @@
     body.appendChild(K.card("سجل التجارب", [
       K.p("كل تجربة تسجّل البذرة والتقسيم والبيانات والمقاييس، فإعادة تشغيلها بنفس البذرة تعطي نفس النتيجة.", ""),
       list,
+      reportOut,
       K.row([
         K.btn("صدّر التقرير", function () {
           var exps = NX.ls.get("experiments", []);
-          var md = "# تقرير تجارب nxai\n\n" + exps.map(function (e) {
+          var now = new Date().toLocaleString("ar-EG");
+          var head = "# تقرير تجارب nxai\n\n- تاريخ التصدير: " + now + "\n- عدد التجارب: " + exps.length +
+            "\n- عدد النماذج المحفوظة: " + (NX.ls.get("model:list", []) || []).length + "\n\n";
+          var body = exps.length ? exps.map(function (e) {
             return "## " + e.id + "\n- البيانات: " + e.dataset + "\n- الهدف: " + e.target +
               "\n- النوع: " + e.kind + "\n- Seed: " + e.seed + "\n- الصفوف: " + e.rows +
+              "\n- التقسيم: " + e.split + "\n- الزمن: " + e.ms + "ms" +
               "\n- المقاييس: `" + JSON.stringify(e.metrics) + "`\n";
-          }).join("\n");
+          }).join("\n") : "لا توجد تجارب مسجلة حتى الآن. شغّل خط تدريب من Training Lab ثم أعد التصدير.\n";
+          var md = head + body + "\n---\nشرط إعادة الإنتاج: نفس البيانات + نفس البذرة + نفس التقسيم = نفس النتيجة.\n";
+          reportOut.textContent = md;
           NX.download("nxai-experiments.md", md, "text/markdown;charset=utf-8");
+          NX.toast("اتصدّر التقرير (" + exps.length + " تجربة)");
         }),
         K.btn("مسح", function () { NX.ls.set("experiments", []); paint(); })
       ])
@@ -267,6 +281,30 @@
       ]),
       health,
       K.p("التشغيل عندك: node assets/nxai/runtime/server.mjs — ثم ضع الرابط هنا (من Codespaces: تبويب Ports → Public URL).", "nxai-dim")
+    ]));
+
+    /* ---- Runtime محلي: شغال فورًا بلا سيرفر ---- */
+    var lout = K.out(false);
+    var lcmd = NX.el("input", { class: "nxai-inp", placeholder: "كود JavaScript، مثال: console.log(6*7)", value: "console.log(6*7)" });
+    body.appendChild(K.card("Runtime محلي (داخل المتصفح) — شغال من غير سيرفر", [
+      K.p("محرك تنفيذ JavaScript في Worker معزول. بيشتغل فورًا وبيدّيك نفس شكل الرد (health + وظيفة + سجل + exit code) من غير أي خدمة خارجية.", ""),
+      K.row([
+        K.btn("اختبر /health المحلي", function () {
+          lout.textContent = "…";
+          NX.need(["remote"]).then(function () { return NX.remote.localHealth(); }).then(function (h) {
+            lout.textContent = JSON.stringify(h, null, 2);
+          }).catch(function (e) { lout.textContent = "فشل: " + e.message; });
+        }, true),
+        K.btn("شغّل وظيفة محليًا", function () {
+          lout.textContent = "…";
+          NX.need(["remote"]).then(function () { return NX.remote.localRun(lcmd.value, 8000); }).then(function (r) {
+            lout.textContent = "[" + r.state + "] exit=" + r.exitCode + " · " + (r.ms || 0) + "ms\n" + (r.logs || []).join("\n");
+          }).catch(function (e) { lout.textContent = "فشل: " + e.message; });
+        }, true)
+      ]),
+      lcmd,
+      K.p("الحد: JavaScript بس (مش Node، ومفيش وصول لملفات أو شبكة). لو محتاج Python/GPU استخدم Runtime البعيد تحت.", "nxai-dim"),
+      lout
     ]));
 
     body.appendChild(K.card("خطوات التشغيل في Codespace (5 خطوات)", [

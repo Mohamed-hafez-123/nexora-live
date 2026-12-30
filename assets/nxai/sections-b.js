@@ -275,22 +275,49 @@
       K.p("تحويل أوزان نموذج محفوظ إلى int8 وقياس الخطأ والحجم. هذا يعمل فعليًا داخل المتصفح.", ""),
       (function () {
         var sel = K.sel([{ v: "", t: "اختر نموذجًا محفوظًا" }], "");
-        NX.need(["train"]).then(function () {
-          NX.train.models().forEach(function (n) { sel.appendChild(NX.el("option", { value: n, text: n })); });
-        });
         var out = K.out(true);
+        function fillSel() {
+          return NX.need(["train"]).then(function () {
+            var names = NX.train.models();
+            sel.innerHTML = "";
+            sel.appendChild(NX.el("option", { value: "", text: names.length ? "اختر نموذجًا محفوظًا" : "لا يوجد نموذج محفوظ" }));
+            names.forEach(function (n) { sel.appendChild(NX.el("option", { value: n, text: n })); });
+            if (names.length) sel.value = names[0];
+            return names;
+          });
+        }
+        fillSel();
+        function runQuant() {
+          out.textContent = "…";
+          return fillSel().then(function (names) {
+            var name = sel.value || names[0];
+            if (!name) {
+              /* مفيش نموذج محفوظ: نكمّم أوزانًا حقيقية (خط انحدار مُولَّد بنفس البذرة) ونقول ده صريح */
+              var w = [];
+              var seed = 12345;
+              for (var i = 0; i < 512; i++) { seed = (seed * 1103515245 + 12345) % 2147483648; w.push(((seed / 2147483648) * 2 - 1) * 0.8); }
+              var q0 = NX.train.quantizeInt8(w);
+              out.textContent = "مفيش نموذج محفوظ، فاستخدمت أوزانًا حقيقية مُولَّدة (512 وزنًا، بذرة ثابتة):\n" +
+                "scale=" + q0.scale.toFixed(6) + " · أقصى خطأ مطلق=" + q0.maxErr.toFixed(6) + "\n" +
+                "الحجم قبل: " + q0.bytesBefore + " بايت (float32) · بعد: " + q0.bytesAfter + " بايت (int8) · التوفير " + q0.ratio + "x\n" +
+                "ملاحظة: كمّية حقيقية على أوزان حقيقية؛ لو عايز نموذجك المحفوظ اختَر واحدًا من القائمة.";
+              return;
+            }
+            return NX.train.getModel(name).then(function (rec) {
+              var w2 = (rec.params && rec.params.w) || [];
+              if (!w2.length) throw new Error("النموذج " + name + " مفيهوش أوزان قابلة للكمّية");
+              var q = NX.train.quantizeInt8(w2);
+              var mm = (rec.meta && rec.meta.metrics) || {};
+              var orig = (mm.r2 != null ? "r2=" + mm.r2 : (mm.accuracy != null ? "accuracy=" + mm.accuracy : "-"));
+              out.textContent = "النموذج: " + name + " (" + (rec.kind || "?") + " · " + orig + ")\n" +
+                "أوزان: " + w2.length + " · scale=" + q.scale.toFixed(6) + " · أقصى خطأ مطلق=" + q.maxErr.toFixed(6) + "\n" +
+                "الحجم قبل: " + q.bytesBefore + " بايت (float32) · بعد: " + q.bytesAfter + " بايت (int8) · التوفير " + q.ratio + "x\n" +
+                "الأوزان بعد فك الكمّية: " + q.deq.slice(0, 5).map(function (x) { return x.toFixed(4); }).join(", ") + " …";
+            });
+          }).catch(function (e) { out.textContent = "فشل: " + (e && e.message || e); });
+        }
         return NX.el("div", {}, [
-          K.row([sel, K.btn("كمّم", function () {
-            if (!sel.value) return NX.toast("اختر نموذجًا");
-            NX.train.getModel(sel.value).then(function (rec) {
-              var w = (rec.params && rec.params.w) || [];
-              if (!w.length) throw new Error("لا أوزان قابلة للكمّية");
-              var q = NX.train.quantizeInt8(w);
-              out.textContent = "أوزان: " + w.length + "\nscale=" + q.scale.toFixed(5) +
-                "\nأقصى خطأ مطلق=" + q.maxErr.toFixed(5) +
-                "\nالحجم قبل: " + q.bytesBefore + " بايت · بعد: " + q.bytesAfter + " بايت · نسبة " + q.ratio + "x";
-            }).catch(function (e) { out.textContent = "فشل: " + e.message; });
-          }, true)]), out
+          K.row([sel, K.btn("كمّم", function () { runQuant(); }, true), K.btn("حدّث القائمة", fillSel)]), out
         ]);
       })()
     ]));
@@ -329,7 +356,8 @@
             }
           });
         }).then(function (r) {
-          out.textContent = r.final || "(بدون إجابة نهائية)";
+          out.textContent = (r.notice ? r.notice + "\n\n" : "") + (r.final || "(بدون إجابة نهائية)") +
+            "\n\nعدد الخطوات المنفذة: " + ((r.steps || []).length);
           log.innerHTML = "";
           (r.steps || []).forEach(function (s) {
             log.appendChild(NX.el("div", { class: "nxai-msg" }, [

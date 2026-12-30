@@ -177,6 +177,8 @@
       f1: +(2 * prec * rec / (prec + rec || 1)).toFixed(4) };
   }
 
+  var tfLoading = null;
+
   function quantizeInt8(arr) {
     var max = 0;
     arr.forEach(function (v) { max = Math.max(max, Math.abs(v)); });
@@ -220,13 +222,38 @@
     /* TF.js اختياري: يستخدم assets/tf.min.js الموجود أصلًا، ولا يحمّل أي CDN */
     loadTF: function () {
       if (window.tf) return Promise.resolve(window.tf);
-      return new Promise(function (res, rej) {
-        var s = document.createElement("script");
-        s.src = "assets/tf.min.js";
-        s.onload = function () { window.tf ? res(window.tf) : rej(new Error("tf غير متاح")); };
-        s.onerror = function () { rej(new Error("تعذر تحميل assets/tf.min.js")); };
-        document.head.appendChild(s);
-      });
+      if (tfLoading) return tfLoading;
+      /* ملاحظة: السكربت العادي بيتصادم مع AMD loader بتاع Monaco
+         ("Can only have one anonymous define call per script file") فمش بيحط window.tf.
+         الحل: نجيب النص ونشغّله بدالة مستقلة فيها define/module/exports = undefined
+         فيروح المسار الثالث في UMD ويكتب على globalThis.tf. */
+      tfLoading = fetch("assets/tf.min.js").then(function (r) {
+        if (!r.ok) throw new Error("تعذر تحميل assets/tf.min.js (HTTP " + r.status + ")");
+        return r.text();
+      }).then(function (src) {
+        try {
+          var fn = new Function("define", "module", "exports", "require", src + "\n;return (typeof tf!=='undefined')?tf:(typeof globalThis!=='undefined'?globalThis.tf:undefined);");
+          var got = fn.call(window, undefined, undefined, undefined, undefined);
+          if (got && got.tensor2d) { window.tf = got; return got; }
+          if (window.tf && window.tf.tensor2d) return window.tf;
+          throw new Error("tf.min.js اتحمّل لكن مفيش tf");
+        } catch (e) {
+          /* خطة بديلة: سكربت مع تعطيل define مؤقتًا */
+          return new Promise(function (res, rej) {
+            var saved = window.define;
+            try { window.define = undefined; } catch (x) {}
+            var s = document.createElement("script");
+            s.src = "assets/tf.min.js";
+            s.onload = function () {
+              try { window.define = saved; } catch (x) {}
+              window.tf && window.tf.tensor2d ? res(window.tf) : rej(new Error("tf غير متاح بعد التحميل البديل"));
+            };
+            s.onerror = function () { try { window.define = saved; } catch (x) {} rej(new Error("تعذر تحميل assets/tf.min.js")); };
+            document.head.appendChild(s);
+          });
+        }
+      }).catch(function (e) { tfLoading = null; throw e; });
+      return tfLoading;
     },
     tfMLP: function (X, y, opts) {
       opts = opts || {};

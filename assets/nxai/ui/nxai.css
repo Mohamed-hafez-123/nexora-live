@@ -58,6 +58,12 @@
   .nxai-root[data-rail="open"] .nxai-scrim{display:block;position:absolute;inset:0;z-index:5;background:rgba(3,4,14,.55)}
   .nxai-nav{padding:8px 10px}
   .nxai-nav b{font-size:12.5px}
+  /* إصلاح القطع: القائمة المغلقة تخرج بالكامل (ما تسيبش شريط 75px على الحرف)،
+     والحاوية ما توسّعش عرض اللوحة */
+  .nxai-main{overflow:hidden}
+  .nxai-root:not([data-rail="open"]) .nxai-rail{visibility:hidden;pointer-events:none}
+  .nxai-root[data-rail="open"] .nxai-rail{visibility:visible;pointer-events:auto}
+  [dir="rtl"] .nxai-root:not([data-rail="open"]) .nxai-rail{transform:translateX(100%)}
 }
 .nxai-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:10px;min-width:0;scrollbar-width:thin}
 /* بطاقات مضغوطة بمحتواها لا ضخمة */

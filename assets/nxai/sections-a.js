@@ -518,20 +518,31 @@
           if (!docs.length) throw new Error("لا يوجد نص للفهرسة");
           var t0 = Date.now();
           return NX.vector.build(nameInp.value.trim() || "proj", docs, { model: (neuralBox.checked ? "neural" : "lexical"), augment: true }).then(function (r) {
-            out.textContent = "تم بناء " + r.count + " قطعة (" + (r.model || "lexical") + ") في " + (Date.now() - t0) + "ms";
+            var nm = nameInp.value.trim() || "proj";
+            out.textContent = "تم بناء " + r.count + " قطعة (" + (r.model || "lexical") + ") في " + (Date.now() - t0) + "ms" +
+              "\nالفهرس جاهز للاستعلام: " + nm;
             paintList();
+            paintIdx(nm);
           });
         }).catch(function (e) { out.textContent = "فشل: " + e.message; });
-      }, true), K.btn("تحديث القائمة", paintList)]),
+      }, true), K.btn("تحديث القائمة", function () { paintList(); paintIdx(); })]),
       out
     ]));
 
     body.appendChild(K.card("الفهارس", [list]));
 
     var idxSel = K.sel([{ v: "", t: "اختر فهرس" }], "");
-    NX.need(["vector"]).then(function () { return NX.vector.list(); }).then(function (l) {
-      l.forEach(function (x) { idxSel.appendChild(NX.el("option", { value: x.name, text: x.name })); });
-    });
+    function paintIdx(selectName) {
+      return NX.need(["vector"]).then(function () { return NX.vector.list(); }).then(function (l) {
+        var keep = selectName || idxSel.value;
+        idxSel.innerHTML = "";
+        idxSel.appendChild(NX.el("option", { value: "", text: l.length ? "اختر فهرس" : "لا يوجد فهرس بعد" }));
+        l.forEach(function (x) { idxSel.appendChild(NX.el("option", { value: x.name, text: x.name + " (" + x.count + ")" })); });
+        if (keep && l.some(function (x) { return x.name === keep; })) idxSel.value = keep;
+        return l.length;
+      });
+    }
+    paintIdx();
     var q = K.inp("سؤالك", "");
     var res = K.out(true);
     var trBox = NX.el("input", { type: "checkbox" });
@@ -545,7 +556,7 @@
       K.row([glLbl]),
       K.row([trLbl]),
       K.row([K.btn("ابحث", function () {
-        if (!idxSel.value) return NX.toast("اختر فهرس");
+        if (!idxSel.value) { res.textContent = "اختر فهرسًا أولًا (ابنِ فهرسًا أو اضغط تحديث القائمة)."; return; }
         res.textContent = "…";
         NX.need(["vector"]).then(function () { return NX.vector.load(idxSel.value); }).then(function (idx) {
           var neural = idx && idx.model === "neural";

@@ -97,6 +97,15 @@
         return ok === false ? "قسم غير معروف: " + a.id : "اتفتح القسم " + a.id;
       }
     },
+    editor_code: {
+      desc: "يقرأ كود المحرر الحالي ويرجّع عدد الأسطر والحروف وأول 300 حرف",
+      args: {},
+      run: function () {
+        var code = String(NX.ctx.code() || "");
+        if (!code.trim()) return "المحرر فاضي";
+        return JSON.stringify({ lines: code.split("\n").length, chars: code.length, head: code.slice(0, 300) });
+      }
+    },
     compute: {
       desc: "حساب رياضي بسيط (أرقام وعمليات فقط)",
       args: { expr: "تعبير رياضي" },
@@ -137,13 +146,19 @@
         return "خطوة " + s.n + ": tool=" + s.tool + " args=" + JSON.stringify(s.args) + " => " + String(s.result).slice(0, 400);
       }).join("\n");
       return NX.need(["llm"]).then(function () {
-        return NX.llm.chat({
-          messages: [
-            { role: "system", content: sys },
-            { role: "user", content: "الهدف: " + goal + "\n" + (transcript ? "ما حدث:\n" + transcript : "") }
-          ],
-          maxTokens: 400, temperature: 0.1
-        });
+        function once(n) {
+          return NX.llm.chat({
+            messages: [
+              { role: "system", content: sys },
+              { role: "user", content: "الهدف: " + goal + "\n" + (transcript ? "ما حدث:\n" + transcript : "") }
+            ],
+            maxTokens: 400, temperature: 0.1, timeoutMs: 9000
+          }).catch(function (e) {
+            if (n >= 1) throw e;
+            return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return once(n + 1); });
+          });
+        }
+        return once(0);
       }).then(function (r) {
         var d = parse(r.text);
         if (!d) {
@@ -174,10 +189,73 @@
       });
     }
     return step().catch(function (e) {
-      return { steps: steps, final: "فشل الوكيل: " + (e.message || e) };
+      /* المزوّد فشل (سقف/شبكة): نكمّل بوكيل محلي حقيقي بدل ما نقف */
+      return runLocal({ goal: goal, maxSteps: maxSteps, approve: approve }).then(function (r) {
+        r.fallback = true;
+        r.notice = "المزوّد مش متاح (" + (e.message || e) + ") — اشتغلت بالوكيل المحلي بأدوات حقيقية.";
+        r.steps = (r.steps || []);
+        return r;
+      });
     });
   }
 
-  NX.agents = { TOOLS: TOOLS, run: run, toolsSpec: toolsSpec };
+  /* وكيل محلي بلا أي مزوّد خارجي: يختار الأدوات بقواعد من نص الهدف وينفّذها فعليًا */
+  function plan(goal, maxSteps) {
+    var g = String(goal || "").toLowerCase();
+    var seq = [];
+    function has() { for (var i = 0; i < arguments.length; i++) if (g.indexOf(arguments[i]) >= 0) return true; return false; }
+    var files = NX.ctx.files();
+    var first = files.length ? files[0].name : null;
+    if (has("أسطر", "اسطر", "lines", "عدد", "count")) {
+      if (first) seq.push({ tool: "code_stats", args: { name: first } });
+      else seq.push({ tool: "editor_code", args: {} });
+    }
+    if (has("اقرأ", "read", "محتوى", "content") && first) seq.push({ tool: "read_file", args: { name: first } });
+    if (has("تحديد", "selection", "المحدد")) seq.push({ tool: "selection", args: {} });
+    if (has("ملفات", "files", "قائمة")) seq.push({ tool: "list_files", args: {} });
+    if (has("احسب", "compute", "=", "+")) {
+      var m = String(goal).match(/[0-9+\-*/(). %]{3,}/);
+      if (m) seq.push({ tool: "compute", args: { expr: m[0] } });
+    }
+    if (has("افتح", "open", "قسم")) {
+      var sec = (String(goal).match(/(assistant|rag|eval|mlops|training|remote|security|agents)/i) || [])[1];
+      if (sec) seq.push({ tool: "open_section", args: { id: sec.toLowerCase() } });
+    }
+    /* لو الهدف عن الملف/الكود ومفيش ملفات مشروع، نقرأ كود المحرر نفسه */
+    if (!files.length && has("ملف", "كود", "code", "file", "أسطر", "lines") && seq.every(function (x) { return x.tool !== "editor_code"; })) {
+      seq.push({ tool: "editor_code", args: {} });
+    }
+    if (!seq.length) {
+      if (files.length) { seq.push({ tool: "list_files", args: {} }); seq.push({ tool: "code_stats", args: { name: first } }); }
+      else seq.push({ tool: "editor_code", args: {} });
+    }
+    return seq.slice(0, Math.max(1, maxSteps || 4));
+  }
+
+  function runLocal(opts) {
+    opts = opts || {};
+    var approve = opts.approve || function () { return Promise.resolve(true); };
+    var seq = plan(opts.goal, opts.maxSteps);
+    var steps = [], i = 0;
+    function next() {
+      if (i >= seq.length) {
+        return Promise.resolve({ steps: steps, final: "خلصت الخطوات المحلية (" + steps.length + ") — النتائج فوق.", mode: "local" });
+      }
+      var call = { n: ++i, tool: seq[i - 1].tool, args: seq[i - 1].args, why: "خطة محلية بالكلمات المفتاحية" };
+      return approve(call).then(function (ok) {
+        if (!ok) { call.result = "رفض المستخدم التنفيذ"; steps.push(call); return { steps: steps, final: "أوقف المستخدم التنفيذ", mode: "local" }; }
+        NX.audit.add({ kind: "agent.tool.local", tool: call.tool, args: call.args });
+        return Promise.resolve().then(function () { return TOOLS[call.tool].run(call.args); }).then(function (res) {
+          call.result = typeof res === "string" ? res : JSON.stringify(res);
+          steps.push(call);
+          NX.emit("agent:step", call);
+          return next();
+        });
+      });
+    }
+    return next().catch(function (e) { return { steps: steps, final: "فشل الوكيل المحلي: " + (e.message || e), mode: "local" }; });
+  }
+
+  NX.agents = { TOOLS: TOOLS, run: run, runLocal: runLocal, plan: plan, toolsSpec: toolsSpec };
   NX.define("agents", NX.agents);
 })();
