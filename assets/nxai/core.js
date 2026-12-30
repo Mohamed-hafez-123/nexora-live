@@ -236,22 +236,69 @@
       try { if (typeof window.lang === "function") return window.lang().id; } catch (e) {}
       return "python";
     },
-    /* إدخال نص في المحرر عند المؤشر، مع تحديث حالة التطبيق */
+    /* المحرر الفعّال: Monaco لو شغال، وإلا #ta */
+    editor: function () {
+      try {
+        if (document.body.classList.contains("monacoOn") && window.__proMonaco &&
+            window.__proMonaco.editor && window.__proMonaco.editor.getModel())
+          return window.__proMonaco.editor;
+      } catch (e) {}
+      return null;
+    },
+    /* قراءة الكود من المحرر الفعّال */
+    read: function () {
+      var ed = NX.ctx.editor();
+      if (ed) { try { return ed.getModel().getValue(); } catch (e) {} }
+      var ta = NX.ctx.ta();
+      return ta ? ta.value : "";
+    },
+    /* إدخال نص عند المؤشر (لا يحذف تحديدًا)، مع تحديث التطبيق */
     insert: function (text) {
+      text = String(text == null ? "" : text);
+      if (!text) return { ok: false, why: "نص فاضي" };
+      var ed = NX.ctx.editor();
+      if (ed) {
+        try {
+          var model = ed.getModel();
+          var sel = ed.getSelection();
+          var pos = sel ? { lineNumber: sel.endLineNumber, column: sel.endColumn } : (ed.getPosition() || { lineNumber: 1, column: 1 });
+          var R = (window.monaco && window.monaco.Range) || null;
+          var range = R ? new R(pos.lineNumber, pos.column, pos.lineNumber, pos.column) : null;
+          if (range) {
+            ed.executeEdits("nxai", [{ range: range, text: text, forceMoveMarkers: true }]);
+          } else {
+            ed.setPosition(pos);
+            ed.trigger("nxai", "type", { text: text });
+          }
+          ed.focus();
+          var after = model.getValue();
+          var ok = after.indexOf(text) > -1;
+          // مزامنة احتياطية لو التطبيق ما زامنش
+          var ta0 = NX.ctx.ta();
+          if (ok && ta0 && ta0.value !== after) {
+            ta0.value = after;
+            try { ta0.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+          }
+          return { ok: ok, via: "monaco", chars: text.length };
+        } catch (e) {
+          return { ok: false, why: "Monaco: " + (e.message || e) };
+        }
+      }
       var ta = NX.ctx.ta();
       if (!ta) return { ok: false, why: "لا يوجد محرر" };
-      var s = ta.selectionStart, e = ta.selectionEnd;
-      try { ta.focus(); ta.setSelectionRange(s, e); } catch (x) {}
-      var ok = false;
-      try { ok = document.execCommand("insertText", false, text); } catch (x) {}
-      if (!ok || ta.value.slice(Math.max(0, s), s + text.length) !== text) {
-        var before = ta.value.slice(0, s), after = ta.value.slice(e);
-        ta.value = before + text + after;
+      var s0 = ta.selectionStart, e0 = ta.selectionEnd;
+      var at = e0 == null ? (ta.value || "").length : e0;   // إدراج عند نهاية التحديد بلا حذف
+      ta.focus();
+      try { ta.setSelectionRange(at, at); } catch (x) {}
+      var ok2 = false;
+      try { ok2 = document.execCommand("insertText", false, text); } catch (x) {}
+      if (!ok2 || ta.value.slice(at, at + text.length) !== text) {
+        ta.value = ta.value.slice(0, at) + text + ta.value.slice(at);
         try { ta.dispatchEvent(new Event("input", { bubbles: true })); } catch (x) {}
-        try { ta.setSelectionRange(s + text.length, s + text.length); } catch (x) {}
+        try { ta.setSelectionRange(at + text.length, at + text.length); } catch (x) {}
       }
       var landed = ta.value.indexOf(text) > -1;
-      return { ok: landed, why: landed ? "" : "لم يتم الإدخال" };
+      return { ok: landed, via: "textarea", chars: text.length };
     },
     diagnostics: function () {
       try {

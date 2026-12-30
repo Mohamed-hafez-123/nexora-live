@@ -4,36 +4,17 @@
   var NX = window.__NXAI; if (!NX) return;
   var S = NX.sections;
 
-  /* ---------- عدة بناء مشتركة ---------- */
-  var K = NX.ui.kit = {
-    card: function (title, kids) {
-      return NX.el("div", { class: "nxai-card" }, [NX.el("h3", { text: title })].concat(kids || []));
-    },
-    p: function (t, cls) { return NX.el("p", { class: cls || "", text: t }); },
-    row: function (kids) { return NX.el("div", { class: "nxai-row" }, kids); },
-    inp: function (ph, val) { return NX.el("input", { class: "nxai-inp", placeholder: ph || "", value: val || "" }); },
-    ta: function (ph, val, rtl) { return NX.el("textarea", { class: "nxai-ta" + (rtl ? " rtl" : ""), placeholder: ph || "", rows: 4 }, [document.createTextNode(val || "")]); },
-    sel: function (opts, val) {
-      var s = NX.el("select", { class: "nxai-sel" });
-      (opts || []).forEach(function (o) {
-        var op = NX.el("option", { value: o.v, text: o.t });
-        if (String(o.v) === String(val)) op.selected = true;
-        s.appendChild(op);
-      });
-      return s;
-    },
-    btn: function (label, fn, primary) {
-      return NX.el("button", { class: "nxai-btn" + (primary ? " primary" : ""), type: "button", onclick: fn, text: label });
-    },
-    out: function (rtl) { return NX.el("div", { class: "nxai-out" + (rtl ? " rtl" : "") }); },
-    badge: function (t, kind) { return NX.el("span", { class: "nxai-badge " + (kind || ""), text: t }); },
-    kv: function (pairs) {
-      return NX.el("div", { class: "nxai-kv" }, pairs.map(function (p) {
-        return NX.el("div", {}, [NX.el("b", { text: String(p[1]) }), NX.el("span", { text: p[0] })]);
-      }));
-    },
-    warn: function (t) { return NX.el("div", { class: "nxai-warn", text: t }); }
-  };
+  var K = NX.ui.kit;   // يُعرَّف في ui.js قبل تحميل أي قسم
+
+  /* استخراج الكود من رد فيه كتلة مسوّرة، وإلا النص كما هو */
+  function extractCode(text) {
+    var re = /```[a-zA-Z0-9_+\-]*\n([\s\S]*?)```/g, best = null, m;
+    while ((m = re.exec(String(text || "")))) {
+      if (!best || m[1].length > best.length) best = m[1];
+    }
+    if (best && best.trim().length > 0) return { isCode: true, text: best.replace(/\s+$/, "") + "\n" };
+    return { isCode: false, text: String(text || "") };
+  }
 
   /* ================= 1) Assistant ================= */
   S.assistant = { render: function (body) {
@@ -47,10 +28,11 @@
         NX.el("div", { class: "body", text: m.content })
       ]);
       if (m.role === "assistant" && m.content && !/^تعذر/.test(m.content)) {
+        var codeOnly = extractCode(m.content);
         el.appendChild(NX.el("div", { class: "nxai-row" }, [
-          K.btn("أدخل في الكود", function () {
-            var r = NX.ctx.insert(m.content);
-            NX.toast(r.ok ? "اتكتب في المحرر" : ("فشل الإدخال: " + r.why), r.ok ? "" : "warn");
+          K.btn(codeOnly.isCode ? "أدخل الكود" : "أدخل في الكود", function () {
+            var r = NX.ctx.insert(codeOnly.text);
+            NX.toast(r.ok ? ("اتكتب في المحرر (" + (r.via === "monaco" ? "Monaco" : "المحرر") + ")") : ("فشل الإدخال: " + r.why), r.ok ? "" : "warn");
           }),
           K.btn("انسخ", function () {
             try { navigator.clipboard.writeText(m.content); NX.toast("اتنسخ"); } catch (e) { NX.toast("تعذر النسخ"); }

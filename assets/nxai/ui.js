@@ -26,6 +26,39 @@
 
   var UI = NX.ui = { root: null, body: null, mounted: false, current: null };
 
+  /* ---------- عدة بناء مشتركة ---------- */
+  var K = NX.ui.kit = {
+    card: function (title, kids) {
+      return NX.el("div", { class: "nxai-card" }, [NX.el("h3", { text: title })].concat(kids || []));
+    },
+    p: function (t, cls) { return NX.el("p", { class: cls || "", text: t }); },
+    row: function (kids) { return NX.el("div", { class: "nxai-row" }, kids); },
+    inp: function (ph, val) { return NX.el("input", { class: "nxai-inp", placeholder: ph || "", value: val || "" }); },
+    ta: function (ph, val, rtl) { return NX.el("textarea", { class: "nxai-ta" + (rtl ? " rtl" : ""), placeholder: ph || "", rows: 4 }, [document.createTextNode(val || "")]); },
+    sel: function (opts, val) {
+      var s = NX.el("select", { class: "nxai-sel" });
+      (opts || []).forEach(function (o) {
+        var op = NX.el("option", { value: o.v, text: o.t });
+        if (String(o.v) === String(val)) op.selected = true;
+        s.appendChild(op);
+      });
+      return s;
+    },
+    btn: function (label, fn, primary) {
+      return NX.el("button", { class: "nxai-btn" + (primary ? " primary" : ""), type: "button", onclick: fn, text: label });
+    },
+    out: function (rtl) { return NX.el("div", { class: "nxai-out" + (rtl ? " rtl" : "") }); },
+    badge: function (t, kind) { return NX.el("span", { class: "nxai-badge " + (kind || ""), text: t }); },
+    kv: function (pairs) {
+      return NX.el("div", { class: "nxai-kv" }, pairs.map(function (p) {
+        return NX.el("div", {}, [NX.el("b", { text: String(p[1]) }), NX.el("span", { text: p[0] })]);
+      }));
+    },
+    warn: function (t) { return NX.el("div", { class: "nxai-warn", text: t }); }
+  };
+
+
+
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
@@ -79,17 +112,27 @@
       if (bar.firstChild) bar.insertBefore(btn, bar.firstChild);
       else bar.appendChild(btn);
       btn.classList.add("nxai-entry-sticky");
-      setTimeout(function () {
-        var r = btn.getBoundingClientRect();
+      UI.ensureVisible = function () {
+        var b = document.getElementById("nxai-entry");
+        if (!b) return;
+        var r = b.getBoundingClientRect();
         var covered = false;
-        try { covered = document.elementFromPoint(Math.min(r.left + r.width / 2, window.innerWidth - 2), Math.min(r.top + r.height / 2, window.innerHeight - 2)) !== btn; } catch (e) {}
-        if (r.width === 0 || r.right < 4 || r.left > (window.innerWidth - 4) || covered) {
-          // نخرجه من الشريط حتى لا يقصّه أي overflow أو transform في Core
-          btn.classList.remove("nxai-entry-sticky");
-          btn.classList.add("nxai-entry-float");
-          try { document.body.appendChild(btn); } catch (e) {}
+        try { covered = document.elementFromPoint(Math.min(r.left + r.width / 2, window.innerWidth - 2), Math.min(r.top + r.height / 2, window.innerHeight - 2)) !== b; } catch (e) {}
+        var hidden = r.width === 0 || r.height === 0 || b.offsetParent === null;
+        if (hidden || covered || r.right < 4 || r.left > (window.innerWidth - 4)) {
+          // نخرجه من الشريط: Core بيخفي .symBar لما Monaco يشتغل
+          b.classList.remove("nxai-entry-sticky");
+          b.classList.add("nxai-entry-float");
+          if (b.parentElement !== document.body) { try { document.body.appendChild(b); } catch (e) {} }
         }
-      }, 600);
+      };
+      setTimeout(UI.ensureVisible, 400);
+      setTimeout(UI.ensureVisible, 1500);
+      setInterval(UI.ensureVisible, 2500);
+      try {
+        new MutationObserver(function () { UI.ensureVisible(); })
+          .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      } catch (e) {}
       return "sumbar-first";
     }
     btn.classList.add("nxai-entry-float");
