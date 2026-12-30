@@ -89,7 +89,7 @@
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
-    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230d";
+    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230e";
     document.head.appendChild(l);
   }
 
@@ -111,7 +111,7 @@
         NX.el("span", { class: "nxai-current", id: "nxaiCurrent", text: "" })
       ]),
       NX.el("div", { class: "nxai-head-actions" }, [
-        NX.el("button", { class: "nxai-back", id: "nxaiBack", title: "رجوع للمحرر", text: "‹ رجوع للكود" })
+        NX.el("button", { class: "nxai-back", id: "nxaiBack", title: "رجوع للمحرر", text: "‹ Back to Code" })
       ])
     ]);
     var rail = NX.el("nav", { class: "nxai-rail", id: "nxaiRail", "aria-label": "أقسام AI Engineering" });
@@ -123,21 +123,21 @@
         box.appendChild(NX.el("button", {
           class: "nxai-nav", "data-sec": s.id, type: "button",
           onclick: function () { open(s.id); if (window.innerWidth < 700) setRail(false); }
-        }, [NX.el("span", { class: "nxai-nav-dot", text: (META[s.id] || {}).i || "✦", style: "--nx-acc:" + ((META[s.id] || {}).c || "#7b5cff") }), NX.el("span", { class: "nxai-nav-txt" }, [NX.el("b", { class: "nxai-nav-ar", text: (META[s.id]||{}).ar || s.n }), NX.el("i", { text: s.n + " · " + s.d })]), NX.el("span", { class: "nxai-nav-chev", text: "‹" })]));
+        }, [NX.el("span", { class: "nxai-nav-dot", text: (META[s.id] || {}).i || "✦", style: "--nx-acc:" + ((META[s.id] || {}).c || "#7b5cff") }), NX.el("span", { class: "nxai-nav-txt" }, [NX.el("b", { class: "nxai-nav-en", text: s.n }), NX.el("i", { text: ((META[s.id]||{}).ar || s.d) })]), NX.el("span", { class: "nxai-nav-chev", text: "‹" })]));
       });
       rail.appendChild(box);
     });
     var scrim = NX.el("div", { class: "nxai-scrim", id: "nxaiScrim" });
     var body = NX.el("div", { class: "nxai-body", id: "nxaiBody" });
     var quick = NX.el("nav", { class: "nxai-quick", "aria-label": "تنقل سريع" });
-    [["assistant","✦","المساعد"],["modelslab","⬢","النماذج"],["training","⚗","التدريب"],["rag","▤","البحث"]].forEach(function (q) {
+    [["assistant","✦","Assistant"],["modelslab","⬢","Models"],["training","⚗","Training"],["rag","▤","RAG"]].forEach(function (q) {
       quick.appendChild(NX.el("button", { class: "nxai-quick-btn", "data-sec": q[0], type: "button",
         onclick: function () { setRail(false); open(q[0]); } },
         [NX.el("span", { class: "nxai-quick-ico", text: q[1] }), NX.el("span", { text: q[2] })]));
     });
     quick.appendChild(NX.el("button", { class: "nxai-quick-btn", type: "button",
       onclick: function () { setRail(true); } },
-      [NX.el("span", { class: "nxai-quick-ico", text: "•••" }), NX.el("span", { text: "المزيد" })]));
+      [NX.el("span", { class: "nxai-quick-ico", text: "•••" }), NX.el("span", { text: "More" })]));
     root.appendChild(head);
     root.appendChild(NX.el("div", { class: "nxai-main" }, [rail, scrim, body]));
     root.appendChild(quick);
@@ -216,7 +216,7 @@
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
     var cur = document.getElementById("nxaiCurrent");
-    if (cur) cur.textContent = (META[sec.id]||{}).ar || sec.n;
+    if (cur) cur.textContent = sec.n;
     UI.body.setAttribute("data-sec", sec.id);
     UI.body.innerHTML = '<div class="nxai-loading">بنحمّل القسم…</div>';
     loadGroup(sec.g).then(function () {
@@ -234,12 +234,12 @@
       UI.body.appendChild(NX.el("div", { class: "nxai-hero" }, [
         NX.el("span", { class: "nxai-hero-ico", text: meta.i }),
         NX.el("span", { class: "nxai-hero-txt" }, [
-          NX.el("b", { class: "nxai-hero-ar", text: meta.ar }),
-          NX.el("i", { text: sec.n + " — " + meta.tag })
+          NX.el("b", { class: "nxai-hero-en", text: sec.n }),
+          NX.el("i", { text: meta.ar + " — " + meta.tag })
         ]),
         NX.el("span", { class: "nxai-hero-num", text: String(num) })
       ]));
-      try { def.render(UI.body); arabize(UI.body); glossary(sec.id); }
+      try { def.render(UI.body); glossary(sec.id); }
       catch (e) { NX.log("render:" + sec.id, e); UI.body.innerHTML = '<div class="nxai-card"><h3>خطأ في العرض</h3><p>' + NX.esc(e.message) + "</p></div>"; }
     }).catch(function (e) {
       NX.log("group:" + sec.g, e);
