@@ -89,7 +89,7 @@
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
-    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230k";
+    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230m";
     document.head.appendChild(l);
   }
 
@@ -109,10 +109,9 @@
         NX.el("span", { class: "nxai-logo", text: "N" }),
         NX.el("span", { class: "nxai-brand-txt" }, [
           NX.el("span", { class: "nxai-title", text: "Nexora Lab" }),
-          NX.el("span", { class: "nxai-subtitle", text: "AI ENGINEERING" })
+          NX.el("span", { class: "nxai-subtitle", text: "AI ENGINEERING WORKSPACE" })
         ]),
-        NX.el("span", { class: "nxai-current", id: "nxaiCurrent", text: "" })
-      ]),
+              ]),
       NX.el("span", { class: "nxai-pill", id: "nxaiPill" }, [NX.el("b", { id: "nxaiPillNum", text: "1" }), NX.el("span", { id: "nxaiPillName", text: "Assistant" }), NX.el("i", { id: "nxaiPillAr", text: "المساعد" })]),
       NX.el("div", { class: "nxai-head-actions" }, [
         NX.el("button", { class: "nxai-back", id: "nxaiBack", title: "رجوع للمحرر", html: "&lt;/&gt; Back to Code<small>العودة للكود</small>" })
@@ -146,7 +145,7 @@
     var scrim = NX.el("div", { class: "nxai-scrim", id: "nxaiScrim" });
     var body = NX.el("div", { class: "nxai-body", id: "nxaiBody" });
     var quick = NX.el("nav", { class: "nxai-quick", "aria-label": "تنقل سريع" });
-    [["assistant","✦","Assistant","المساعد"],["modelslab","⬢","Models","النماذج"],["training","⚗","Training","التدريب"],["rag","▤","RAG","الاسترجاع"]].forEach(function (q) {
+    [["assistant","✦","Assistant","المساعد"],["modelslab","⬢","Models","النماذج"],["training","▥","Training","التدريب"],["rag","▤","RAG","الاسترجاع"]].forEach(function (q) {
       quick.appendChild(NX.el("button", { class: "nxai-quick-btn", "data-sec": q[0], type: "button",
         onclick: function () { setRail(false); open(q[0]); } },
         [NX.el("span", { class: "nxai-quick-ico", text: q[1] }), NX.el("span", { text: q[2] }), NX.el("span", { class: "nxai-quick-ar", text: q[3] })]));
@@ -268,6 +267,72 @@
   }
 
 
+
+  /* عنوان قسم رفيع كما الصور: SECTION n + اسم كبير + عربي صغير، بلا Hero */
+  function sectionTitle(body, pill, meta) {
+    var t = NX.el("div", { class: "nxai-sectitle" }, [
+      NX.el("span", { class: "nxai-secnum", text: "SECTION " + pill[0] }),
+      NX.el("div", { class: "nxai-sectitle-row" }, [
+        NX.el("b", { text: pill[1] }),
+        NX.el("i", { text: pill[2] })
+      ])
+    ]);
+    body.insertBefore(t, body.firstChild);
+  }
+
+  /* Assistant كما صورته: سطر حالة، محادثة، أدوات، اقتراحات، حقل إرسال — كلها حقيقية */
+  function assistantLayout(body) {
+    try {
+      var card = body.querySelector(".nxai-card"); if (!card) return;
+      card.classList.add("nxai-assistant");
+      var h = card.querySelector(":scope > h3"); if (h) h.remove();
+      var chat = card.querySelector(".nxai-chat");
+      var input = card.querySelector("textarea");
+      var selects = card.querySelectorAll("select");
+      var btns = Array.prototype.slice.call(card.querySelectorAll(":scope > .nxai-row button, :scope button.nxai-btn"));
+      var sendBtn = btns.filter(function(b){return /إرسال/.test(b.textContent);})[0];
+      var stopBtn = btns.filter(function(b){return /إيقاف/.test(b.textContent);})[0];
+      var others = btns.filter(function(b){return b!==sendBtn && b!==stopBtn;});
+      if (input) { input.placeholder = "Ask anything … اسأل المساعد"; input.style.minHeight = "44px"; }
+      if (sendBtn) { sendBtn.textContent = "➤"; sendBtn.classList.add("nxai-send"); sendBtn.title = "Send · إرسال"; }
+      if (stopBtn) { stopBtn.textContent = "■ Stop / إيقاف"; stopBtn.classList.add("nxai-stop"); }
+      /* سطر الحالة: Online + اختيار المزوّد/السياق/الفهرس الحقيقي */
+      var status = NX.el("div", { class: "nxai-statusline" }, [
+        NX.el("span", { class: "nxai-online", html: "<i></i> Online" })
+      ]);
+      Array.prototype.forEach.call(selects, function(sel){ status.appendChild(sel); });
+      card.insertBefore(status, card.firstChild);
+      /* أدوات حقيقية: Code/Files/Search/Run تنقل لأقسام/أفعال موجودة */
+      var tools = NX.el("div", { class: "nxai-tools" });
+      [["</> Code","الكود",function(){close();}],
+       ["▤ Files","الملفات",function(){close();}],
+       ["⌕ Search","بحث",function(){open("rag");}],
+       ["▶ Run","تشغيل",function(){open("training");}]].forEach(function(t){
+        tools.appendChild(NX.el("button",{type:"button",class:"nxai-tool",title:t[1],onclick:t[2]},[NX.el("span",{text:t[0]})]));
+      });
+      if (chat && chat.nextSibling) card.insertBefore(tools, chat.nextSibling); else card.appendChild(tools);
+      /* اقتراحات تملأ الحقل فعلياً */
+      var sugg = NX.el("div", { class: "nxai-sugg" }, [NX.el("div",{class:"nxai-sugg-title",text:"✦ Suggested prompts · اقتراحات"})]);
+      var grid = NX.el("div",{class:"nxai-sugg-grid"});
+      [["Explain this code","اشرح هذا الكود"],["Optimize my model","حسّن النموذج"],["Create RAG pipeline","إنشاء نظام RAG"],["Debug error","إصلاح الخطأ"]].forEach(function(p){
+        grid.appendChild(NX.el("button",{type:"button",class:"nxai-sugg-btn",onclick:function(){ if(input){input.value=p[0]; input.focus();} }},
+          [NX.el("b",{text:p[0]}),NX.el("i",{text:p[1]})]));
+      });
+      sugg.appendChild(grid);
+      card.insertBefore(sugg, input || null);
+      /* حقل الإرسال: textarea + زر إرسال في صف واحد، والإيقاف والأزرار الأخرى بجانبه */
+      var composer = NX.el("div",{class:"nxai-composer"});
+      if (input) composer.appendChild(input);
+      if (sendBtn) composer.appendChild(sendBtn);
+      card.appendChild(composer);
+      var extra = NX.el("div",{class:"nxai-extra"});
+      if (stopBtn) extra.appendChild(stopBtn);
+      others.forEach(function(b){ extra.appendChild(b); });
+      card.appendChild(extra);
+      card.querySelectorAll(":scope > .nxai-row").forEach(function(r){ if(!r.children.length) r.remove(); });
+    } catch(e) {}
+  }
+
   function show(id) {
     var sec = SECTIONS.filter(function (s) { return s.id === id; })[0] || SECTIONS[0];
     UI.current = sec.id;
@@ -297,15 +362,6 @@
       var pn=document.getElementById("nxaiPillNum"), pm=document.getElementById("nxaiPillName"), pa=document.getElementById("nxaiPillAr");
       if(pn)pn.textContent=pill[0]; if(pm)pm.textContent=pill[1]; if(pa)pa.textContent=pill[2];
       try {
-        var hero = NX.el("div", { class: "nxai-hero" }, [
-          NX.el("span", { class: "nxai-hero-ico", text: meta.i }),
-          NX.el("span", { class: "nxai-hero-txt" }, [
-            NX.el("b", { class: "nxai-hero-en", text: pill[0] + "  " + pill[1] }),
-            NX.el("i", { text: pill[2] + " — " + meta.tag })
-          ]),
-          NX.el("span", { class: "nxai-ready", text: "Ready · جاهز" })
-        ]);
-        UI.body.appendChild(hero);
         if (STEPS[sec.id]) {
           var steps = NX.el("div", { class: "nxai-steps" });
           STEPS[sec.id].forEach(function (st, i) {
@@ -325,45 +381,16 @@
         }
         def.render(UI.body);
         decorate(UI.body, sec.id);
-        /* أرقام حقيقية فقط: تبدأ صفراً وتتحدث من حالة القسم الفعلية */
-        var stats = NX.el("div", { class: "nxai-stats" });
-        function statVal(label, ar) {
-          var v = NX.el("b", { text: "0" });
-          stats.appendChild(NX.el("span", { class: "nxai-stat" }, [v, NX.el("i", { text: label + " · " + ar })]));
-          return v;
+        if (sec.id === "assistant") assistantLayout(UI.body);
+        sectionTitle(UI.body, pill, meta);
+        if (!UI.body.querySelector("button,input,select,textarea")) {
+          var NEXT = { mlops:["training","▶ Train a Model · درّب نموذج الأول"], research:["training","▶ Run Training · شغّل تدريب"], eval:["training","▶ Train First · درّب الأول"] };
+          var nx = NEXT[sec.id] || ["assistant","▶ Open Assistant · افتح المساعد"];
+          UI.body.appendChild(NX.el("div",{class:"nxai-card nxai-emptycard"},[
+            NX.el("p",{text:"Nothing here yet · لسه فاضي — دي أول خطوة حقيقية:"}),
+            NX.el("button",{type:"button",class:"nxai-btn primary",text:nx[1],onclick:function(){open(nx[0]);}})
+          ]));
         }
-        var vResults = statVal("Results", "نتائج"), vSaved = statVal("Saved", "محفوظ"), vActions = statVal("Actions", "أزرار شغالة");
-        hero.insertAdjacentElement("afterend", stats);
-        function refreshStats() {
-          var outs = 0;
-          UI.body.querySelectorAll(".nxai-out,.nxai-result").forEach(function (o) { if ((o.textContent || "").trim()) outs++; });
-          if (vResults.textContent !== String(outs)) vResults.textContent = String(outs);
-          var saved = 0;
-          try { if (NX.train && NX.train.models) saved += (NX.train.models() || []).length; } catch (e) {}
-          try { if (NX.eval && NX.eval.list) saved += (NX.eval.list() || []).length; } catch (e) {}
-          if (vSaved.textContent !== String(saved)) vSaved.textContent = String(saved);
-          var na=String(UI.body.querySelectorAll("button:not(.nxai-step)").length); if (vActions.textContent !== na) vActions.textContent = na;
-        }
-        refreshStats();
-        try { new MutationObserver(refreshStats).observe(UI.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
-        /* شريط أفعال حقيقي دائماً: كل قسم له دوسات شغالة حتى لو فاضي (مثل MLOps بلا نماذج) */
-        var NEXT = { mlops: ["training","▶ Train a Model · درّب نموذج الأول"], research: ["training","▶ Run Training · شغّل تدريب"], eval: ["training","▶ Train First · درّب الأول"], finetune: ["training","▶ Training Lab · مختبر التدريب"] };
-        var bar = NX.el("div", { class: "nxai-actionbar" });
-        var startBtn = NX.el("button", { type: "button", class: "nxai-btn primary nxai-start",
-          text: "▶ Start · ابدأ يا بشمهندس",
-          onclick: function () {
-            var f = UI.body.querySelector(".nxai-card input,.nxai-card select,.nxai-card textarea");
-            var b = UI.body.querySelector(".nxai-card button.primary,.nxai-card button.nxai-btn");
-            var t = f || b || UI.body.querySelector(".nxai-card");
-            if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ try{t.focus();}catch(e){} }, 350); }
-          } });
-        bar.appendChild(startBtn);
-        if (NEXT[sec.id]) bar.appendChild(NX.el("button", { type: "button", class: "nxai-btn",
-          text: NEXT[sec.id][1], onclick: function () { open(NEXT[sec.id][0]); } }));
-        bar.appendChild(NX.el("button", { type: "button", class: "nxai-btn",
-          text: "↻ Refresh · حدّث القسم", onclick: function () { show(sec.id); } }));
-        stats.insertAdjacentElement("afterend", bar);
-        refreshStats();
         glossary(sec.id);
         if (!UI.body.querySelector("button,input,select,textarea,.nxai-card")) {
           UI.body.appendChild(NX.el("div", { class: "nxai-empty" }, [

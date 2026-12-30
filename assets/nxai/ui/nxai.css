@@ -372,3 +372,82 @@ button.nxai-step{cursor:pointer;font:inherit;color:inherit;background:none;borde
 .nxai-actionbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .nxai-actionbar .nxai-start{flex:1 1 100%;margin:0}
 .nxai-actionbar .nxai-btn{flex:1 1 auto}
+
+/* === مطابقة صور المعاينة: ترويسة رفيعة، قائمة مدمجة، بلا Hero/Stats/Start عام === */
+.nxai-root{direction:ltr}
+.nxai-head{gap:8px;padding:8px 10px}
+.nxai-menu{width:34px;height:34px;border-radius:50%}
+.nxai-brand{flex:0 1 auto}
+.nxai-logo{width:34px;height:34px;border-radius:9px;font-size:16px}
+.nxai-title{display:block!important;font-size:15px}
+.nxai-subtitle{display:block;font-size:8.5px;letter-spacing:.14em;color:#8b94ff}
+.nxai-pill{margin-inline:auto;display:flex;align-items:center;gap:7px;border:1px solid #4c3a9e;border-radius:11px;padding:6px 10px;background:#171040;box-shadow:0 0 14px #7b5cff33;min-width:0}
+.nxai-pill b{background:#3b2a8f;border-radius:7px;padding:1px 7px;color:#fff}
+.nxai-pill span{font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxai-pill i{font-style:normal;color:#b7a6ff;font-size:11px;white-space:nowrap}
+.nxai-back{height:auto;padding:5px 10px;line-height:1.25;text-align:center}
+.nxai-back small{display:block;font-size:10px;color:#b7a6ff;font-weight:600}
+@media(max-width:699px){.nxai-brand-txt{display:none}.nxai-pill span{max-width:34vw}}
+.nxai-sectitle{margin:2px 2px 10px}
+.nxai-secnum{font-size:10px;letter-spacing:.22em;color:#a78bfa;font-weight:800}
+.nxai-sectitle-row{display:flex;align-items:baseline;gap:10px}
+.nxai-sectitle-row b{font-size:26px;color:#fff;line-height:1.15}
+.nxai-sectitle-row i{font-style:normal;font-size:15px;color:#cfc2ff}
+.nxai-hero,.nxai-stats,.nxai-actionbar{display:none!important}
+/* قائمة Option 2 المدمجة */
+.nxai-rail-search{width:100%;background:#0b0e26;border:1px solid #2a3468;border-radius:11px;color:#e9ecf5;padding:9px 12px;font:inherit;font-size:12.5px;margin-bottom:10px}
+.nxai-group{padding:6px 8px;margin-bottom:8px}
+.nxai-group-title{padding:4px 4px 6px;font-size:13px}
+.nxai-nav{min-height:40px;padding:5px 7px;gap:9px;text-align:left}
+.nxai-nav-dot{width:30px;height:30px;border-radius:8px;color:var(--nx-acc,#a78bfa)}
+.nxai-nav b{text-align:left;font-size:13px}
+.nxai-nav i{text-align:left;font-size:10.5px}
+.nxai-nav-chev{transform:scaleX(-1)}
+@media(max-width:699px){.nxai-nav{min-height:44px;padding:6px 8px}}
+/* بطاقات وحقول مدمجة كالصور */
+.nxai-body{padding:12px 12px 18px}
+.nxai-card{border-radius:16px;padding:12px}
+.nxai-row{flex-direction:row!important;align-items:center}
+.nxai-row>.nxai-btn{width:auto!important;flex:1 1 auto;padding:10px}
+.nxai-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nxai-fields>*{min-width:0}
+.nxai-inp,.nxai-sel{width:100%}
+.nxai-btn.primary{border-radius:12px}
+.nxai-kv,.nxai-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.nxai-kv>div{background:#0d1233;border:1px solid #262e57;border-radius:13px;padding:10px;text-align:center}
+.nxai-kv b{display:block;font-size:20px;color:#fff}
+.nxai-kv span{font-size:11px;color:#8b94b3}
+.nxai-steps{display:flex;gap:0;margin-bottom:10px;background:#0d1233;border:1px solid #262e57;border-radius:16px;padding:12px 6px}
+.nxai-step{flex:1;background:none;border:0;color:#8b94b3;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.nxai-step b{width:38px;height:38px;border-radius:50%;border:1.5px solid #3b4470;display:grid;place-items:center;color:#cfc2ff}
+.nxai-step.now b{border-color:#a78bfa;box-shadow:0 0 16px #7b5cff88;color:#fff;background:#2a1a6e}
+.nxai-step strong{display:block;font-size:11.5px;color:#e6eaf6}
+.nxai-step i{font-style:normal;font-size:10px}
+/* Assistant كصورته */
+.nxai-assistant{padding:10px}
+.nxai-statusline{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.nxai-online{display:flex;align-items:center;gap:5px;color:#7ee2a8;font-size:11.5px;font-weight:700;flex:0 0 auto}
+.nxai-online i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.nxai-statusline select{flex:1 1 0;min-width:0;padding:7px 8px;font-size:11.5px}
+.nxai-chat{max-height:46vh;background:transparent;border:0;padding:2px}
+.nxai-msg{border-radius:16px}
+.nxai-msg.me{align-self:flex-end;background:linear-gradient(135deg,#3b2a8f,#241a63);border-color:#7b5cff88}
+.nxai-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:9px 0}
+.nxai-tool{background:#12173a;border:1px solid #2a3468;border-radius:11px;color:#dbe2ff;padding:9px 2px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.nxai-tool:hover{border-color:#7b5cff}
+.nxai-sugg-title{font-size:12.5px;font-weight:800;color:#fff;margin:4px 0 7px}
+.nxai-sugg-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.nxai-sugg-btn{background:#0d1233;border:1px solid #262e57;border-radius:12px;padding:9px;text-align:left;color:#e6eaf6;font:inherit;cursor:pointer}
+.nxai-sugg-btn b{display:block;font-size:12px}
+.nxai-sugg-btn i{font-style:normal;font-size:10.5px;color:#8b94b3}
+.nxai-composer{display:flex;gap:8px;align-items:flex-end}
+.nxai-composer textarea{flex:1;border-radius:14px;direction:rtl;text-align:right}
+.nxai-send{width:46px;height:46px;border-radius:50%!important;font-size:18px;flex:0 0 auto}
+.nxai-extra{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.nxai-extra .nxai-btn{flex:1}
+.nxai-stop{border-color:#fb718588;color:#fda4af}
+.nxai-gloss{font-size:11.5px;color:#8b94b3;padding:8px 4px}
+/* شريط سفلي كالصور */
+.nxai-quick-btn{font-size:10.5px}
+.nxai-quick-ar{font-size:9.5px;color:#79829e}
+.nxai-quick-btn.on .nxai-quick-ar{color:#cfc2ff}
