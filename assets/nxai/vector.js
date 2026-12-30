@@ -41,10 +41,18 @@
   }
 
   function build(name, docs, opts) {
+    return NX.need(["embed"]).then(function () { return build2(name, docs, opts); });
+  }
+  function build2(name, docs, opts) {
     opts = opts || {};
     var model = opts.model || "lexical";
-    var idf = model === "neural" ? {} : NX.embed.buildIDF(docs.map(function (d) { return d.text; }));
-    return NX.embed.encodeAsync(docs.map(function (d) { return d.text; }), idf, model).then(function (vecs) {
+    var texts = docs.map(function (d) {
+      if (!opts.augment) return d.text;
+      var extra = [(d.meta && d.meta.file) || "", d.id || ""].filter(Boolean).join(" ");
+      return extra ? (d.text + "\n" + extra) : d.text;
+    });
+    var idf = model === "neural" ? {} : NX.embed.buildIDF(texts);
+    return NX.embed.encodeAsync(texts, idf, model).then(function (vecs) {
       var items = docs.map(function (d, i) { return { id: d.id, vec: vecs[i], meta: d.meta || {} }; });
       return NX.idb.put("vectors", key(name), {
         name: name, dim: model === "neural" ? NX.embed.neural.dim : NX.embed.DIM,
@@ -54,7 +62,7 @@
   }
 
   function query2(name, text, k) {
-    return load(name).then(function (idx) {
+    return NX.need(["embed"]).then(function () { return load(name); }).then(function (idx) {
       if (!idx || !idx.items.length) return [];
       var model = idx.model || "lexical";
       return NX.embed.encodeAsync([text], idx.idf, model).then(function (vecs) {
@@ -70,8 +78,27 @@
     });
   }
 
+  /* استعلام موسّع بقاموس المصطلحات العربي↔الإنجليزي (بلا أي تنزيل) */
+  function querySmart(name, text, k) {
+    return NX.need(["glossary", "embed"]).then(function () { return load(name); }).then(function (idx) {
+      if (!idx || !idx.items.length) return [];
+      var g = NX.glossary.expand(text);
+      var model = idx.model || "lexical";
+      return NX.embed.encodeAsync([g.text], idx.idf, model).then(function (vecs) {
+        var q = vecs[0];
+        var scored = idx.items.map(function (it) {
+          var v = it.vec;
+          if (!(v instanceof Float32Array)) v = new Float32Array(v);
+          return { id: it.id, score: NX.embed.cosine(q, v), meta: it.meta || {}, expanded: g.terms };
+        });
+        scored.sort(function (a, b) { return b.score - a.score; });
+        return scored.slice(0, k || 8);
+      });
+    });
+  }
+
   NX.vector = {
-    create: create, load: load, upsert: upsert, query: query2, build: build,
+    create: create, load: load, upsert: upsert, query: query2, build: build, querySmart: querySmart,
     list: function () {
       return NX.idb.keys("vectors").then(function (ks) {
         return Promise.all(ks.map(function (k) {

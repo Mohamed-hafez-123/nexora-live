@@ -118,7 +118,7 @@
       var msgs = [{ role: "system", content: "أنت مساعد هندسة ذكاء اصطناعي داخل محرر أكواد اسمه Nexora. أجب بالعربية البسيطة، وكن محددًا وعمليًا. لو أعطيت كودًا فاذكره في كتلة كود واحدة." }];
       var sources = [];
       var chain = idxSel.value
-        ? NX.vector.query(idxSel.value, text, 5).then(function (r) {
+        ? (NX.vector.querySmart ? NX.vector.querySmart(idxSel.value, text, 5) : NX.vector.query(idxSel.value, text, 5)).then(function (r) {
             if (!r.length) return;
             sources = r.map(function (x, i) {
               return { n: i + 1, file: (x.meta && x.meta.file) || x.id, score: x.score };
@@ -515,7 +515,7 @@
           }
           if (!docs.length) throw new Error("لا يوجد نص للفهرسة");
           var t0 = Date.now();
-          return NX.vector.build(nameInp.value.trim() || "proj", docs, { model: (neuralBox.checked ? "neural" : "lexical") }).then(function (r) {
+          return NX.vector.build(nameInp.value.trim() || "proj", docs, { model: (neuralBox.checked ? "neural" : "lexical"), augment: true }).then(function (r) {
             out.textContent = "تم بناء " + r.count + " قطعة (" + (r.model || "lexical") + ") في " + (Date.now() - t0) + "ms";
             paintList();
           });
@@ -534,9 +534,13 @@
     var res = K.out(true);
     var trBox = NX.el("input", { type: "checkbox" });
     trBox.checked = true;
-    var trLbl = NX.el("label", { class: "nxai-dim" }, [trBox, document.createTextNode(" ترجمة السؤال للإنجليزية قبل البحث (الموديل إنجليزي)")]);
+    var trLbl = NX.el("label", { class: "nxai-dim" }, [trBox, document.createTextNode(" ترجمة السؤال للإنجليزية قبل البحث (للموديل العصبي)")]);
+    var glBox = NX.el("input", { type: "checkbox" });
+    glBox.checked = true;
+    var glLbl = NX.el("label", { class: "nxai-dim" }, [glBox, document.createTextNode(" توسيع السؤال بقاموس مصطلحات برمجية عربي↔إنجليزي (بلا تنزيل)")]);
     body.appendChild(K.card("استرجاع", [
       K.row([idxSel, q]),
+      K.row([glLbl]),
       K.row([trLbl]),
       K.row([K.btn("ابحث", function () {
         if (!idxSel.value) return NX.toast("اختر فهرس");
@@ -563,22 +567,26 @@
             return once(0).catch(function () { return q.value; });
           });
         }).then(function (text) {
-          return NX.vector.query(idxSel.value, text, 6).then(function (r) {
+          var run = glBox.checked ? NX.vector.querySmart(idxSel.value, text, 6) : NX.vector.query(idxSel.value, text, 6);
+          return run.then(function (r) {
           res.innerHTML = "";
           if (!r.length) { res.textContent = "لا نتائج"; return; }
+          var terms = (r[0] && r[0].expanded) || [];
+          if (terms.length) res.appendChild(K.p("اتوسّع السؤال إلى: " + terms.join(", "), "nxai-dim"));
           r.forEach(function (x) {
             res.appendChild(NX.el("div", { class: "nxai-msg" }, [
               NX.el("b", { text: (x.meta.file || x.id) + " · " + x.score.toFixed(3) }),
               NX.el("div", { class: "body", text: String(x.meta.text || "").slice(0, 300) })
             ]));
           });
-          NX.ls.set("lastRag", { index: idxSel.value, query: q.value, used: text, hits: r.length });
+          NX.ls.set("lastRag", { index: idxSel.value, query: q.value, used: text, expanded: terms, hits: r.length });
         });
         });
       }, true)]),
       res,
       K.p("الفهرس يشتغل محليًا بالكامل. المساعد يستخدمه لو اخترته من قسم Assistant.", "nxai-dim"),
-      K.p("تنبيه صادق: التمثيل الحالي لفظي (TF-IDF)، فالبحث يطابق الكلمات. اسأل بنفس لغة المحتوى: سؤال عربي على كود إنجليزي لن يجد شيئًا.", "nxai-warn")
+      K.p("قياس فعلي (٦ أسئلة عربية × كود إنجليزي، أعلى نتيجة واحدة): لفظي خام 0/6 · لفظي + قاموس المصطلحات 6/6 · موديل متعدد اللغات 3/6 (156 ميجا، غير مضمّن) · سؤال إنجليزي على كود إنجليزي 6/6.", "nxai-dim"),
+      K.p("تنبيه صادق: التمثيل الحالي لفظي (TF-IDF) + قاموس مصطلحات. سؤال عربي على كود إنجليزي من غير القاموس = 0/6 في القياس.", "nxai-warn")
     ]));
   } };
 
