@@ -32,6 +32,26 @@
     { id: "security",   n: "Security / Privacy",         g: "sections-c", grp: "infra",       d: "أسرار وسياسة", deps:["security"] },
     { id: "remote",     n: "Remote Runtime",             g: "sections-c", grp: "infra",       d: "GPU بعيد", deps:["remote"] }
   ];
+  /* هوية بصرية لكل قسم من الـ17 (أيقونة + لون + عنوان عربي) — عرض فقط */
+  var META = {
+    assistant:  { i: "✦", c: "#7b5cff", ar: "المساعد الذكي",     tag: "محادثة بالسياق وبث مباشر" },
+    modelslab:  { i: "⬢", c: "#38bdf8", ar: "مختبر النماذج",     tag: "المزوّدون والنماذج الجاهزة" },
+    tok:        { i: "✂", c: "#f472b6", ar: "التقطيع والبيانات", tag: "Tokens وجداول ومعاينة" },
+    embed:      { i: "◉", c: "#34d399", ar: "التضمينات",         tag: "متجهات وتشابه دلالي" },
+    rag:        { i: "▤", c: "#22d3ee", ar: "الاسترجاع",         tag: "مصادر معرفة وفهرسة وبحث" },
+    agents:     { i: "⬡", c: "#a78bfa", ar: "الوكلاء",           tag: "وكلاء وأدوات ومهام" },
+    mldl:       { i: "◈", c: "#60a5fa", ar: "تعلم الآلة والعميق", tag: "شبكات وتدريب تفاعلي" },
+    training:   { i: "⚗", c: "#818cf8", ar: "مختبر التدريب",     tag: "خطوات ومؤشرات وسجل تشغيل" },
+    finetune:   { i: "⚙", c: "#fb923c", ar: "الضبط الدقيق",      tag: "LoRA وكمّية وتقدم" },
+    eval:       { i: "◎", c: "#e8bd3a", ar: "التقييم",           tag: "مقارنة نتائج ومقاييس جودة" },
+    llm:        { i: "◆", c: "#c084fc", ar: "النماذج اللغوية",   tag: "كتالوج Hugging Face وتوليد" },
+    frameworks: { i: "⬣", c: "#f87171", ar: "المحركات",          tag: "PyTorch وTensorFlow وJAX وONNX" },
+    multimodal: { i: "◐", c: "#e879f9", ar: "متعدد الوسائط",     tag: "صورة وصوت ونص" },
+    research:   { i: "✧", c: "#93c5fd", ar: "البحث",             tag: "تجارب ونتائج ومقارنات" },
+    mlops:      { i: "⇪", c: "#2dd4bf", ar: "التشغيل والنشر",    tag: "سجل نماذج ومراقبة" },
+    security:   { i: "⛨", c: "#fb7185", ar: "الأمان والخصوصية",  tag: "فحص أسرار ومخاطر وصلاحيات" },
+    remote:     { i: "☁", c: "#7dd3fc", ar: "التشغيل البعيد",    tag: "موارد وحدود وحالة خدمات" }
+  };
   var loadedGroups = {};
   var UI = NX.ui = { root: null, body: null, mounted: false, current: null };
 
@@ -69,7 +89,7 @@
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
-    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230b";
+    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230c";
     document.head.appendChild(l);
   }
 
@@ -103,7 +123,7 @@
         box.appendChild(NX.el("button", {
           class: "nxai-nav", "data-sec": s.id, type: "button",
           onclick: function () { open(s.id); if (window.innerWidth < 700) setRail(false); }
-        }, [NX.el("span", { class: "nxai-nav-dot", text: "✦" }), NX.el("span", { class: "nxai-nav-txt" }, [NX.el("b", { text: s.n }), NX.el("i", { text: s.d })]), NX.el("span", { class: "nxai-nav-chev", text: "‹" })]));
+        }, [NX.el("span", { class: "nxai-nav-dot", text: (META[s.id] || {}).i || "✦", style: "--nx-acc:" + ((META[s.id] || {}).c || "#7b5cff") }), NX.el("span", { class: "nxai-nav-txt" }, [NX.el("b", { text: s.n }), NX.el("i", { text: s.d })]), NX.el("span", { class: "nxai-nav-chev", text: "‹" })]));
       });
       rail.appendChild(box);
     });
@@ -208,6 +228,17 @@
         UI.body.appendChild(NX.el("div", { class: "nxai-card", html: "<h3>القسم غير مسجل</h3><p>الوحدة " + NX.esc(sec.id) + " لم تُحمّل.</p>" }));
         return;
       }
+      var meta = META[sec.id] || { i: "✦", c: "#7b5cff", ar: sec.d, tag: sec.d };
+      var num = SECTIONS.indexOf(sec) + 1;
+      UI.body.style.setProperty("--nx-acc", meta.c);
+      UI.body.appendChild(NX.el("div", { class: "nxai-hero" }, [
+        NX.el("span", { class: "nxai-hero-ico", text: meta.i }),
+        NX.el("span", { class: "nxai-hero-txt" }, [
+          NX.el("b", { text: sec.n }),
+          NX.el("i", { text: meta.ar + " · " + meta.tag })
+        ]),
+        NX.el("span", { class: "nxai-hero-num", text: String(num) })
+      ]));
       try { def.render(UI.body); }
       catch (e) { NX.log("render:" + sec.id, e); UI.body.innerHTML = '<div class="nxai-card"><h3>خطأ في العرض</h3><p>' + NX.esc(e.message) + "</p></div>"; }
     }).catch(function (e) {

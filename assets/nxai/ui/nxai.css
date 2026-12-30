@@ -164,3 +164,71 @@
 .nxai-warn{background:#2a1f0c;border:1px solid #7a6117;color:#e8cf7a;border-radius:11px;
   padding:8px 10px;font-size:12.5px;margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){.nxai-bar>i{transition:none}}
+
+/* ===== جولة الـ17: هوية لكل قسم (معاينات محمد المعتمدة) ===== */
+.nxai-body{--nx-acc:#7b5cff}
+.nxai-hero{display:flex;align-items:center;gap:11px;margin-bottom:11px;padding:13px 14px;border-radius:16px;
+  background:linear-gradient(120deg,#171d47,#0d1130 60%);border:1px solid var(--nx-acc);
+  box-shadow:0 0 18px -4px var(--nx-acc),inset 0 0 24px -18px var(--nx-acc)}
+.nxai-hero-ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;
+  border-radius:13px;font-size:21px;color:#fff;background:linear-gradient(135deg,var(--nx-acc),#241a63);
+  box-shadow:0 0 16px -2px var(--nx-acc)}
+.nxai-hero-txt{flex:1 1 auto;min-width:0}
+.nxai-hero-txt b{display:block;font-size:18px;color:#fff;direction:ltr;text-align:right;unicode-bidi:isolate;line-height:1.25}
+.nxai-hero-txt i{display:block;font-style:normal;font-size:12px;color:#a9b4d4;line-height:1.45}
+.nxai-hero-num{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--nx-acc);color:var(--nx-acc);font-weight:800;font-size:13px;direction:ltr}
+.nxai-nav-dot{color:var(--nx-acc,#a78bfa);border-color:var(--nx-acc,#2a3468)}
+.nxai-card{border-top:2px solid var(--nx-acc)}
+.nxai-card h3::before{background:var(--nx-acc);box-shadow:0 0 8px var(--nx-acc)}
+.nxai-btn.primary{background:linear-gradient(135deg,var(--nx-acc),#5b3df0);border-color:var(--nx-acc);
+  box-shadow:0 0 16px -2px var(--nx-acc)}
+.nxai-kv>div{border-top:2px solid var(--nx-acc)}
+.nxai-kv b{color:var(--nx-acc)}
+.nxai-bar>i{background:linear-gradient(90deg,var(--nx-blue),var(--nx-acc));box-shadow:0 0 10px var(--nx-acc)}
+.nxai-chip:hover{border-color:var(--nx-acc)}
+.nxai-body table{width:100%;border-collapse:collapse;font-size:12px;direction:ltr}
+.nxai-body th,.nxai-body td{border:1px solid #1c2244;padding:6px 8px;text-align:left;color:#c6cde0}
+.nxai-body th{background:#141938;color:#fff}
+.nxai-body pre,.nxai-body code{font-family:"DejaVu Sans Mono",monospace;font-size:12px;direction:ltr}
+.nxai-body pre{background:#070a1a;border:1px solid #1c2244;border-radius:11px;padding:9px 10px;overflow:auto;max-height:300px}
+.nxai-body label{font-size:12px;color:#a9b4d4}
+.nxai-body input[type=range]{accent-color:var(--nx-acc);flex:1 1 140px}
+.nxai-body input[type=checkbox],.nxai-body input[type=radio]{accent-color:var(--nx-acc);width:17px;height:17px}
+.nxai-body details{background:#0e1230;border:1px solid #1e2650;border-radius:11px;padding:8px 11px;margin-bottom:8px}
+.nxai-body summary{cursor:pointer;font-weight:700;color:#dfe4f2}
+/* Assistant: محادثة */
+.nxai-body[data-sec="assistant"] .nxai-chat{max-height:58vh;border-color:var(--nx-acc)}
+.nxai-body[data-sec="assistant"] .nxai-msg.me{background:linear-gradient(135deg,#3b2a8f,#1b2547)}
+/* Models/LLM: كتالوج */
+.nxai-body[data-sec="modelslab"] .nxai-chip,.nxai-body[data-sec="llm"] .nxai-chip{padding:12px;border-radius:14px}
+.nxai-body[data-sec="modelslab"] .nxai-chip b,.nxai-body[data-sec="llm"] .nxai-chip b{font-size:14px;margin-bottom:3px}
+/* Tokenizers/Datasets: جداول وtokens */
+.nxai-body[data-sec="tok"] .nxai-out{line-height:2}
+.nxai-body[data-sec="tok"] .nxai-tag{background:#2a1a3a;color:#f9a8d4;border:1px solid #7a2a55;padding:2px 8px;border-radius:8px}
+/* Embeddings/RAG: نتائج ودرجات */
+.nxai-body[data-sec="embed"] canvas,.nxai-body[data-sec="rag"] canvas{background:#090d22;border:1px solid #1c2244;padding:6px}
+.nxai-body[data-sec="rag"] .nxai-out{border-inline-start:3px solid var(--nx-acc);color:#d6f4ff}
+/* Training/ML/Fine-tuning: مؤشرات كبيرة ورسوم */
+.nxai-body[data-sec="mldl"] .nxai-kv b,.nxai-body[data-sec="finetune"] .nxai-kv b{font-size:19px}
+.nxai-body[data-sec="finetune"] canvas{background:#090d22;border:1px solid #1c2244;padding:6px}
+/* Agents: خطوات */
+.nxai-body[data-sec="agents"] .nxai-list li{background:#0e1230;border:1px solid #1e2650;border-radius:10px;
+  padding:7px 10px;margin-bottom:6px;list-style:none}
+.nxai-body[data-sec="agents"] .nxai-list{padding-inline-start:0}
+/* Evaluation/Research: مقارنة */
+.nxai-body[data-sec="eval"] .nxai-kv,.nxai-body[data-sec="research"] .nxai-kv{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.nxai-body[data-sec="research"] canvas{background:#090d22;border:1px solid #1c2244;padding:6px}
+/* Frameworks/MLOps/Runtime: حالة خدمات */
+.nxai-body[data-sec="frameworks"] .nxai-grid,.nxai-body[data-sec="mlops"] .nxai-grid,
+.nxai-body[data-sec="remote"] .nxai-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+/* Multimodal */
+.nxai-body[data-sec="multimodal"] .nxai-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.nxai-body[data-sec="multimodal"] audio{width:100%}
+/* Security */
+.nxai-body[data-sec="security"] .nxai-out{border-inline-start:3px solid #fb7185}
+@media(min-width:700px){
+  .nxai-body{padding:16px}
+  .nxai-hero-txt b{font-size:21px}
+  .nxai-card{padding:15px}
+}
