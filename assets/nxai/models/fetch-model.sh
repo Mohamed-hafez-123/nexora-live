@@ -12,9 +12,11 @@ curl -fL -o "$VENDOR/transformers.min.js" \
 curl -fL -o "$VENDOR/ort-wasm-simd-threaded.jsep.mjs" \
   https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/ort-wasm-simd-threaded.jsep.mjs
 
-echo "== onnxruntime wasm (14.85MB، بدون WebGPU)"
-curl -fL -o "$VENDOR/ort-wasm-simd-threaded.wasm" \
-  https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.wasm
+echo "== onnxruntime wasm (asyncify، اللي embed.js بيستخدمه)"
+curl -fL -o "$VENDOR/ort-wasm-simd-threaded.asyncify.mjs" \
+  https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/ort-wasm-simd-threaded.asyncify.mjs
+curl -fL -o "$VENDOR/ort-wasm-simd-threaded.asyncify.wasm" \
+  https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/ort-wasm-simd-threaded.asyncify.wasm
 
 echo "== MiniLM-L6 q8 (22.97MB) + tokenizer"
 M=https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/main

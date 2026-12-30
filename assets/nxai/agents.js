@@ -32,15 +32,69 @@
       }
     },
     search_index: {
-      desc: "بحث دلالي في فهرس RAG",
+      desc: "بحث دلالي في فهرس RAG (بيفهم العربي عن طريق قاموس المصطلحات)",
       args: { index: "اسم الفهرس", query: "نص البحث" },
       run: function (a) {
         return NX.need(["vector"]).then(function () {
-          return NX.vector.query(a.index, a.query, 5);
+          return (NX.vector.querySmart || NX.vector.query)(a.index, a.query, 5);
         }).then(function (r) {
           if (!r.length) return "لا نتائج";
           return r.map(function (x) { return x.score.toFixed(3) + " :: " + String(x.meta.text || "").slice(0, 220); }).join("\n---\n");
         });
+      }
+    },
+    insert_code: {
+      desc: "يكتب كودًا في المحرر عند موضع المؤشر (يحتاج موافقة المستخدم)",
+      args: { code: "الكود المراد إدخاله" },
+      run: function (a) {
+        var code = String(a.code || "");
+        if (!code.trim()) return "مفيش كود";
+        var r = NX.ctx.insert(code);
+        return r && r.ok === false ? "فشل الإدخال: " + (r.why || "") : "اتكتب في المحرر (" + code.split("\n").length + " سطر)";
+      }
+    },
+    replace_selection: {
+      desc: "يستبدل النص المحدد في المحرر بكود جديد (يحتاج موافقة المستخدم)",
+      args: { code: "الكود البديل" },
+      run: function (a) {
+        var sel = NX.ctx.selection();
+        var ed0 = NX.ctx.editor();
+        if (!sel && ed0 && window.monaco && window.monaco.Range) {
+          try {
+            var s0 = ed0.getSelection(), m0 = ed0.getModel();
+            if (s0) sel = m0.getValueInRange(s0);
+          } catch (e) {}
+        }
+        var ta0 = NX.ctx.ta();
+        var taRange = ta0 && ta0.selectionEnd > ta0.selectionStart;
+        if (!sel && taRange) sel = ta0.value.slice(ta0.selectionStart, ta0.selectionEnd);
+        if (!sel) return "مفيش تحديد في المحرر";
+        var code = String(a.code || "");
+        var ed = NX.ctx.editor();
+        if (ed && window.monaco && window.monaco.Range) {
+          try {
+            var s = ed.getSelection(), model = ed.getModel();
+            ed.executeEdits("nxai", [{ range: new window.monaco.Range(s.startLineNumber, s.startColumn, s.endLineNumber, s.endColumn), text: code, forceMoveMarkers: true }]);
+            ed.focus();
+            var ta = NX.ctx.ta();
+            if (ta && ta.value !== model.getValue()) { ta.value = model.getValue(); ta.dispatchEvent(new Event("input", { bubbles: true })); }
+            return "اتستبدل التحديد (" + sel.length + " حرف)";
+          } catch (e) { return "فشل الاستبدال: " + (e.message || e); }
+        }
+        var ta2 = NX.ctx.ta();
+        if (!ta2) return "لا يوجد محرر";
+        var a0 = ta2.selectionStart, b0 = ta2.selectionEnd;
+        ta2.value = ta2.value.slice(0, a0) + code + ta2.value.slice(b0);
+        ta2.dispatchEvent(new Event("input", { bubbles: true }));
+        return "اتستبدل التحديد (" + (b0 - a0) + " حرف)";
+      }
+    },
+    open_section: {
+      desc: "يفتح قسمًا من أقسام AI Engineering (assistant, rag, eval, mlops, training, remote...)",
+      args: { id: "معرّف القسم" },
+      run: function (a) {
+        var ok = NX.ui && NX.ui.show && NX.ui.show(String(a.id || ""));
+        return ok === false ? "قسم غير معروف: " + a.id : "اتفتح القسم " + a.id;
       }
     },
     compute: {

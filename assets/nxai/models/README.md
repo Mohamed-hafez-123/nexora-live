@@ -1,20 +1,19 @@
-# النموذج العصبي (اختياري)
+# مجلد الموديلات
 
-غير مضمّن افتراضيًا. الحجم الكلي المحسوب:
+**مفيش موديل مضمّن في هذه النسخة.** القرار مبني على قياس: قاموس المصطلحات العربي↔الإنجليزي
+(`../glossary.js`، 5.7 كيلوبايت) حقّق 6/6 على أسئلة عربية وكود إنجليزي، بينما موديل
+multilingual بحجم 156 ميجا حقّق 3/6. فالموديل مش مستخدم ومش محمول.
 
-| الملف | الحجم |
-|---|---|
-| transformers.min.js | 0.65 MB |
-| ort-wasm-simd-threaded.jsep.mjs | 0.05 MB |
-| ort-wasm-simd-threaded.wasm (بدون WebGPU) | 14.85 MB |
-| model_quantized.onnx (MiniLM-L6 q8) | 22.97 MB |
-| tokenizer.json + config.json | 0.71 MB |
-| **الإجمالي** | **≈ 39.2 MB** |
+## لو حبيت تضيف موديل عصبي محليًا
 
-بدائل أخف:
-- paraphrase-MiniLM-L3-v2 q8 (17.45 MB) → إجمالي ≈ 33.7 MB.
-- نسخة ORT مع WebGPU (jsep wasm 29.5 MB) → إجمالي ≈ 53.9 MB، أسرع على الأجهزة القوية.
+> **مفيش محرك ORT مضمّن كمان**: مجلد `vendor/` (transformers.js + ORT wasm، 29 ميجا) اتشال مع الموديل.
+> لو رجّعت الموديل، لازم ترجّع معاه من `fetch-model.sh` الملفات دي في `vendor/`:
+> `transformers.min.js`، `ort-wasm-simd-threaded.asyncify.mjs`، `ort-wasm-simd-threaded.asyncify.wasm`.
+> وبعدها غيّر `NBUNDLED = false` في `embed.js` إلى `true`.
 
-بدون هذه الملفات يعمل التمثيل اللفظي (TF-IDF) كما هو، والواجهة تقول ذلك صراحة.
-
-للتضمين: `bash assets/nxai/models/fetch-model.sh` ثم أعد النشر.
+1. شغّل: `bash assets/nxai/models/fetch-model.sh` (بينزّل ملفات MiniLM الإنجليزية في `models/minilm/`).
+2. الملفات المطلوبة: `config.json`، `tokenizer.json`، `tokenizer_config.json`،
+   `special_tokens_map.json`، `vocab.txt`، و`onnx/model_quantized.onnx`.
+3. المسار لازم يكون نسبيًا: `assets/nxai/models/` (embed.js بيضبطه).
+4. الكود بيحمّل عند أول استخدام فقط ويحفظ في Cache Storage باسم `nxai-models-v1`.
+5. من غير الملفات دي: المسار العصبي بيقول «غير مضمّن» والممشى اللفظي + القاموس شغالين عادي.

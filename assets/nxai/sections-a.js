@@ -231,6 +231,7 @@
           })])
         ]);
         if (p.id !== "free") card.appendChild(K.p("ملاحظة: المفتاح يُحفظ في localStorage على جهازك، وأي سكربت على نفس النطاق يمكنه قراءته.", "nxai-dim"));
+        if (p.id === "free") card.appendChild(K.p("المزوّد المجاني له سقف يومي (30 رد لكل شبكة، وبعده HTTP 402 لحد 00:00 UTC). لو خلص، البرنامج بيجرّب تلقائيًا أي مزوّد عندك مفتاحه محفوظ، وإلا بيقولك السقف خلص.", "nxai-warn"));
         card.appendChild(out);
         wrap.appendChild(card);
       });
@@ -383,9 +384,10 @@
         var btn = K.btn("حمّل النموذج وابدأ", null, true);
         function refresh() {
           NX.embed.neural.probe().then(function (ok) {
+            if (!ok) { btn.disabled = true; }
             NX.embed.neural.cachedBytes().then(function (c) {
               var tot = NX.embed.neural.totalBytes();
-              st.textContent = !ok ? "الملفات غير موجودة على السيرفر." :
+              st.textContent = !ok ? "الموديل العصبي غير مضمّن في هذه النسخة. العربي مغطّى بقاموس المصطلحات (6/6 في القياس، 5.7 كيلوبايت)." :
                 (c >= tot ? "محفوظ محليًا بالكامل (" + NX.bytes(c) + ") — مش هيتنزّل تاني."
                           : "جاهز للتنزيل: " + NX.bytes(tot) + " (المحفوظ حاليًا " + NX.bytes(c) + ")");
             });

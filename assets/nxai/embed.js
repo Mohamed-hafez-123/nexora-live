@@ -73,6 +73,8 @@
 
   /* ---------- المسار العصبي: تنزيل كسول + كاش محلي + تقدّم ---------- */
   var NMODEL = "minilm", NDIM = 384, NCACHE = "nxai-models-v1";
+  /* مفيش موديل ولا محرك ORT مضمّن في هذه النسخة (قرار مبني على قياس: القاموس 6/6 بلا تنزيل) */
+  var NBUNDLED = false;
   var nState = { status: "unknown", pipe: null, mod: null, error: "", progress: 0, label: "", bytes: 0 };
   function nBase() { return new URL(NX.base + "models/minilm/", location.href).href; }
   function vBase() { return new URL(NX.base + "vendor/", location.href).href; }
@@ -91,12 +93,14 @@
   function nTotal() { return nFiles().reduce(function (a, f) { return a + f.size; }, 0); }
 
   function nProbe() {
+    if (!NBUNDLED) { nState.status = "missing"; return Promise.resolve(false); }
     return fetch(nBase() + "config.json", { method: "GET", cache: "no-store" })
       .then(function (r) { nState.status = r.ok ? "ready" : "missing"; return r.ok; })
       .catch(function () { nState.status = "missing"; return false; });
   }
 
   function nCached() {
+    if (!NBUNDLED) return Promise.resolve(0);
     if (!window.caches) return Promise.resolve(0);
     return caches.open(NCACHE).then(function (c) {
       return Promise.all(nFiles().map(function (f) {
@@ -149,11 +153,15 @@
   }
 
   function nLoad(onProgress) {
+    if (!NBUNDLED) {
+      nState.status = "missing";
+      return Promise.reject(new Error("الموديل العصبي غير مضمّن في هذه النسخة. العربي مغطّى بقاموس المصطلحات؛ ولو حبيت تضيف موديلًا اتبع models/README.md"));
+    }
     if (nState.pipe) return Promise.resolve(nState.pipe);
     if (nState.loading) return nState.loading;
     nState.status = "loading";
     nState.loading = nEnsure(onProgress).then(function () {
-      return import(vBase() + "transformers.min.js");
+      return import(vBase() + "transformers.min.js");   /* غير قابل للوصول: NBUNDLED=false */
     }).then(function (mod) {
       nState.mod = mod;
       mod.env.allowRemoteModels = false;

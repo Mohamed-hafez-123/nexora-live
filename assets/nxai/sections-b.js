@@ -191,6 +191,7 @@
     var modelName = K.inp("اسم النموذج", "model-" + new Date().toISOString().slice(5, 10));
     var seed = K.inp("Seed", "42");
     var out = K.out(true);
+    var next = NX.el("div", {});
 
     body.appendChild(K.card("خط تدريب كامل", [
       K.p("الخط: بيانات ← تقسيم ← تدريب ← قياس ← حفظ بطاقة نموذج + سجل تجربة.", ""),
@@ -221,11 +222,20 @@
             out.textContent = "تم · " + rec.kind + " · " + rec.ms + "ms\n" + JSON.stringify(metrics) +
               "\nالنموذج محفوظ: " + modelName.value.trim();
             NX.toast("اتحفظ النموذج والتجربة");
+            next.innerHTML = "";
+            next.appendChild(K.row([
+              K.btn("قيّم النموذج الآن", function () {
+                NX.ls.set("evalPick", { model: modelName.value.trim(), dataset: nm });
+                NX.ui.show("eval");
+              }, true),
+              K.btn("بطاقة النموذج", function () { NX.ui.show("mlops"); }),
+              K.btn("سجل التجارب", function () { NX.ui.show("research"); })
+            ]));
           });
         }).catch(function (e) { out.textContent = "فشل: " + e.message; });
       }, true)])
     ]));
-    body.appendChild(K.card("المخرجات", [out]));
+    body.appendChild(K.card("المخرجات", [out, next]));
   } };
 
   /* ================= 10) Fine-tuning / LoRA / Quantization ================= */

@@ -208,6 +208,9 @@
 
     return resolveModel(pid, req.model).then(function (model) {
       return run(model, 0);
+    }).catch(function (e) {
+      if (e && e.__handled) throw e;
+      return handleError(e, null, 0);
     });
 
     function run(model, attempt) {
@@ -276,21 +279,41 @@
         return { text: text, provider: pid, model: model, ms: ms,
                  usage: { inTok: inTok, outTok: estimateTokens(text) } };
       }).catch(function (e) {
-        var msg = (e && e.message) || "فشل";
-        if (e && e.name === "AbortError") msg = "الخدمة أخذت وقتًا طويلًا ولم ترد";
-        var modelIssue = (e && e.status === 404) || /not found|not a valid|unsupported|does not exist|invalid model|model.*not/i.test(msg);
-        /* لو الموديل مش موجود والاختيار كان تلقائي: نجيب القائمة الحقيقية ونجرب الأول تاني (مرة واحدة) */
-        if (modelIssue && attempt === 0 && !req.model) {
-          NX.audit.add({ kind: "llm.model-retry", provider: pid, failed: model });
-          return listModels(pid).then(function (ids) {
-            var next = ids.filter(function (x) { return x !== model; })[0] || ids[0];
-            if (!next || next === model) throw e;
-            return run(next, 1);
-          }, function () { throw e; });
-        }
-        NX.audit.add({ kind: "llm.error", provider: pid, error: msg });
-        throw new Error(msg);
+        return handleError(e, model, attempt);
       });
+    }
+
+    function handleError(e, model, attempt) {
+      if (e && e.__handled) throw e;
+      var msg = (e && e.message) || "فشل";
+      if (e && e.name === "AbortError") msg = "الخدمة أخذت وقتًا طويلًا ولم ترد";
+      if (e && e.status === 402) msg = "المزوّد المجاني وصل سقفه (HTTP 402) — " + msg;
+      var modelIssue = (e && e.status === 404) || /not found|not a valid|unsupported|does not exist|invalid model|model.*not/i.test(msg);
+      if (modelIssue && attempt === 0 && !req.model) {
+        NX.audit.add({ kind: "llm.model-retry", provider: pid, failed: model });
+        return listModels(pid).then(function (ids) {
+          var next = ids.filter(function (x) { return x !== model; })[0] || ids[0];
+          if (!next || next === model) { var e1 = new Error(msg); e1.__handled = true; throw e1; }
+          return run(next, 1);
+        }, function () { var e2 = new Error(msg); e2.__handled = true; throw e2; });
+      }
+      var canFailover = attempt === 0 && pid === "free" && e && (e.status === 402 || e.status === 429 || e.status === 503);
+      if (canFailover) {
+        var alt = ["gemini", "openrouter", "anthropic", "custom"].filter(function (x) {
+          return x !== pid && keyFor(x) && (x !== "custom" || (cfg().base || ""));
+        })[0];
+        if (alt) {
+          NX.audit.add({ kind: "llm.failover", from: pid, to: alt });
+          return chat({ messages: req.messages, provider: alt, model: undefined,
+                        maxTokens: req.maxTokens, temperature: req.temperature }).then(function (r) {
+            r.failoverFrom = pid;
+            r.notice = "المزوّد المجاني مش متاح — الرد من " + ((PROVIDERS[alt] || {}).label || alt);
+            return r;
+          }, function () { var e3 = new Error(msg); e3.__handled = true; throw e3; });
+        }
+      }
+      NX.audit.add({ kind: "llm.error", provider: pid, error: msg });
+      var out = new Error(msg); out.__handled = true; throw out;
     }
   }
 

@@ -44,7 +44,17 @@
         } else {
           if (!mSel.value || !dSel.value) return out.textContent = "اختر نموذجًا ومجموعة";
           NX.need(["eval"]).then(function () { return NX.eval.modelEval(mSel.value, dSel.value, {}); })
-            .then(function (r) { out.textContent = JSON.stringify(r.result.metrics, null, 2); paint(); })
+            .then(function (r) {
+              out.textContent = JSON.stringify(r.result.metrics, null, 2);
+              NX.ls.set("evalPick", { model: mSel.value, dataset: dSel.value });
+              if (!document.getElementById("nxaiToCard")) {
+                out.appendChild(NX.el("div", { id: "nxaiToCard", style: "margin-top:8px" }, [
+                  K.btn("افتح بطاقة النموذج في MLOps", function () { NX.ui.show("mlops"); }),
+                  K.btn("قيّم نموذجًا آخر", function () { mSel.value = ""; out.textContent = ""; })
+                ]));
+              }
+              paint();
+            })
             .catch(function (e) { out.textContent = "فشل: " + e.message; });
         }
       }, true)]),
@@ -54,8 +64,41 @@
 
     NX.need(["train"]).then(function () {
       NX.train.models().forEach(function (n) { mSel.appendChild(NX.el("option", { value: n, text: n })); });
+      var pick = NX.ls.get("evalPick", null);
+      if (pick) {
+        if (pick.model) { mSel.value = pick.model; mode.value = "model"; }
+        if (pick.dataset) dSel.value = pick.dataset;
+        NX.ls.del("evalPick");
+        NX.toast("جاهز للتقييم: " + (pick.model || ""));
+      }
     });
   } };
+
+  function servingSnippet(name, rec) {
+    var w = (rec.params && rec.params.w) || [], b = (rec.params && rec.params.b) || 0;
+    var sc = (rec.params && rec.params.scaler) || { mean: [], std: [] };
+    return [
+      "# خدمة النموذج " + name + " (" + rec.kind + ") — شغّلها في Runtime بعيد",
+      "from fastapi import FastAPI",
+      "from pydantic import BaseModel",
+      "app = FastAPI()",
+      "W = " + JSON.stringify(w),
+      "B = " + JSON.stringify(b),
+      "MEAN = " + JSON.stringify(sc.mean || []),
+      "STD = " + JSON.stringify(sc.std || []),
+      "",
+      "class Row(BaseModel):",
+      "    x: list[float]",
+      "",
+      "@app.post('/predict')",
+      "def predict(r: Row):",
+      "    z = B + sum(w * ((v - m) / (s or 1)) for w, v, m, s in zip(W, r.x, MEAN, STD))",
+      "    return {'pred': z}",
+      "",
+      "# التشغيل: uvicorn main:app --host 0.0.0.0 --port 8000",
+      "# ثم أرسل الوظيفة من قسم Remote Runtime."
+    ].join("\n");
+  }
 
   /* ================= 14) MLOps / Serving ================= */
   S.mlops = { render: function (body) {
@@ -74,11 +117,16 @@
                 "\nالمقاييس: " + JSON.stringify((rec.meta && rec.meta.metrics) || {}) }),
               K.row([
                 K.btn("بطاقة النموذج", function () {
+                  var ev = (NX.eval.list() || []).filter(function (e) { return e.name === "model:" + n; })[0];
                   out.textContent = JSON.stringify({
                     name: n, kind: rec.kind, createdAt: rec.createdAt, meta: rec.meta,
+                    lastEval: ev ? ev.result.metrics : null,
                     params: { w: rec.params && rec.params.w, b: rec.params && rec.params.b },
                     hash: hash(JSON.stringify(rec.params))
                   }, null, 2);
+                }),
+                K.btn("كود خدمة", function () {
+                  out.textContent = servingSnippet(n, rec);
                 }),
                 K.btn("صدّر JSON", function () { NX.download(n + ".model.json", JSON.stringify(rec, null, 2)); }),
                 K.btn("احذف", function () { NX.train.removeModel(n).then(paint); })
@@ -195,34 +243,78 @@
   /* ================= 17) Remote Runtime ================= */
   S.remote = { render: function (body) {
     var c = NX.remote.cfg();
-    var url = K.inp("https://xxxx-8080.app.github.dev", c.url || "");
+    var url = K.inp("https://xxxx-8787.app.github.dev", c.url || "");
     var tok = NX.el("input", { class: "nxai-inp", type: "password", placeholder: "توكن (اختياري)", value: c.token || "" });
-    var out = K.out(true);
+    var health = K.out(false);
+    var cmd = NX.el("input", { class: "nxai-inp", placeholder: "الأمر، مثال: node -e console.log(42)", value: "node -e \"console.log(42)\"" });
+    var logs = K.out(false);
+    var status = NX.el("div", { class: "nxai-dim" });
+    var currentJob = null, poll = null;
+
+    function stopPoll() { if (poll) { clearInterval(poll); poll = null; } }
 
     body.appendChild(K.card("الاتصال", [
-      K.warn("التنفيذ البعيد يحتاج خدمة تشتغل عندك (Codespaces). من غيرها كل الوظائف هنا ستقول غير متاح بصراحة."),
+      K.warn("التنفيذ البعيد يحتاج خدمة تشتغل عندك. السيرفر جاهز في assets/nxai/runtime/server.mjs (Node، بلا اعتماديات)."),
       K.row([url, tok]),
-      K.row([K.btn("احفظ", function () { NX.remote.setCfg({ url: url.value.trim(), token: tok.value.trim() }); NX.toast("اتحفظ"); }),
-             K.btn("اختبر /health", function () {
-               out.textContent = "…";
-               NX.need(["remote"]).then(function () { return NX.remote.health(); })
-                 .then(function (r) { out.textContent = "OK\n" + JSON.stringify(r, null, 2); })
-                 .catch(function (e) { out.textContent = "غير متاح: " + e.message; });
-             }, true)])
+      K.row([
+        K.btn("احفظ", function () { NX.remote.setCfg({ url: url.value.trim(), token: tok.value.trim() }); NX.toast("اتحفظ"); }),
+        K.btn("اختبر /health", function () {
+          health.textContent = "…";
+          NX.need(["remote"]).then(function () { return NX.remote.health(); })
+            .then(function (r) { health.textContent = "OK\n" + JSON.stringify(r, null, 2); })
+            .catch(function (e) { health.textContent = "غير متاح: " + e.message; });
+        }, true)
+      ]),
+      health,
+      K.p("التشغيل عندك: node assets/nxai/runtime/server.mjs — ثم ضع الرابط هنا (من Codespaces: تبويب Ports → Public URL).", "nxai-dim")
     ]));
 
-    var job = NX.remote.manifest({ type: "train", cpu: 2, gpu: 0, memGB: 4, notes: "تجربة" });
-    var jobOut = K.out(false);
-    body.appendChild(K.card("إرسال وظيفة", [
-      K.p("مخطّط وظيفة جاهز. عدّله كما تريد ثم أرسله.", ""),
-      K.row([K.btn("اعرض المخطّط", function () { jobOut.textContent = JSON.stringify(job, null, 2); }),
-             K.btn("أرسل", function () {
-               jobOut.textContent = "…";
-               NX.need(["remote"]).then(function () { return NX.remote.submit(job); })
-                 .then(function (r) { jobOut.textContent = JSON.stringify(r, null, 2); })
-                 .catch(function (e) { jobOut.textContent = "فشل: " + e.message; });
-             }, true)]),
-      jobOut, out
+    body.appendChild(K.card("خطوات التشغيل في Codespace (5 خطوات)", [
+      K.p("1) افتح المستودع في GitHub → Code → Codespaces → Create codespace.", ""),
+      K.p("2) في الترمنال: node assets/nxai/runtime/server.mjs — لازم تشوف: nxai-runtime on http://0.0.0.0:8787", ""),
+      K.p("3) تبويب PORTS تحت → لاقي المنفذ 8787 → كليك يمين → Port Visibility → Public.", ""),
+      K.p("4) انسخ رابط الـForwarded Address (بيقى بالشكل https://xxx-8787.app.github.dev) وحطه فوق في خانة الرابط.", ""),
+      K.p("5) اضغط «اختبر /health». لو رجع JSON فيه ok:true يبقى الاتصال شغال.", ""),
+      K.p("الرابط لازم https — سياسة CSP في الصفحة بتمنع http. ولو حطيت NXAI_TOKEN في البيئة، حط نفس التوكن في خانة التوكن.", "nxai-dim")
+    ]));
+
+    body.appendChild(K.card("تشغيل وظيفة", [
+      K.row([cmd]),
+      K.row([
+        K.btn("أرسل", function () {
+          stopPoll(); logs.textContent = "…"; status.textContent = "";
+          var parts = [];
+          try { parts = JSON.parse("[" + cmd.value + "]"); } catch (e) { parts = cmd.value.split(/\s+/); }
+          var job = NX.remote.manifest({ type: "run", command: parts, timeoutSec: 120, notes: "من واجهة nxai" });
+          NX.need(["remote"]).then(function () { return NX.remote.submit(job); }).then(function (r) {
+            currentJob = r.id;
+            status.textContent = "وظيفة " + r.id + " · " + r.state;
+            var seen = 0;
+            poll = setInterval(function () {
+              NX.remote.status(currentJob).then(function (st) {
+                status.textContent = "وظيفة " + currentJob + " · " + st.state + (st.exitCode != null ? " · exit=" + st.exitCode : "") + " · " + st.ms + "ms";
+                return NX.remote.logs(currentJob).then(function (l) {
+                  var lines = (l.lines || []).slice(seen);
+                  seen = l.next || seen;
+                  if (lines.length) logs.textContent += (logs.textContent === "…" ? "" : "") + lines.join("");
+                  if (st.state === "done" || st.state === "failed" || st.state === "canceled") stopPoll();
+                });
+              }).catch(function (e) { status.textContent = "خطأ: " + e.message; stopPoll(); });
+            }, 1500);
+          }).catch(function (e) { logs.textContent = "فشل الإرسال: " + e.message; });
+        }, true),
+        K.btn("ألغِ", function () {
+          if (!currentJob) return;
+          NX.remote.cancel(currentJob).then(function (r) { status.textContent = "أُلغيت: " + r.state; stopPoll(); })
+            .catch(function (e) { status.textContent = "تعذر الإلغاء: " + e.message; });
+        })
+      ]),
+      status, logs
+    ]));
+
+    body.appendChild(K.card("الوظائف الثقيلة (GPU / تدريب)", [
+      K.p("نفس الـAPI بيشغّل تدريبًا أو Fine-tuning لو السيرفر شغّال على جهاز فيه GPU. المخطّط جاهز في قسم Fine-tuning.", ""),
+      K.row([K.badge("CPU: جاهز", "ok"), K.badge("GPU: حسب السيرفر", "part")])
     ]));
   } };
 })();
