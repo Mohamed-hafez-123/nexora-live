@@ -89,7 +89,7 @@
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
-    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230i";
+    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230j";
     document.head.appendChild(l);
   }
 
@@ -309,7 +309,14 @@
         if (STEPS[sec.id]) {
           var steps = NX.el("div", { class: "nxai-steps" });
           STEPS[sec.id].forEach(function (st, i) {
-            steps.appendChild(NX.el("span", { class: "nxai-step" + (i === 0 ? " now" : "") }, [
+            steps.appendChild(NX.el("button", { type: "button", class: "nxai-step" + (i === 0 ? " now" : ""),
+              title: st[0] + " · " + st[1],
+              onclick: function () {
+                var cards = UI.body.querySelectorAll(".nxai-card,.nxai-panel");
+                var target = cards[Math.min(i, cards.length - 1)] || UI.body.querySelector("input,select,textarea,button.nxai-btn");
+                if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); var f = target.querySelector && target.querySelector("input,select,textarea"); if (f) setTimeout(function(){ try{f.focus();}catch(e){} }, 350); }
+                steps.querySelectorAll(".nxai-step").forEach(function(x){x.classList.remove("now");}); this.classList.add("now");
+              } }, [
               NX.el("b", { text: String(i + 1) }),
               NX.el("span", {}, [NX.el("strong", { text: st[0] }), NX.el("i", { text: st[1] })])
             ]));
@@ -318,6 +325,34 @@
         }
         def.render(UI.body);
         decorate(UI.body, sec.id);
+        /* أرقام حقيقية فقط: تبدأ صفراً وتتحدث من حالة القسم الفعلية */
+        var stats = NX.el("div", { class: "nxai-stats" });
+        function statVal(label, ar) {
+          var v = NX.el("b", { text: "0" });
+          stats.appendChild(NX.el("span", { class: "nxai-stat" }, [v, NX.el("i", { text: label + " · " + ar })]));
+          return v;
+        }
+        var vResults = statVal("Results", "نتائج"), vSaved = statVal("Saved", "محفوظ"), vActions = statVal("Actions", "أزرار شغالة");
+        hero.insertAdjacentElement("afterend", stats);
+        function refreshStats() {
+          var outs = 0;
+          UI.body.querySelectorAll(".nxai-out,.nxai-result").forEach(function (o) { if ((o.textContent || "").trim()) outs++; });
+          if (vResults.textContent !== String(outs)) vResults.textContent = String(outs);
+          var saved = 0;
+          try { if (NX.train && NX.train.models) saved += (NX.train.models() || []).length; } catch (e) {}
+          try { if (NX.eval && NX.eval.list) saved += (NX.eval.list() || []).length; } catch (e) {}
+          if (vSaved.textContent !== String(saved)) vSaved.textContent = String(saved);
+          var na=String(UI.body.querySelectorAll("button:not(.nxai-step)").length); if (vActions.textContent !== na) vActions.textContent = na;
+        }
+        refreshStats();
+        try { new MutationObserver(refreshStats).observe(UI.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+        var firstField = UI.body.querySelector("input,select,textarea");
+        if (firstField) {
+          var cta = NX.el("button", { type: "button", class: "nxai-btn primary nxai-start",
+            text: "▶ Start · ابدأ يا بشمهندس",
+            onclick: function () { firstField.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function(){ try{firstField.focus();}catch(e){} }, 350); } });
+          stats.insertAdjacentElement("afterend", cta);
+        }
         glossary(sec.id);
         if (!UI.body.querySelector("button,input,select,textarea,.nxai-card")) {
           UI.body.appendChild(NX.el("div", { class: "nxai-empty" }, [
