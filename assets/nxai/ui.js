@@ -6,12 +6,12 @@
   var NX = window.__NXAI; if (!NX) return;
 
   var GROUPS = [
-    { id: "workspace", n: "Workspace" },
-    { id: "development", n: "Development" },
-    { id: "ml", n: "Machine Learning" },
-    { id: "systems", n: "AI Systems" },
-    { id: "research", n: "Research" },
-    { id: "infra", n: "Infrastructure" }
+    { id: "workspace", ar: "مساحة العمل", n: "Workspace" },
+    { id: "development", ar: "التطوير", n: "Development" },
+    { id: "ml", ar: "تعلم الآلة", n: "Machine Learning" },
+    { id: "systems", ar: "أنظمة الذكاء الاصطناعي", n: "AI Systems" },
+    { id: "research", ar: "البحث", n: "Research" },
+    { id: "infra", ar: "البنية التحتية", n: "Infrastructure" }
   ];
   var SECTIONS = [
     { id: "assistant",  n: "Assistant",                  g: "sections-a", grp: "workspace",   d: "محادثة بالسياق", deps:["llm","vector"] },
@@ -69,7 +69,7 @@
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
-    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css";
+    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230b";
     document.head.appendChild(l);
   }
 
@@ -77,7 +77,7 @@
     if (!UI.root) return;
     UI.root.setAttribute("data-rail", open ? "open" : "closed");
     var b = document.getElementById("nxaiMenu");
-    if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+    if (b) { b.setAttribute("aria-expanded", open ? "true" : "false"); b.textContent = open ? "✕" : "☰"; }
   }
   UI.setRail = setRail;
 
@@ -91,30 +91,38 @@
         NX.el("span", { class: "nxai-current", id: "nxaiCurrent", text: "" })
       ]),
       NX.el("div", { class: "nxai-head-actions" }, [
-        NX.el("button", { class: "nxai-back", id: "nxaiBack", title: "رجوع للمحرر", text: "‹ رجوع للكود" }),
-        NX.el("button", { class: "nxai-icon", id: "nxaiClose", title: "إغلاق", "aria-label": "إغلاق", text: "×" })
+        NX.el("button", { class: "nxai-back", id: "nxaiBack", title: "رجوع للمحرر", text: "‹ رجوع للكود" })
       ])
     ]);
     var rail = NX.el("nav", { class: "nxai-rail", id: "nxaiRail", "aria-label": "أقسام AI Engineering" });
     GROUPS.forEach(function (grp) {
       var box = NX.el("div", { class: "nxai-group", "data-group": grp.id }, [
-        NX.el("div", { class: "nxai-group-title", text: grp.n })
+        NX.el("div", { class: "nxai-group-title" }, [NX.el("span", { text: grp.n }), NX.el("span", { class: "nxai-group-ar", text: grp.ar || "" })])
       ]);
       SECTIONS.filter(function (s) { return s.grp === grp.id; }).forEach(function (s) {
         box.appendChild(NX.el("button", {
           class: "nxai-nav", "data-sec": s.id, type: "button",
           onclick: function () { open(s.id); if (window.innerWidth < 700) setRail(false); }
-        }, [NX.el("b", { text: s.n }), NX.el("i", { text: s.d })]));
+        }, [NX.el("span", { class: "nxai-nav-dot", text: "✦" }), NX.el("span", { class: "nxai-nav-txt" }, [NX.el("b", { text: s.n }), NX.el("i", { text: s.d })]), NX.el("span", { class: "nxai-nav-chev", text: "‹" })]));
       });
       rail.appendChild(box);
     });
     var scrim = NX.el("div", { class: "nxai-scrim", id: "nxaiScrim" });
     var body = NX.el("div", { class: "nxai-body", id: "nxaiBody" });
+    var quick = NX.el("nav", { class: "nxai-quick", "aria-label": "تنقل سريع" });
+    [["assistant","✦","Assistant"],["modelslab","⬢","Models"],["training","⚗","Training"],["rag","▤","RAG"]].forEach(function (q) {
+      quick.appendChild(NX.el("button", { class: "nxai-quick-btn", "data-sec": q[0], type: "button",
+        onclick: function () { setRail(false); open(q[0]); } },
+        [NX.el("span", { class: "nxai-quick-ico", text: q[1] }), NX.el("span", { text: q[2] })]));
+    });
+    quick.appendChild(NX.el("button", { class: "nxai-quick-btn", type: "button",
+      onclick: function () { setRail(true); } },
+      [NX.el("span", { class: "nxai-quick-ico", text: "•••" }), NX.el("span", { text: "More" })]));
     root.appendChild(head);
     root.appendChild(NX.el("div", { class: "nxai-main" }, [rail, scrim, body]));
+    root.appendChild(quick);
     document.body.appendChild(root);
     UI.root = root; UI.body = body;
-    document.getElementById("nxaiClose").onclick = close;
     document.getElementById("nxaiBack").onclick = close;
     document.getElementById("nxaiMenu").onclick = function () {
       setRail(root.getAttribute("data-rail") !== "open");
@@ -182,7 +190,7 @@
     var sec = SECTIONS.filter(function (s) { return s.id === id; })[0] || SECTIONS[0];
     UI.current = sec.id;
     NX.ls.set("lastSection", sec.id);
-    Array.prototype.forEach.call(document.querySelectorAll(".nxai-nav"), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll(".nxai-nav,.nxai-quick-btn[data-sec]"), function (b) {
       var on = b.getAttribute("data-sec") === sec.id;
       b.classList.toggle("on", on);
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
