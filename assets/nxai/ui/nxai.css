@@ -369,3 +369,6 @@
 .nxai-stat i{font-style:normal;font-size:10.5px;color:#93a0c6}
 .nxai-start{width:100%;margin:0 0 12px;padding:14px;font-size:15px}
 button.nxai-step{cursor:pointer;font:inherit;color:inherit;background:none;border:none;text-align:left}
+.nxai-actionbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.nxai-actionbar .nxai-start{flex:1 1 100%;margin:0}
+.nxai-actionbar .nxai-btn{flex:1 1 auto}
