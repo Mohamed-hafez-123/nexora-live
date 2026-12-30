@@ -89,7 +89,7 @@
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
-    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230n";
+    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230-pro1";
     document.head.appendChild(l);
   }
 
@@ -296,19 +296,44 @@
       if (input) { input.placeholder = "Ask anything … اسأل المساعد"; input.style.minHeight = "44px"; }
       if (sendBtn) { sendBtn.textContent = "➤"; sendBtn.classList.add("nxai-send"); sendBtn.title = "Send · إرسال"; }
       if (stopBtn) { stopBtn.textContent = "■ Stop / إيقاف"; stopBtn.classList.add("nxai-stop"); }
-      /* سطر الحالة: Online + اختيار المزوّد/السياق/الفهرس الحقيقي */
-      var status = NX.el("div", { class: "nxai-statusline" }, [
-        NX.el("span", { class: "nxai-online", html: "<i></i> Online" })
-      ]);
+      /* سطر الحالة: حالة شبكة حقيقية من navigator.onLine + أحداث online/offline */
+      var onlineBadge = NX.el("span", { class: "nxai-online", role: "status", "aria-live": "polite" });
+      function paintOnline() {
+        var on = navigator.onLine !== false;
+        onlineBadge.classList.toggle("off", !on);
+        onlineBadge.innerHTML = "<i></i> " + (on ? "Online · متصل" : "Offline · غير متصل");
+        onlineBadge.title = on ? "الجهاز متصل بالشبكة دلوقتي" : "مفيش شبكة — الردود السحابية مش هتشتغل، والمحلي بس هو المتاح";
+      }
+      paintOnline();
+      window.addEventListener("online", paintOnline);
+      window.addEventListener("offline", paintOnline);
+      var status = NX.el("div", { class: "nxai-statusline" }, [onlineBadge]);
       Array.prototype.forEach.call(selects, function(sel){ status.appendChild(sel); });
       card.insertBefore(status, card.firstChild);
-      /* أدوات حقيقية: Code/Files/Search/Run تنقل لأقسام/أفعال موجودة */
+      /* أدوات صادقة: كل زر يعمل فعلاً ومسمى بما يفعله بالضبط */
+      function goEditor(panelName) {
+        close();
+        try { if (typeof window.showPage === "function") window.showPage("editor"); } catch (e) {}
+        if (panelName) {
+          try {
+            if (window.state) window.state.panel = panelName;
+            if (typeof window.renderRail === "function") window.renderRail();
+            if (typeof window.renderPanel === "function") window.renderPanel();
+          } catch (e) {}
+        }
+      }
       var tools = NX.el("div", { class: "nxai-tools" });
-      [["</> Code","الكود",function(){close();}],
-       ["▤ Files","الملفات",function(){close();}],
-       ["⌕ Search","بحث",function(){open("rag");}],
-       ["▶ Run","تشغيل",function(){open("training");}]].forEach(function(t){
-        tools.appendChild(NX.el("button",{type:"button",class:"nxai-tool",title:t[1],onclick:t[2]},[NX.el("span",{text:t[0]})]));
+      [["</> Code","رجوع للمحرر والكود الحالي",function(){goEditor(null);}],
+       ["▤ Files","فتح ملفات المشروع في المحرر",function(){goEditor("files");}],
+       ["⌕ Search","بحث في ملفاتك (RAG)",function(){open("rag");}],
+       ["▶ Run Code","تشغيل ملفك الحالي في المحرر",function(){
+          goEditor(null);
+          setTimeout(function(){
+            var rb = document.getElementById("runBtn");
+            if (rb) rb.click();
+          }, 120);
+        }]].forEach(function(t){
+        tools.appendChild(NX.el("button",{type:"button",class:"nxai-tool",title:t[1],"aria-label":t[1],onclick:t[2]},[NX.el("span",{text:t[0]}),NX.el("small",{text:t[1]})]));
       });
       if (chat && chat.nextSibling) card.insertBefore(tools, chat.nextSibling); else card.appendChild(tools);
       /* اقتراحات تملأ الحقل فعلياً */
@@ -378,6 +403,26 @@
             ]));
           });
           UI.body.appendChild(steps);
+        }
+        /* مسار موجّه في طبقة العرض فقط: يربط الأقسام الحالية عبر NX.ui.show
+           دون أي محرك بديل — خطوات Instinct كما هي. */
+        var PATH = ["tok","embed","rag","training","eval","mlops"];
+        if (PATH.indexOf(sec.id) > -1) {
+          var pathBar = NX.el("nav", { class: "nxai-path", "aria-label": "مسار موجّه: من البيانات للنشر" });
+          pathBar.appendChild(NX.el("span", { class: "nxai-path-title", text: "المسار الموجّه" }));
+          PATH.forEach(function (pid, pi) {
+            var psec = SECTIONS.filter(function (x) { return x.id === pid; })[0];
+            var pmeta = META[pid] || {};
+            if (pi > 0) pathBar.appendChild(NX.el("span", { class: "nxai-path-arrow", text: "←", "aria-hidden": "true" }));
+            pathBar.appendChild(NX.el("button", {
+              type: "button",
+              class: "nxai-path-step" + (pid === sec.id ? " now" : ""),
+              "aria-current": pid === sec.id ? "step" : null,
+              title: (psec ? psec.n : pid) + " · " + (pmeta.ar || ""),
+              onclick: function () { open(pid); }
+            }, [NX.el("b", { text: String(pi + 1) }), NX.el("span", { text: pmeta.ar || pid })]));
+          });
+          UI.body.appendChild(pathBar);
         }
         def.render(UI.body);
         decorate(UI.body, sec.id);

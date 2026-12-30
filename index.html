@@ -62212,7 +62212,7 @@ function paintCard(card){
   "<button class='btn primary' data-nx223-batch='19'>دفعة 19: Python وTypeScript والمحرر حيًا</button>"+
   "<button class='btn' data-nx223-batch='20'>دفعة 20: حافظة وإشعارات وSQLite وpip</button>"+
   "<button class='btn' data-nx223-batch='21'>دفعة 21 أونلاين: WebSocket وnpm وCORS وJava/C/C++/Go/Rust</button>"+
-  "<a class='btn green' href='assets/nexora-worker-backend.zip' download>⬇ حزمة Worker لـInstinct</a>"+
+  "<a class='btn green' href='assets/nexora-worker-backend.zip' download data-nx-zip>⬇ حزمة Worker لـInstinct (تُفحص عند الفتح)</a>"+
   "<a class='btn' href='assets/instinct-worker-message.txt' download>⬇ رسالة Instinct Worker</a>"+
   "<p style='color:var(--mut);line-height:1.9'>تسليم Worker الحالي: "+
   "<span class='nx223Mono'>assets/nexora-worker-backend.zip</span> — 1,474 بايت — SHA-256 "+
@@ -70856,7 +70856,7 @@ function cardHTML(){
    "<button class='btn' id='nxWorkerLogout' "+(uiState.busy?"disabled":"")+">خروج Worker</button>"
   :"<button class='btn green' id='nxWorkerLogin' "+(uiState.busy?"disabled":"")+">تسجيل دخول GitHub</button>")+
  "<button class='btn' id='nxWorkerSelfTest'>اختبار البطاقة</button>"+
- "<a class='btn' href='assets/nexora-worker-backend.zip' download>حزمة Worker</a>"+
+ "<a class='btn' href='assets/nexora-worker-backend.zip' download data-nx-zip>حزمة Worker (تُفحص عند الفتح)</a>"+
  "<a class='btn' href='assets/instinct-worker-message.txt' download>رسالة Instinct</a>"+
  "</div>"+
  (user?"<p class='nxWorkerSmall'>حساب Worker: <b dir='ltr'>"+E(user.login)+"</b> · صلاحيات GitHub: <span dir='ltr'>"+E(scopes||"غير معروفة")+"</span>"+
@@ -75712,6 +75712,7 @@ function syncChromeTiles(){
 <script src="assets/core-complete/debug-tools.js"></script>
 <script src="assets/core-complete/python-hard.js"></script>
 <script src="assets/core-complete/integrator.js"></script>
+<script src="assets/core-complete/pro-phase1.js"></script>
 <!-- Nexora AI Engineering (Instinct): سطر التركيب الوحيد -->
 <script src="assets/nxai/core.js" defer></script>
 </body>

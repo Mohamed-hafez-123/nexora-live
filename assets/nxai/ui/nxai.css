@@ -528,3 +528,125 @@ button.nxai-step{cursor:pointer;font:inherit;color:inherit;background:none;borde
 .nxai-sectitle{letter-spacing:.2px;text-shadow:0 0 18px #8b5cf644}
 .nxai-subtitle{color:#a5b2d9}
 @media(prefers-reduced-motion:reduce){.nxai-root *{transition:none!important;animation:none!important}}
+
+/* ===== Professional IDE Phase 1 (2026-12-30): tablet / touch / honesty =====
+   طبقة إصلاح فوق الهوية الحالية — لا تغيير جذري في ألوان Core.
+   متغيرات موحدة: لون/خط/توهج/لمس/نص أدنى. */
+.nxai-root{
+  --nx-font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,"Cairo","Noto Sans Arabic","Segoe UI Arabic",Tahoma,sans-serif;
+  --nx-mono:"DejaVu Sans Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --nx-glow:0 0 18px -2px #7c3aedaa;
+  --nx-touch:44px;
+  --nx-text-min:12px;
+  font-family:var(--nx-font)}
+.nxai-body pre,.nxai-body code,.nxai-out,.nxai-ta{font-family:var(--nx-mono)}
+.nxai-ta.rtl,.nxai-out.rtl{font-family:var(--nx-font)}
+
+/* أهداف لمس ≥44px لكل عنصر تفاعلي */
+.nxai-root button,.nxai-root select,.nxai-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]){
+  min-height:var(--nx-touch)}
+.nxai-icon,.nxai-menu{width:var(--nx-touch);height:var(--nx-touch);min-width:var(--nx-touch)}
+.nxai-back{min-height:var(--nx-touch)}
+.nxai-nav{min-height:48px}
+.nxai-quick-btn{min-height:52px}
+.nxai-tool{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nxai-tool small{font-size:var(--nx-text-min);color:#9aa7cf;font-weight:600;line-height:1.25}
+.nxai-sugg-btn{min-height:52px}
+.nxai-step{min-height:var(--nx-touch)}
+.nxai-statusline select{min-height:var(--nx-touch);font-size:13px}
+.nxai-body input[type="checkbox"],.nxai-body input[type="radio"]{width:22px;height:22px}
+.nxai-body input[type="range"]{min-height:var(--nx-touch)}
+.nxai-body summary{min-height:var(--nx-touch);display:flex;align-items:center}
+.nxai-entry{min-height:var(--nx-touch)}
+
+/* حد أدنى مقروء للنصوص (لا نصوص 8-10px) */
+.nxai-subtitle{font-size:var(--nx-text-min);letter-spacing:.12em}
+.nxai-back small{font-size:var(--nx-text-min)}
+.nxai-quick-btn{font-size:12.5px}
+.nxai-quick-btn .nxai-quick-ar,.nxai-quick-ar{font-size:var(--nx-text-min)}
+.nxai-nav i{font-size:var(--nx-text-min)}
+.nxai-group-ar{font-size:var(--nx-text-min)}
+.nxai-dim,.nxai-gloss,.nxai-kv span,.nxai-metrics span{font-size:12.5px}
+.nxai-secnum{font-size:var(--nx-text-min)}
+.nxai-step i,.nxai-step em{font-size:var(--nx-text-min)}
+.nxai-step strong{font-size:12.5px}
+.nxai-sugg-btn i{font-size:var(--nx-text-min)}
+.nxai-badge,.nxai-tag{font-size:var(--nx-text-min)}
+.nxai-msg b{font-size:var(--nx-text-min)}
+.nxai-stat i,.nxai-hero-num{font-size:var(--nx-text-min)}
+.nxai-online{font-size:12.5px}
+.nxai-online.off{color:#fda4af}
+.nxai-online.off i{background:#fb7185;box-shadow:0 0 8px #fb7185}
+@media(max-width:699px){
+  .nxai-subtitle{font-size:var(--nx-text-min);letter-spacing:.08em}
+  .nxai-pill{font-size:12.5px}
+  .nxai-back{font-size:12.5px}
+  .nxai-title{font-size:14px}
+}
+
+/* تركيز مرئي للوحة المفاتيح واللمس */
+.nxai-root :focus-visible{
+  outline:3px solid #38bdf8;outline-offset:2px;border-radius:8px;
+  box-shadow:0 0 0 5px #38bdf833}
+.nxai-root button:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.nxai-root button:active{transform:none}}
+
+/* حذف الفراغ السفلي المزدوج: الشريط السريع في التدفق (flex) أصلاً،
+   فلا حاجة لحشو سفلي 86-96px فوقه. */
+.nxai-body{padding:14px 14px 18px}
+@media(max-width:699px){
+  .nxai-body{padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+  .nxai-rail{padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+}
+@media(min-width:700px){.nxai-body{padding:18px 18px 22px}}
+
+/* Assistant: ملء الارتفاع، محادثة مرنة، Composer لاصق تحت */
+.nxai-body[data-sec="assistant"]{display:flex;flex-direction:column}
+.nxai-body[data-sec="assistant"] .nxai-assistant{
+  display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin-bottom:0}
+.nxai-body[data-sec="assistant"] .nxai-chat{
+  flex:1 1 auto;min-height:120px;max-height:none;overflow-y:auto}
+.nxai-composer{
+  position:sticky;bottom:0;z-index:2;padding-top:8px;
+  background:linear-gradient(180deg,transparent,#080c2a 28%)}
+.nxai-composer textarea{min-height:52px;max-height:34dvh}
+.nxai-send{width:52px;height:52px;min-width:52px}
+.nxai-extra .nxai-btn{min-height:var(--nx-touch)}
+
+/* تابلت 700-1100: لا خنق — اللوحة أعرض، القائمة أضيق، المحتوى أوسع */
+@media(min-width:700px) and (max-width:1100px){
+  .nxai-root{width:min(88vw,920px)}
+  .nxai-rail{flex:0 0 196px}
+  .nxai-root[data-rail="closed"] .nxai-body{max-width:860px}
+  .nxai-body{max-width:none}
+  .nxai-fields{grid-template-columns:1fr 1fr}
+  .nxai-tools{grid-template-columns:repeat(4,1fr)}
+  .nxai-head{gap:8px;padding:8px 12px}
+  .nxai-pill span{max-width:30vw}
+}
+@media(min-width:700px) and (max-width:860px){
+  .nxai-root{width:100vw}
+  .nxai-brand-txt{display:none}
+  .nxai-rail{flex:0 0 184px}
+  .nxai-nav b{font-size:13px}
+}
+@media(min-width:1101px){
+  .nxai-root{width:min(52vw,900px)}
+}
+
+/* مسار موجّه (عرض فقط) */
+.nxai-path{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#0e1440,#080c2a);border:1px solid var(--nx-line);
+  border-radius:16px;padding:10px 12px;margin-bottom:12px}
+.nxai-path-title{font-weight:800;color:#fff;font-size:13px;margin-inline-end:2px}
+.nxai-path-arrow{color:#5b6690;font-size:14px}
+.nxai-path-step{display:inline-flex;align-items:center;gap:7px;min-height:var(--nx-touch);
+  padding:7px 12px;border-radius:999px;border:1px solid #2a3468;background:#0d1233;
+  color:#c3cbE6;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.nxai-path-step b{display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;background:#1a2160;color:#cfc2ff;font-size:12px}
+.nxai-path-step:hover{border-color:#8b5cf6;box-shadow:var(--nx-glow)}
+.nxai-path-step.now{background:linear-gradient(90deg,#4c1d95,#2a1a6e);border-color:#a78bfa;color:#fff;box-shadow:var(--nx-glow)}
+.nxai-path-step.now b{background:#7c3aed;color:#fff}
+.nxai-pill i,.nxai-pill b{font-size:12.5px}
+.nxai-root small{font-size:12px}
