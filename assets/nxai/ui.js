@@ -1,32 +1,41 @@
-/* Nexora AI Engineering — واجهة المساحة (mount + تنقل 16 قسم) */
+/* Nexora AI Engineering — إعادة تصميم بصرية (IDE داخل IDE)
+   ملكية Muse: العرض والتنقل فقط. منطق الأقسام والمحركات لInstinct كما هو.
+   يحافظ على عقد NX.ui.kit وUI.mount/open/close/show وNX.sectionList. */
 (function () {
   "use strict";
   var NX = window.__NXAI; if (!NX) return;
 
+  var GROUPS = [
+    { id: "workspace", n: "Workspace" },
+    { id: "development", n: "Development" },
+    { id: "ml", n: "Machine Learning" },
+    { id: "systems", n: "AI Systems" },
+    { id: "research", n: "Research" },
+    { id: "infra", n: "Infrastructure" }
+  ];
   var SECTIONS = [
-    { id: "assistant",  n: "Assistant",                  g: "sections-a", d: "محادثة بالسياق", deps:["llm","vector"] },
-    { id: "modelslab",  n: "Models Lab",                 g: "sections-a", d: "المزوّدون والنماذج", deps:["llm"] },
-    { id: "llm",        n: "LLM / HF",                   g: "sections-a", d: "كتالوج Hugging Face", deps:[] },
-    { id: "tok",        n: "Tokenizers / Datasets",      g: "sections-a", d: "تقطيع وبيانات", deps:["tokenizer","dataset"] },
-    { id: "embed",      n: "Embeddings",                 g: "sections-a", d: "تمثيل نصي", deps:["embed"] },
-    { id: "rag",        n: "RAG / Vector DB",            g: "sections-a", d: "فهرس واسترجاع", deps:["vector","embed"] },
-    { id: "mldl",       n: "ML / DL",                    g: "sections-b", d: "تدريب تفاعلي", deps:["train","dataset"] },
-    { id: "frameworks", n: "PyTorch / TF / JAX / ONNX",  g: "sections-b", d: "حالة المحركات", deps:["train"] },
-    { id: "training",   n: "Training Lab",               g: "sections-b", d: "خط تدريب كامل", deps:["train","dataset"] },
-    { id: "finetune",   n: "Fine-tuning / LoRA",         g: "sections-b", d: "ضبط وكمّية", deps:["train"] },
-    { id: "agents",     n: "Agents / MCP / A2A",         g: "sections-b", d: "وكلاء وأدوات", deps:["agents","llm"] },
-    { id: "multimodal", n: "Multimodal",                 g: "sections-b", d: "صورة وصوت", deps:[] },
-    { id: "eval",       n: "Evaluation",                 g: "sections-c", d: "قياس ومقارنة", deps:["eval","train","dataset"] },
-    { id: "mlops",      n: "MLOps / Serving",            g: "sections-c", d: "سجل النماذج", deps:["train"] },
-    { id: "research",   n: "AI Research",                g: "sections-c", d: "تجارب قابلة للتكرار", deps:[] },
-    { id: "security",   n: "Security / Privacy",         g: "sections-c", d: "أسرار وسياسة", deps:["security"] },
-    { id: "remote",     n: "Remote Runtime",             g: "sections-c", d: "GPU بعيد", deps:["remote"] }
+    { id: "assistant",  n: "Assistant",                  g: "sections-a", grp: "workspace",   d: "محادثة بالسياق", deps:["llm","vector"] },
+    { id: "modelslab",  n: "Models Lab",                 g: "sections-a", grp: "workspace",   d: "المزوّدون والنماذج", deps:["llm"] },
+    { id: "tok",        n: "Tokenizers / Datasets",      g: "sections-a", grp: "development", d: "تقطيع وبيانات", deps:["tokenizer","dataset"] },
+    { id: "embed",      n: "Embeddings",                 g: "sections-a", grp: "development", d: "تمثيل نصي", deps:["embed"] },
+    { id: "rag",        n: "RAG / Vector DB",            g: "sections-a", grp: "development", d: "فهرس واسترجاع", deps:["vector","embed"] },
+    { id: "agents",     n: "Agents / MCP / A2A",         g: "sections-b", grp: "development", d: "وكلاء وأدوات", deps:["agents","llm"] },
+    { id: "mldl",       n: "ML / DL",                    g: "sections-b", grp: "ml",          d: "تدريب تفاعلي", deps:["train","dataset"] },
+    { id: "training",   n: "Training Lab",               g: "sections-b", grp: "ml",          d: "خط تدريب كامل", deps:["train","dataset"] },
+    { id: "finetune",   n: "Fine-tuning / LoRA",         g: "sections-b", grp: "ml",          d: "ضبط وكمّية", deps:["train"] },
+    { id: "eval",       n: "Evaluation",                 g: "sections-c", grp: "ml",          d: "قياس ومقارنة", deps:["eval","train","dataset"] },
+    { id: "llm",        n: "LLM / HF",                   g: "sections-a", grp: "systems",     d: "كتالوج Hugging Face", deps:[] },
+    { id: "frameworks", n: "PyTorch / TF / JAX / ONNX",  g: "sections-b", grp: "systems",     d: "حالة المحركات", deps:["train"] },
+    { id: "multimodal", n: "Multimodal",                 g: "sections-b", grp: "systems",     d: "صورة وصوت", deps:[] },
+    { id: "research",   n: "AI Research",                g: "sections-c", grp: "research",    d: "تجارب قابلة للتكرار", deps:[] },
+    { id: "mlops",      n: "MLOps / Serving",            g: "sections-c", grp: "infra",       d: "سجل النماذج", deps:["train"] },
+    { id: "security",   n: "Security / Privacy",         g: "sections-c", grp: "infra",       d: "أسرار وسياسة", deps:["security"] },
+    { id: "remote",     n: "Remote Runtime",             g: "sections-c", grp: "infra",       d: "GPU بعيد", deps:["remote"] }
   ];
   var loadedGroups = {};
-
   var UI = NX.ui = { root: null, body: null, mounted: false, current: null };
 
-  /* ---------- عدة بناء مشتركة ---------- */
+  /* عدة بناء مشتركة — نفس العقد الذي تعتمد عليه أقسام Instinct */
   var K = NX.ui.kit = {
     card: function (title, kids) {
       return NX.el("div", { class: "nxai-card" }, [NX.el("h3", { text: title })].concat(kids || []));
@@ -57,8 +66,6 @@
     warn: function (t) { return NX.el("div", { class: "nxai-warn", text: t }); }
   };
 
-
-
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
@@ -66,35 +73,53 @@
     document.head.appendChild(l);
   }
 
+  function setRail(open) {
+    if (!UI.root) return;
+    UI.root.setAttribute("data-rail", open ? "open" : "closed");
+    var b = document.getElementById("nxaiMenu");
+    if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  UI.setRail = setRail;
+
   function build() {
-    var root = NX.el("div", { id: "nxai-root", class: "nxai-root", "data-open": "0" });
+    var root = NX.el("div", { id: "nxai-root", class: "nxai-root", "data-open": "0", "data-rail": "closed" });
     var head = NX.el("div", { class: "nxai-head" }, [
+      NX.el("button", { class: "nxai-icon nxai-menu", id: "nxaiMenu", title: "الأقسام", "aria-label": "فتح أو إغلاق قائمة الأقسام", "aria-expanded": "false", text: "☰" }),
       NX.el("div", { class: "nxai-brand" }, [
         NX.el("span", { class: "nxai-logo", text: "AI" }),
-        NX.el("span", { class: "nxai-title", text: "AI Engineering" })
+        NX.el("span", { class: "nxai-title", text: "AI Engineering" }),
+        NX.el("span", { class: "nxai-current", id: "nxaiCurrent", text: "" })
       ]),
       NX.el("div", { class: "nxai-head-actions" }, [
-        NX.el("button", { class: "nxai-icon", id: "nxaiBack", title: "رجوع للكود", text: "‹" }),
-        NX.el("button", { class: "nxai-icon", id: "nxaiClose", title: "إغلاق", text: "×" })
+        NX.el("button", { class: "nxai-back", id: "nxaiBack", title: "رجوع للمحرر", text: "‹ رجوع للكود" }),
+        NX.el("button", { class: "nxai-icon", id: "nxaiClose", title: "إغلاق", "aria-label": "إغلاق", text: "×" })
       ])
     ]);
-    var rail = NX.el("nav", { class: "nxai-rail", id: "nxaiRail" });
-    SECTIONS.forEach(function (s) {
-      rail.appendChild(NX.el("button", {
-        class: "nxai-nav", "data-sec": s.id,
-        onclick: function () { open(s.id); }
-      }, [
-        NX.el("b", { text: s.n }),
-        NX.el("i", { text: s.d })
-      ]));
+    var rail = NX.el("nav", { class: "nxai-rail", id: "nxaiRail", "aria-label": "أقسام AI Engineering" });
+    GROUPS.forEach(function (grp) {
+      var box = NX.el("div", { class: "nxai-group", "data-group": grp.id }, [
+        NX.el("div", { class: "nxai-group-title", text: grp.n })
+      ]);
+      SECTIONS.filter(function (s) { return s.grp === grp.id; }).forEach(function (s) {
+        box.appendChild(NX.el("button", {
+          class: "nxai-nav", "data-sec": s.id, type: "button",
+          onclick: function () { open(s.id); if (window.innerWidth < 700) setRail(false); }
+        }, [NX.el("b", { text: s.n }), NX.el("i", { text: s.d })]));
+      });
+      rail.appendChild(box);
     });
+    var scrim = NX.el("div", { class: "nxai-scrim", id: "nxaiScrim" });
     var body = NX.el("div", { class: "nxai-body", id: "nxaiBody" });
     root.appendChild(head);
-    root.appendChild(NX.el("div", { class: "nxai-main" }, [rail, body]));
+    root.appendChild(NX.el("div", { class: "nxai-main" }, [rail, scrim, body]));
     document.body.appendChild(root);
     UI.root = root; UI.body = body;
     document.getElementById("nxaiClose").onclick = close;
     document.getElementById("nxaiBack").onclick = close;
+    document.getElementById("nxaiMenu").onclick = function () {
+      setRail(root.getAttribute("data-rail") !== "open");
+    };
+    scrim.onclick = function () { setRail(false); };
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && root.getAttribute("data-open") === "1") close();
     });
@@ -108,7 +133,6 @@
       onclick: function () { open(NX.ls.get("lastSection", "assistant")); }
     }, [NX.el("span", { class: "nxai-entry-dot", text: "✦" }), NX.el("span", { text: "AI" })]);
     if (bar) {
-      // أول الشريط (يمين في RTL) حتى يظهر بلا سحب
       if (bar.firstChild) bar.insertBefore(btn, bar.firstChild);
       else bar.appendChild(btn);
       btn.classList.add("nxai-entry-sticky");
@@ -120,7 +144,6 @@
         try { covered = document.elementFromPoint(Math.min(r.left + r.width / 2, window.innerWidth - 2), Math.min(r.top + r.height / 2, window.innerHeight - 2)) !== b; } catch (e) {}
         var hidden = r.width === 0 || r.height === 0 || b.offsetParent === null;
         if (hidden || covered || r.right < 4 || r.left > (window.innerWidth - 4)) {
-          // نخرجه من الشريط: Core بيخفي .symBar لما Monaco يشتغل
           b.classList.remove("nxai-entry-sticky");
           b.classList.add("nxai-entry-float");
           if (b.parentElement !== document.body) { try { document.body.appendChild(b); } catch (e) {} }
@@ -133,7 +156,7 @@
         new MutationObserver(function () { UI.ensureVisible(); })
           .observe(document.body, { attributes: true, attributeFilter: ["class"] });
       } catch (e) {}
-      return "sumbar-first";
+      return "symbar-first";
     }
     btn.classList.add("nxai-entry-float");
     document.body.appendChild(btn);
@@ -150,6 +173,7 @@
   function close() {
     if (!UI.root) return;
     UI.root.setAttribute("data-open", "0");
+    setRail(false);
     document.documentElement.classList.remove("nxai-open");
   }
   UI.open = open; UI.close = close;
@@ -159,8 +183,13 @@
     UI.current = sec.id;
     NX.ls.set("lastSection", sec.id);
     Array.prototype.forEach.call(document.querySelectorAll(".nxai-nav"), function (b) {
-      b.classList.toggle("on", b.getAttribute("data-sec") === sec.id);
+      var on = b.getAttribute("data-sec") === sec.id;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
+    var cur = document.getElementById("nxaiCurrent");
+    if (cur) cur.textContent = sec.n;
+    UI.body.setAttribute("data-sec", sec.id);
     UI.body.innerHTML = '<div class="nxai-loading">بنحمّل القسم…</div>';
     loadGroup(sec.g).then(function () {
       return NX.need(sec.deps || []);
@@ -202,4 +231,5 @@
 
   NX.sections = NX.sections || {};
   NX.sectionList = SECTIONS;
+  NX.sectionGroups = GROUPS;
 })();

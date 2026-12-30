@@ -1036,7 +1036,8 @@ window.__nxLockLog = function (fnName) {
 </script>
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<style id="nx-no-page-zoom">html,body{touch-action:pan-x pan-y}</style>
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e8bd3a'/%3E%3Cstop offset='1' stop-color='%233d7ca8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b0d1f'/%3E%3Crect x='2.5' y='2.5' width='59' height='59' rx='12.5' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M26 22 16 32l10 10'/%3E%3Cpath d='M38 22l10 10-10 10'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e8bd3a'/%3E%3Cstop offset='1' stop-color='%233d7ca8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b0d1f'/%3E%3Crect x='2.5' y='2.5' width='59' height='59' rx='12.5' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M26 22 16 32l10 10'/%3E%3Cpath d='M38 22l10 10-10 10'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -2198,6 +2199,27 @@ var LANGS=[
 {id:"cpp",name:"C++",ar:"سي بلس بلس — أداء عالٍ",badge:"C+",ver:"C++20 · g++ 13",color:"#5789bd",color2:"#004e82",run:"g++ main.cpp -o app && ./app",mainFile:"main.cpp",
  desc:"أقصى أداء وتحكم كامل في الذاكرة — لغة الألعاب والأنظمة السريعة. كودك بيتنفذ فعلياً بمترجم g++ الحقيقي عبر خدمة Wandbox الخارجية.",
  pkgs:[["fmt","10.2.1","تنسيق نصوص"],["nlohmann-json","3.11.3","JSON"],["catch2","3.6.0","اختبارات"]]},
+{id:"c",name:"C",ar:"سي — أساس الأنظمة",badge:"C",ver:"C17 · gcc 13",color:"#5b8db8",color2:"#2c5f8a",run:"gcc main.c -o app && ./app",mainFile:"main.c",
+ desc:"لغة الأنظمة والعتاد — كودك بيتنفذ بمترجم gcc الحقيقي عبر خدمة Wandbox الخارجية، ومدخلات scanf مدعومة.",
+ pkgs:[["curl","8.x","طلبات HTTP"],["sqlite3","3.x","قاعدة بيانات"]]},
+{id:"csharp",name:"C#",ar:"سي شارب — تطبيقات وألعاب",badge:"C#",ver:"C# · Mono/.NET",color:"#9b6dd6",color2:"#5b2ea6",run:"dotnet run",mainFile:"Program.cs",
+ desc:"لغة مايكروسوفت للتطبيقات والألعاب (Unity) — كودك بيتنفذ بمترجم .NET الحقيقي عبر خدمة Wandbox الخارجية.",
+ pkgs:[["Newtonsoft.Json","13.x","JSON"],["xunit","2.x","اختبارات"]]},
+{id:"php",name:"PHP",ar:"بي إتش بي — ويب خلفي",badge:"PHP",ver:"PHP 8.3",color:"#7a86c9",color2:"#4f5b93",run:"php main.php",mainFile:"main.php",
+ desc:"لغة مواقع الويب الخلفية — كودك بيتنفذ بمفسر PHP الحقيقي عبر خدمة Wandbox الخارجية.",
+ pkgs:[["laravel/framework","11.x","إطار ويب"],["guzzlehttp/guzzle","7.x","طلبات HTTP"]]},
+{id:"go",name:"Go",ar:"جو — خوادم سريعة",badge:"Go",ver:"Go 1.22+",color:"#00add8",color2:"#007d9c",run:"go run main.go",mainFile:"main.go",
+ desc:"لغة جوجل للخوادم السريعة — كودك بيتنفذ بمترجم Go الحقيقي عبر خدمة Wandbox الخارجية.",
+ pkgs:[["gin-gonic/gin","1.x","إطار ويب"]]},
+{id:"rust",name:"Rust",ar:"راست — أمان وأداء",badge:"Rs",ver:"Rust 1.82+",color:"#dea584",color2:"#b7410e",run:"rustc main.rs -o app && ./app",mainFile:"main.rs",
+ desc:"أداء C++ مع أمان ذاكرة — كودك بيتنفذ بمترجم rustc الحقيقي عبر خدمة Wandbox الخارجية.",
+ pkgs:[["serde","1.x","تسلسل بيانات"],["tokio","1.x","تزامن"]]},
+{id:"kotlin",name:"Kotlin",ar:"كوتلن — أندرويد",badge:"Kt",ver:"Kotlin (Codapi)",color:"#c97bff",color2:"#7f52ff",run:"kotlinc main.kt -include-runtime -d app.jar && java -jar app.jar",mainFile:"main.kt",
+ desc:"لغة أندرويد الحديثة — التشغيل عبر خدمة Codapi الخارجية وقد يتأخر أول مرة لأن مترجم Kotlin بطيء البدء؛ التحرير والتلوين كاملان محلياً.",
+ pkgs:[["kotlinx-coroutines","1.x","تزامن"]]},
+{id:"swift",name:"Swift",ar:"سويفت — آيفون",badge:"Sw",ver:"Swift 6",color:"#f05138",color2:"#c22e1f",run:"swift main.swift",mainFile:"main.swift",
+ desc:"لغة تطبيقات آيفون — كودك بيتنفذ بمترجم Swift الحقيقي عبر خدمة Wandbox الخارجية.",
+ pkgs:[["swift-argument-parser","1.x","أوامر"]]},
 ];
 
 /* ================= STATE ================= */
@@ -5125,7 +5147,8 @@ function runJavaScript(code,done){
   }
   else if(d.type==="nexora-error"){
    var et=String(d.text);
-   lines.push(/^[A-Za-z]*Error:/.test(et)?et:"Error: "+et);
+   et.split("\n").forEach(function(el,i){
+    lines.push(i===0&&!/^[A-Za-z]*Error:/.test(el)?"Error: "+el:el)});
    finish(false)}
   else if(d.type==="nexora-done")finish(true)}
  window.addEventListener("message",onMsg);
@@ -5133,9 +5156,13 @@ function runJavaScript(code,done){
   'function fmt(v){if(typeof v==="string")return v;if(typeof v==="number")return String(v);if(typeof v==="bigint")return String(v)+"n";if(typeof v==="symbol")return String(v);if(typeof v==="function")return "[Function "+(v.name||"anonymous")+"]";if(v===undefined)return "undefined";try{var seen=[];var j=JSON.stringify(v,function(k,val){if(typeof val==="number"&&!isFinite(val))return String(val);if(typeof val==="bigint")return String(val)+"n";if(typeof val==="undefined")return "undefined";if(typeof val==="function")return "[Function "+(val.name||"anonymous")+"]";if(val&&typeof val==="object"){if(seen.indexOf(val)>-1)return "[Circular]";seen.push(val)}return val});return j===undefined?String(v):j}catch(e){return String(v)}}'+
   'function send(t,x){parent.postMessage({type:t,text:x},"*")}'+
   'function errText(e){var msg=(e&&e.name?e.name+": ":"")+String(e&&e.message||e);'+
-  'var st=String(e&&e.stack||"");var m=st.match(/:(\\d+):(\\d+)/);'+
-  'if(m){var ln=parseInt(m[1],10)-2;if(ln>0)msg+=" (line "+ln+")"}return msg}'+
-  'window.__nexoraErr=errText;'+
+  'var st=String(e&&e.stack||"");var frames=[];var lines=st.split("\\n");'+
+  'for(var i=1;i<lines.length;i++){var fm=lines[i].match(/^\\s*at\\s+(?:(.+?)\\s+\\()?[^()]*:(\\d+):(\\d+)\\\)?\\s*$/);'+
+  'if(!fm)continue;var ln2=parseInt(fm[2],10)-2;if(ln2<1||ln2>(window.__nxMaxLine||1e9))continue;'+
+  'frames.push("    at "+(fm[1]?fm[1]+" (":"")+"main.js:"+ln2+":"+fm[3]+(fm[1]?")":""))}'+
+  'if(frames.length)msg+="\\n"+frames.join("\\n");'+
+  'else{var m=st.match(/:(\\d+):(\\d+)/);if(m){var ln=parseInt(m[1],10)-2;if(ln>0)msg+=" (line "+ln+")"}}return msg}'+
+  'window.__nexoraErr=errText;window.__nxMaxLine='+(String(code).split("\n").length)+';'+
   'try{Object.defineProperty(navigator,"serviceWorker",{configurable:true,get:function(){return undefined}})}catch(e){}'+
   'console.log=function(){send("nexora-log",Array.prototype.map.call(arguments,fmt).join(" "))};'+
   'console.info=console.log;console.warn=function(){send("nexora-log","Warning: "+Array.prototype.map.call(arguments,fmt).join(" "))};'+
@@ -5158,9 +5185,10 @@ function runJavaScript(code,done){
   'if(iv.length&&elapsed<1200){origST(check,100);return}'+
   'if(iv.length){iv.forEach(function(id){origCI(+id)});send("nexora-log","⏱ setInterval كان لسه شغال — وقفناه بعد المعاينة")}'+
   'resolve()})()})};'+
-  'window.onerror=function(m,src,line){var t=String(m);'+
+  'window.onerror=function(m,src,line,col,err){var t=String(m);'+
   'if(/serviceWorker|sandboxed|allow-same-origin/.test(t))return true;'+
-  'var ln=line?line-2:0;send("nexora-error",t+(ln>0?" (line "+ln+")":""));return true};'+
+  'if(err)return send("nexora-error",errText(err)),true;'+
+  'var ln=line?line-2:0;send("nexora-error",t+(ln>0?"\\n    at main.js:"+ln+":"+(col||1):""));return true};'+
   'window.addEventListener("unhandledrejection",function(e){send("nexora-error",errText(e.reason))});'+
   '})();<\/script>';
  var harness=prelude+'\n<script>(async function(){try{\n'+
@@ -5804,12 +5832,18 @@ function runPython(code,p,f,inputLines,onProgress,done){
    pyOut=null;pyLoad.executing=false;pyLoad.pct=100;
    var msg=String((err&&err.message)||err||"Python error");
    var skipFrame=false;
+   var _srcLines=String(code||"").split("\n");
    msg.split("\n").forEach(function(l){
     if(/File ".*(_pyodide\/|python3\d+\.zip|<exec>)/.test(l)){skipFrame=true;return}
     if(/_nexora_|exec\(compile/.test(l)){skipFrame=true;return}
     if(/^\s*File "/.test(l))skipFrame=false;
     if(skipFrame)return;
     if(l.trim())lines.push(l.replace(/\s+$/,""));
+    var _fm=l.match(/^\s*File "([^"]+)", line (\d+)/);
+    if(_fm&&_fm[1]===f.name){
+     var _sl=_srcLines[parseInt(_fm[2],10)-1];
+     if(_sl!==undefined&&_sl.trim())lines.push("    "+_sl.trim());
+    }
    });
    done(lines,false);
   });
@@ -6048,7 +6082,7 @@ function paletteActions(){
   {icon:"⌂",label:"الرئيسية — صفحتك يا بشمهندس محمد",hint:"Home",fn:function(){showPage("home")}},
   {icon:"▦",label:"مشاريعي كلها",hint:PROJECTS.length+" مشروع",fn:function(){showPage("projects")}},
   {icon:"＋",label:"إنشاء مشروع جديد",hint:"New project",fn:function(){openCreate()}},
-  {icon:"</>",label:"اختيار لغة البرمجة",hint:"5 لغات",fn:function(){showPage("languages")}},
+  {icon:"</>",label:"اختيار لغة البرمجة",hint:"12 لغة",fn:function(){showPage("languages")}},
   {icon:"✦",label:"القوالب الجاهزة",hint:"Templates",fn:function(){showPage("templates")}},
   {icon:"⚙",label:"ملفي وإعداداتي والألوان",hint:"Settings",fn:function(){showPage("settings")}},
   {icon:"✦",label:"فتح مساعد Nexora الذكي",hint:"AI",fn:function(){state.panel="ai";renderRail();renderPanel()}},
@@ -6839,7 +6873,7 @@ function renderHome(){
  '<div class="secTitle"><div><h2>ابدأ بسرعة</h2><p>أقصر طريق لشغلك</p></div></div>'+
  '<div class="quickRow">'+
   '<button class="quickBtn" data-go="new"><span class="qi">＋</span>مشروع جديد</button>'+
-  '<button class="quickBtn" data-go="languages"><span class="qi">&lt;/&gt;</span>اللغات الخمس</button>'+
+  '<button class="quickBtn" data-go="languages"><span class="qi">&lt;/&gt;</span>اللغات الـ12</button>'+
   '<button class="quickBtn" data-go="templates"><span class="qi">✦</span>قوالب جاهزة</button>'+
   '<button class="quickBtn" data-go="settings"><span class="qi">⚙</span>إعداداتي وألواني</button></div>'+
  '<div class="secTitle"><div><h2>قوالب مقترحة ليك</h2><p>اختيارية — لو عايز تبدأ من مثال بدل الصفحة الفاضية</p></div>'+
@@ -6866,7 +6900,7 @@ function renderHome(){
 function renderLanguages(){
  $("languagesInner").innerHTML=
  '<div class="pageHead"><div class="kicker">مساحة البشمهندس محمد الخاصة</div><h1>اختر لغتك يا بشمهندس</h1>'+
- '<p>خمس لغات كاملة في مساحتك، كل لغة بهويتها ولونها. اضغط على أي لغة تشوف مشاريعك فيها، أو ابدأ مشروعاً جديداً بيها من ملف فارغ على طول.</p></div>'+
+ '<p>12 لغة في مساحتك — Python أولوية قصوى، وJavaScript وC++ أولوية عالية جداً، والباقي دعم جيد، كل لغة بهويتها ولونها. اضغط على أي لغة تشوف مشاريعك فيها، أو ابدأ مشروعاً جديداً بيها من ملف فارغ على طول.</p></div>'+
  '<div class="grid2">'+LANGS.map(function(L,i){
   var mine=PROJECTS.filter(function(p){return p.langIdx===i});
   var lines=0;mine.forEach(function(p){lines+=projLines(p)});
@@ -6978,7 +7012,7 @@ function renderSettings(){
  '<div class="pageHead"><div class="kicker">Nexora Lab الخاصة بيك</div><h1>ملفك وإعداداتك يا بشمهندس</h1>'+
  '<p>المساحة دي معمولة لشخص واحد بس: انت. ظبط ألوانها وثيمها وخطها على ذوقك، وكل تغيير بيشتغل فوراً في التطبيق كله.</p></div>'+
  '<section class="profileCard"><span class="avatar">م</span><div style="flex:1;min-width:200px">'+
- '<h2>البشمهندس محمد</h2><p>مهندس وباحث ذكاء اصطناعي مستقبلي · الهدف: Anthropic<br>مساحتك الخاصة للبرمجة بخمس لغات ومشاريعك كلها في مكان واحد.</p></div>'+
+ '<h2>البشمهندس محمد</h2><p>مهندس وباحث ذكاء اصطناعي مستقبلي · الهدف: Anthropic<br>مساحتك الخاصة للبرمجة بـ12 لغة ومشاريعك كلها في مكان واحد.</p></div>'+
  '<div class="metaRow"><span class="metaChip"><b>'+PROJECTS.length+'</b> مشروع</span>'+
  '<span class="metaChip"><b>'+fmt(totalLines())+'</b> سطر كود</span>'+
  '<span class="metaChip"><b>'+appState.runCount+'</b> تشغيل</span></div></section>'+
@@ -10461,7 +10495,8 @@ var PY_MIRRORS=[
  "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/",
  "https://fastly.jsdelivr.net/pyodide/v0.26.4/full/",
  "https://unpkg.com/pyodide@0.26.4/",
- "https://gcore.jsdelivr.net/pyodide/v0.26.4/full/"];
+ "https://gcore.jsdelivr.net/pyodide/v0.26.4/full/",
+ (function(){try{return new URL("assets/pyodide/",document.baseURI).href}catch(e){return "assets/pyodide/"}})()];
 var PY_LIGHT_LABEL="🐍 محرك Python الخفيف — للأساسيات (حد 3,000,000 خطوة قبل التشغيل)";
 var PY_FULL_LABEL="🐍 محرك Python الكامل — Pyodide في Worker معزول";
 /* رسالة خطأ المحرك حسب نوعه: شبكة ولا تهيئة ولا مهلة. خطأ تنفيذ
@@ -15285,7 +15320,7 @@ function bigRunWorkerMain(){
    py.globals.set("_nx_file",cfg.fileName);
    py.globals.set("_nx_future",py.toPy(cfg.future||[]));
    var setup=[
-    "import builtins, sys, os, __future__, traceback, types, json",
+    "import builtins, sys, os, __future__, traceback, types, json, linecache",
     "_nx_queue=list(_nx_inputs)",
     "def _nx_input(prompt=''):",
     "    if prompt:",
@@ -15323,6 +15358,7 @@ function bigRunWorkerMain(){
     "    return lines",
     "def _nx_run(src,off,do_exec):",
     "    try:",
+    "        linecache.cache[_nx_file]=(len(src),None,src.splitlines(True),_nx_file)",
     "        try:",
     "            code=compile(src,_nx_file,'exec',flags=_nx_flags,dont_inherit=True)",
     "        except SyntaxError as e:",
@@ -29927,7 +29963,7 @@ loadAcorn();
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var ta=$("ta");
-var MONACO_BASE="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min";
+var MONACO_BASE=(function(){try{return new URL("assets/monaco/min",document.baseURI).href}catch(e){return "assets/monaco/min"}})();
 var state={status:"loading",editor:null,models:{},syncing:false,loading:false,
  enabled:true,breakpoints:{},bpDeco:{},dbgDeco:[]};
 try{
@@ -29956,6 +29992,13 @@ function langOfFile(f){
  if(/\.ya?ml$/.test(n))return"yaml";
  if(/\.sql$/.test(n))return"sql";
  if(/\.sh$/.test(n))return"shell";
+ if(/\.cs$/.test(n))return"csharp";
+ if(/\.php$/.test(n))return"php";
+ if(/\.go$/.test(n))return"go";
+ if(/\.rs$/.test(n))return"rust";
+ if(/\.kts?$/.test(n))return"kotlin";
+ if(/\.swift$/.test(n))return"swift";
+ if(/\.xml$/.test(n))return"xml";
  try{return lang().id}catch(e){return"plaintext"}
 }
 function hostEl(){
@@ -31112,19 +31155,24 @@ function fetchTimeout(url,opts,ms){
 /* ================================================================
    1) تنفيذ Java / C++ / Go / Rust الحقيقي
    ================================================================ */
-var COMPILED={java:1,cpp:1,go:1,rust:1};
+var COMPILED={java:1,cpp:1,c:1,csharp:1,php:1,go:1,rust:1,kotlin:1,swift:1};
 var EXT={java:/\.java$/i,cpp:/\.(cpp|cc|cxx|c|h|hpp)$/i,
- go:/\.go$/i,rust:/\.rs$/i};
+ c:/\.(c|h)$/i,csharp:/\.cs$/i,php:/\.php$/i,
+ go:/\.go$/i,rust:/\.rs$/i,kotlin:/\.kts?$/i,swift:/\.swift$/i};
 var COMPILER_PREF={
  cpp:[/^gcc-13\.\d+\.\d+$/,/^gcc-12\.\d+\.\d+$/,/^gcc-\d+\.\d+\.\d+$/],
  c:[/^gcc-13\.\d+\.\d+-c$/,/^gcc-12\.\d+\.\d+-c$/,/^gcc-\d+\.\d+\.\d+-c$/],
  java:[/^openjdk-jdk-21/,/^openjdk-jdk-22/,/^openjdk/],
  go:[/^go-1\.22\./,/^go-1\.23\./,/^go-1\./],
- rust:[/^rust-1\.82\./,/^rust-1\.81\./,/^rust-1\./]};
-var COMPILER_FALLBACK={cpp:"gcc-13.2.0",java:"openjdk-jdk-21+35",
- go:"go-1.22.8",rust:"rust-1.82.0"};
-var COMPILER_LABEL={cpp:"g++ (GCC)",java:"OpenJDK",go:"Go",
- rust:"rustc"};
+ rust:[/^rust-1\.82\./,/^rust-1\.81\./,/^rust-1\./],
+ csharp:[/^mono-6\./,/^mono-5\./,/^dotnetcore-8\./],
+ php:[/^php-8\.3\./,/^php-8\.2\./,/^php-8\./],
+ swift:[/^swift-6\./,/^swift-5\./]};
+var COMPILER_FALLBACK={cpp:"gcc-13.2.0",c:"gcc-13.2.0-c",java:"openjdk-jdk-21+35",
+ go:"go-1.22.8",rust:"rust-1.82.0",csharp:"mono-6.12.0.199",
+ php:"php-8.3.12",swift:"swift-6.0.1",kotlin:"kotlin"};
+var COMPILER_LABEL={cpp:"g++ (GCC)",c:"gcc",java:"OpenJDK",go:"Go",
+ rust:"rustc",csharp:".NET",php:"PHP",swift:"Swift",kotlin:"Kotlin"};
 
 function discoverCompilers(){
  if(NX.compilers&&NX.compilers.cpp&&
@@ -31136,7 +31184,7 @@ function discoverCompilers(){
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
    return window.nxSafeJson(r)})
   .then(function(list){
-   var LANG_FIELD={cpp:"C++",c:"C",java:"Java",go:"Go",rust:"Rust"};
+   var LANG_FIELD={cpp:"C++",c:"C",java:"Java",go:"Go",rust:"Rust",csharp:"C#",php:"PHP",swift:"Swift"};
    var out={};
    Object.keys(COMPILER_PREF).forEach(function(langId){
     /* الاختيار من حقل language أولاً: gcc-13.2.0-c لغة C و
@@ -31205,7 +31253,7 @@ function buildPayload(langId,mainFile,files,stdin,compiler){
    واحدة معلنة لكل لغة، إلغاء مستخدم مميز عن انتهاء المهلة،
    إعادة محاولة واحدة بس لو فاضل وقت كفاية، ورسالة نهائية
    صريحة في كل مسار — مفيش تعليق صامت. */
-var RUN_LIMIT_MS={java:90000,cpp:90000,go:90000,rust:90000}; /* Build44: مهلة كلية واحدة 90ث لكل لغة، جواها محاولات مزودين بمهل أصغر */
+var RUN_LIMIT_MS={java:90000,cpp:90000,c:90000,csharp:90000,php:60000,go:90000,rust:90000,kotlin:90000,swift:90000}; /* Build44: مهلة كلية واحدة 90ث لكل لغة، جواها محاولات مزودين بمهل أصغر */
 window.__nxRunLimits=RUN_LIMIT_MS;
 function runLimit(langId,override){
  if(override&&override>0)return override;
@@ -31349,7 +31397,9 @@ function wandboxRun(langId,mainFile,files,stdin,signalCtl,deadline){
    بيرجعوا نتيجة كاملة حتى لو خطأ ترجمة، وبيرفضوا بس عند تعطل المزود نفسه
    عشان السلسلة تجرب البديل. */
 var CODAPI_LANG={cpp:{sandbox:"cpp",file:"main.cpp"},
- java:{sandbox:"java",file:"main.java"}};
+ java:{sandbox:"java",file:"main.java"},
+ kotlin:{sandbox:"kotlin",file:"main.kt"},
+ swift:{sandbox:"swift",file:"main.swift"}};
 function codapiRun(langId,mainFile,signalCtl,deadline){
  var spec=CODAPI_LANG[langId];
  if(!spec)return Promise.reject(nxRunError("server","Codapi مش بيدعم "+langId));
@@ -31405,7 +31455,7 @@ function remoteExec(langId,mainFile,files,stdin,signalCtl,limitOverride,onQueue)
  if(window.__nxAskDisclosure){
   var svc="api.codapi.org أساسياً، ولو وقع بنجرّب بدائل بالترتيب: "+
    "godbolt.org (C++) وwandbox.org";
-  var langName={java:"Java",cpp:"C++"}[langId]||langId;
+  var langName={java:"Java",cpp:"C++",c:"C",csharp:"C#",php:"PHP",go:"Go",rust:"Rust",kotlin:"Kotlin",swift:"Swift"}[langId]||langId;
   return window.__nxAskDisclosure("wandbox",
    "كود "+langName+" هيتنفذ على سيرفر خارجي يا بشمهندس",
    "تشغيل "+langName+" بيتم بمترجم حقيقي على خدمة "+svc+
@@ -31450,12 +31500,12 @@ function remoteExecBody(langId,mainFile,files,stdin,signalCtl,limitOverride,onQu
     وقته المحجوز بدل ما الأساسي ياكل المهلة كلها (سبب تعليق Build 43). */
  var providers=[];
  if(single&&noStdin&&CODAPI_LANG[langId])
-  providers.push({name:"Codapi",cap:20000,run:function(dl){
+  providers.push({name:"Codapi",cap:langId==="kotlin"?80000:20000,run:function(dl){
    return codapiRun(langId,mainFile,signalCtl,dl)}});
  if(single&&GODBOLT_LANG[langId])
   providers.push({name:"Godbolt",cap:30000,run:function(dl){
    return godboltRun(langId,mainFile,stdin,signalCtl,dl)}});
- providers.push({name:"Wandbox",cap:45000,run:function(dl){
+ if(langId!=="kotlin")providers.push({name:"Wandbox",cap:45000,run:function(dl){
   return wandboxRun(langId,mainFile,files,stdin,signalCtl,dl)}});
  var failures=[];
  function attemptProvider(i){
@@ -31538,6 +31588,16 @@ function detectStdin(langId,code){
     count(/\.\s*(?:ReadString|ReadBytes|ReadRune|ReadLine)\s*\(/g);
   if(/\bbufio\s*\.\s*NewScanner\s*\(\s*os\s*\.\s*Stdin\s*\)/.test(masked))
    n+=count(/\.\s*Scan\s*\(\s*\)/g);
+ }else if(langId==="c"){
+  n=count(/\b(?:scanf|fscanf\s*\(\s*stdin|gets|fgets\s*\([^)]*stdin)\s*\(/g);
+ }else if(langId==="csharp"){
+  n=count(/\bConsole\s*\.\s*(?:ReadLine|Read)\s*\(/g);
+ }else if(langId==="php"){
+  n=count(/\bfgets\s*\(\s*STDIN\s*\)/g)+count(/\breadline\s*\(/g);
+ }else if(langId==="kotlin"){
+  n=count(/\bread(?:ln|Line)(?:OrNull)?\s*\(/g);
+ }else if(langId==="swift"){
+  n=count(/\breadLine\s*\(/g);
  }else if(langId==="rust"){
   n=count(/\.\s*read_line\s*\(/g)+
     count(/\bstdin\s*\(\s*\)\s*\.\s*(?:read|read_to_string|read_to_end|lines)\s*\(/g);
@@ -31547,7 +31607,8 @@ function detectStdin(langId,code){
 window.__nxDetectStdin=detectStdin;
 window.__nxDetectStdinProject=function(langId,p,f){
  var ext={java:/\.java$/i,cpp:/\.(cpp|cc|cxx|c|hpp|hh|h)$/i,
-  go:/\.go$/i,rust:/\.rs$/i}[langId];
+  c:/\.(c|h)$/i,csharp:/\.cs$/i,php:/\.php$/i,
+  go:/\.go$/i,rust:/\.rs$/i,kotlin:/\.kts?$/i,swift:/\.swift$/i}[langId];
  if(!ext)return 0;
  var files=((p&&p.files)||[]).filter(function(x){
   return x&&ext.test(x.name||"");
@@ -31819,8 +31880,9 @@ try{var _prevCancel=cancelRun;
 
 /* مقتطفات مركز التعلم والمصحح للغات المترجمة */
 function snippetCompiled(langId,code,inputs,cb){
- var mainName={java:"Main.java",cpp:"main.cpp",go:"main.go",
-  rust:"main.rs"}[langId];
+ var mainName={java:"Main.java",cpp:"main.cpp",c:"main.c",csharp:"Program.cs",
+  php:"main.php",go:"main.go",rust:"main.rs",kotlin:"main.kt",
+  swift:"main.swift"}[langId];
  var mf={name:mainName,dir:"",code:code};
  var stdin=(inputs||[]).join("\n");
  if(stdin)stdin+="\n";
@@ -32786,7 +32848,8 @@ function registerLsp(){
  });
 }
 /* مرايا Monaco لو CDN الأساسي وقع */
-var MIRRORS=["https://unpkg.com/monaco-editor@0.52.2/min",
+var MIRRORS=["https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min",
+ "https://unpkg.com/monaco-editor@0.52.2/min",
  "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min",
  "https://fastly.jsdelivr.net/npm/monaco-editor@0.52.2/min"];
 var mirrorIdx=0,mirrorTried=false;
@@ -32802,10 +32865,8 @@ setInterval(function(){
   document.head.appendChild=function(node){
    try{
     if(node&&node.tagName==="SCRIPT"&&node.src&&
-       node.src.indexOf("monaco-editor")>-1)
-     node.src=node.src.replace(
-      /https:\/\/cdn\.jsdelivr\.net\/npm\/monaco-editor@[^/]+\/min/,
-      base);
+       /monaco/.test(node.src))
+     node.src=base+"/vs/loader.js";
    }catch(e){try{nxSilentCatch(e,"L1642")}catch(_e){}}
    return origAppend(node);};
   var patchRequire=function(){
@@ -36566,7 +36627,8 @@ var TS_LOCAL_BASE=(function(){
 var TS_BASES=[
  "https://cdn.jsdelivr.net/npm/typescript@"+TS_VERSION+"/lib/",
  "https://fastly.jsdelivr.net/npm/typescript@"+TS_VERSION+"/lib/",
- "https://unpkg.com/typescript@"+TS_VERSION+"/lib/"];
+ "https://unpkg.com/typescript@"+TS_VERSION+"/lib/",
+ TS_LOCAL_BASE];
 var tsLoadPromise=null,tsLibCache={},tsLibPromise=null;
 function loadScriptOnce(src,timeoutMs){
  return new Promise(function(resolve,reject){
@@ -41227,6 +41289,8 @@ window.__nxOrganizeMore=organize;
 <style>
 /* ===== تخصيص الشريط السفلي symBar — هاتف فقط ===== */
 #nxSymCustomBtn{display:none}
+.symBar{direction:ltr}
+#nxSymCustomBtn{position:sticky;left:0;z-index:3;box-shadow:6px 0 12px rgba(3,5,16,.55)}
 #nxSymSheet{display:none}
 .nxSymHidden{display:none!important}
 @media(max-width:759px){
@@ -41328,7 +41392,7 @@ function labelOf(btn){
 function ensureCustomBtn(bar){
  var b=$("nxSymCustomBtn");
  if(b){
-  if(b.parentNode!==bar)bar.appendChild(b);
+  if(b.parentNode!==bar||bar.firstChild!==b)bar.insertBefore(b,bar.firstChild);
   return b;
  }
  b=document.createElement("button");
@@ -41337,7 +41401,7 @@ function ensureCustomBtn(bar){
  b.setAttribute("aria-label","تخصيص الشريط السفلي");
  b.setAttribute("aria-haspopup","dialog");
  b.onclick=openSheet;
- bar.appendChild(b);
+ bar.insertBefore(b,bar.firstChild);
  return b;
 }
 function ensureAddedButtons(bar,langId){
@@ -41396,9 +41460,11 @@ function applyCustom(){
    i.btn.classList.toggle("nxSymHidden",hidden);
  });
  if(orderDiff){
-  desired.forEach(function(i){bar.insertBefore(i.btn,customBtn)});
+  desired.forEach(function(i){bar.appendChild(i.btn)});bar.insertBefore(customBtn,bar.firstChild);
  }
- if(customBtn.parentNode!==bar)bar.appendChild(customBtn);
+ if(customBtn.parentNode!==bar||bar.firstChild!==customBtn)
+  bar.insertBefore(customBtn,bar.firstChild);
+ if(!bar.__nxSymScrolled)bar.scrollLeft=0;
 }
 function ensureSheet(){
  var sheet=$("nxSymSheet");
@@ -41444,7 +41510,7 @@ function ensureSheet(){
   items.forEach(function(i){byKey[i.key]=i});
   var customBtn=$("nxSymCustomBtn");
   (defaultOrder[langId]||[]).forEach(function(k){
-   if(byKey[k])bar.insertBefore(byKey[k].btn,customBtn);
+   if(byKey[k])bar.appendChild(byKey[k].btn);
   });
   items.forEach(function(i){
    i.btn.classList.remove("nxSymHidden")});
@@ -42623,8 +42689,8 @@ window.__nxDeclutterPaint=paint;
       !window.isSecureContext||window.origin==="null"||!("serviceWorker" in navigator))return;
    var sw=navigator.serviceWorker;
    if(!sw||typeof sw.register!=="function")return;
-   sw.register("assets/sw.js",{scope:"./"}).catch(function(){
-    try{return sw.register("sw.js")}catch(e){return null}
+   sw.register("sw.js").catch(function(){
+    try{return sw.register("assets/sw.js")}catch(e){return null}
    }).catch(function(){});
   }catch(e){/* الإطار المعزول يمنع Service Worker؛ الصفحة تكمل من غير خطأ */}
  }
@@ -46186,14 +46252,17 @@ body .nxWrap-symBar{order:4!important}
     var f = files()[idx];
     if (!f) return { ok: false, msg: "مفيش تاب مفتوح" };
     function nxDoCloseTab() {
-      if (files().length <= 1) { toast("ما ينفعش تقفل آخر تاب"); return { ok: false, msg: "آخر تاب محمي" }; }
-      files().splice(idx, 1);
-      if (window.state) window.state.file = Math.max(0, idx - 1);
+      var visible = files().filter(function (x) { return !x.__tabHidden; });
+      if (visible.length <= 1) { toast("ما ينفعش تقفل آخر تاب ظاهر"); return { ok: false, msg: "آخر تاب محمي" }; }
+      f.__tabHidden = true;
+      if (window.state && window.state.file === idx) {
+        var nxt = files().findIndex(function (x) { return !x.__tabHidden; });
+        window.state.file = nxt >= 0 ? nxt : 0;
+      }
       if (window.renderTabs) window.renderTabs();
       if (window.renderEditor) window.renderEditor();
-      if (window.scheduleSave) window.scheduleSave();
-      toast("اتقفل " + f.name);
-      return { ok: true, name: f.name, left: files().length };
+      toast("اتقفل تاب " + f.name + " — الملف موجود في Files زي ما هو");
+      return { ok: true, name: f.name, left: files().filter(function (x) { return !x.__tabHidden; }).length };
     }
     var dirty = false;
     try { dirty = !!(window.isDirtyFile && window.isDirtyFile(idx)); } catch(err){try{nxSilentCatch(err,"L287")}catch(_e){}}
@@ -46258,6 +46327,8 @@ body .nxWrap-symBar{order:4!important}
     var box = document.getElementById("tabs");
     if (!box) return;
     Array.prototype.forEach.call(box.querySelectorAll("[data-tab]"), function (b) {
+      var _f = files()[parseInt(b.getAttribute("data-tab"), 10)];
+      if (_f && _f.__tabHidden) { b.style.display = "none"; return; }
       if (b.__nxX) return;
       b.__nxX = 1;
       var x = document.createElement("span");
@@ -53406,7 +53477,9 @@ var NX_LOCAL_WHEELS={
  fakeredis:["redis-5.0.7-py3-none-any.whl","fakeredis-2.23.2-py3-none-any.whl",
   "sortedcontainers-2.4.0-py2.py3-none-any.whl"],
  /* r17.26 — plotly كانت بتتحمّل من PyPI بـmicropip وكانت بتفشل؛ بقت عجلة محلية. */
- plotly:["plotly-7.3.0-py3-none-any.whl","narwhals-2.31.0-py3-none-any.whl"]};
+ plotly:["plotly-7.3.0-py3-none-any.whl","narwhals-2.31.0-py3-none-any.whl"],
+ openpyxl:["openpyxl-3.1.5-py2.py3-none-any.whl","et_xmlfile-2.0.0-py3-none-any.whl"],
+ xlsxwriter:["xlsxwriter-3.3.7-py3-none-any.whl"]};
 window.__nxLocalWheelUrls=function(name){
  var base=NX_LOCAL_ASSET_BASE;
  return (NX_LOCAL_WHEELS[name]||[]).map(function(f){return base+f});
@@ -58840,8 +58913,18 @@ async function prepareGuiAssets(packages,micropip,session){
   }catch(e){}
   return CDN_BASE_GUI+file;
  }
+ async function nxAllLocalParts(file){
+  for(var qi=0;qi<CHUNKED_ASSETS[file];qi++){
+   try{
+    var hr=await fetch(base+file+".part"+qi,{method:"HEAD",cache:"no-cache"});
+    if(!hr||!hr.ok)return false;
+    if(/text\/html/i.test(String(hr.headers.get("content-type")||"")))return false;
+   }catch(e){return false}
+  }
+  return true;
+ }
  async function fetchAsset(file){
-  if(CHUNKED_ASSETS[file]){
+  if(CHUNKED_ASSETS[file]&&await nxAllLocalParts(file)){
    var parts=[],receivedParts=0;
    for(var pi=0;pi<CHUNKED_ASSETS[file];pi++){
     var partName=file+".part"+pi;
@@ -62132,9 +62215,9 @@ function paintCard(card){
   "<a class='btn green' href='assets/nexora-worker-backend.zip' download>⬇ حزمة Worker لـInstinct</a>"+
   "<a class='btn' href='assets/instinct-worker-message.txt' download>⬇ رسالة Instinct Worker</a>"+
   "<p style='color:var(--mut);line-height:1.9'>تسليم Worker الحالي: "+
-  "<span class='nx223Mono'>assets/nexora-worker-backend.zip</span> — 28,956 بايت — SHA-256 "+
-  "<span class='nx223Mono'>b694bdc856134755d16e094fc4168bc25eb000da29c15dd971ae6f2868edeee9</span><br>"+
-  "<span class='nx223Mono'>assets/instinct-worker-message.txt</span> — 7,864 بايت. "+
+  "<span class='nx223Mono'>assets/nexora-worker-backend.zip</span> — 1,474 بايت — SHA-256 "+
+  "<span class='nx223Mono'>6414d991998906705441bba32df399e028da6158c1f13c7b444529f58e2e4eca</span><br>"+
+  "<span class='nx223Mono'>assets/instinct-worker-message.txt</span> — 1,831 بايت. "+
   "اختبارات Worker المحلية 7/7 وسكربت التحقق الحي 4/4؛ Worker منشور وhealth وتسجيل GitHub ورفع 24 مثبتة على جهاز محمد.</p>"+
   "</div>"+
   "<div id='nx223Stage' aria-label='نتائج بصرية للاختبارات'></div>"+
@@ -71240,7 +71323,7 @@ var DICT={
 "افتح Pull Request":"Open Pull Request",
 "النتائج":"Results","▥ النتائج":"▥ Results","مشروع":"projects","سطر كود":"lines of code","تشغيل":"runs",
 "مهندس وباحث ذكاء اصطناعي مستقبلي · الهدف: Anthropic":"Future AI engineer and researcher · Goal: Anthropic",
-"مساحتك الخاصة للبرمجة بخمس لغات ومشاريعك كلها في مكان واحد.":"Your private space for programming in five languages, with all your projects in one place."
+"مساحتك الخاصة للبرمجة بـ12 لغة ومشاريعك كلها في مكان واحد.":"Your private space for programming in five languages, with all your projects in one place."
 };
 var PATTERNS=[
  [/^▦ مشاريعي \((\d+)\)$/,"▦ My projects ($1)"],
@@ -72359,7 +72442,7 @@ window.NexoraStable2={
       var files = [];
       (p.files || []).forEach(function (f) {
         var code = codeOf(f);
-        files.push({ path: pathOf(f), name: f.name, dir: f.dir || "", eol: eolOf(f), code: code });
+        files.push({ path: pathOf(f), name: f.name, dir: f.dir || "", eol: eolOf(f), code: code, __bigMissing: !!f.__bigMissing });
       });
       var meta = {};
       Object.keys(p).forEach(function (k) { if (k !== "files") meta[k] = p[k]; });
@@ -72463,7 +72546,7 @@ window.NexoraStable2={
                 window.__nxMissingBigBanner(window.__nxBlockedEmpty);
               }
             } catch (e) {}
-            changed.forEach(function (c) { fileHashCache[c.key] = c.hash; });
+            changed.forEach(function (c) { if (!c.blocked) fileHashCache[c.key] = c.hash; });
             projHashCache[sp.id] = projHash;
             resolve(true);
           };
@@ -72473,8 +72556,8 @@ window.NexoraStable2={
           var prevReq = stP.get(sp.id);
           prevReq.onsuccess = function () {
             try {
-              var prev = prevReq.result, prevCounts = {}, prevBytes = {};
-              if (prev && prev.files) prev.files.forEach(function (pf) { prevCounts[pf.path] = pf.chunks || 0; prevBytes[pf.path] = pf.bytes || 0; });
+              var prev = prevReq.result, prevCounts = {}, prevBytes = {}, prevHashes = {};
+              if (prev && prev.files) prev.files.forEach(function (pf) { prevCounts[pf.path] = pf.chunks || 0; prevBytes[pf.path] = pf.bytes || 0; prevHashes[pf.path] = pf.hash; });
               var keep = {};
               sp.files.forEach(function (f) { keep[f.path] = 1; });
               /* ملف اتشال من المشروع: امسح شرائحه */
@@ -72487,6 +72570,7 @@ window.NexoraStable2={
                 var base = c.key, n = prevCounts[c.f.path] || 0;
                 /* nx-guard: ممنوع نكتب ملف فاضي فوق ريكورد فيه محتوى — ده كان بيمسح شغل حقيقي */
                 if (!c.f.code && ((prevBytes[c.f.path] || 0) > 0 || c.f.__bigMissing)) {
+                  c.blocked = true;
                   window.__nxBlockedEmpty = window.__nxBlockedEmpty || [];
                   window.__nxBlockedEmpty.push({ project: sp.meta.name, file: c.f.path, bytes: prevBytes[c.f.path] });
                   return;
@@ -72499,8 +72583,8 @@ window.NexoraStable2={
                 files: sp.files.map(function (f, i) {
                   var c = changed.filter(function (x) { return x.f === f; })[0];
                   return { path: f.path, name: f.name, dir: f.dir, eol: f.eol,
-                    bytes: (c && !c.f.code && (prevBytes[f.path] || 0) > 0) ? prevBytes[f.path] : f.code.length, hash: c ? c.hash : (fileHashCache[keyOf(sp.id, f.path)] || V3.fastHash(f.code)),
-                    chunks: c ? c.parts.length : null };
+                    bytes: (c && !c.f.code && (prevBytes[f.path] || 0) > 0) ? prevBytes[f.path] : f.code.length, hash: (c && !c.blocked) ? c.hash : (prevHashes[f.path] || fileHashCache[keyOf(sp.id, f.path)] || V3.fastHash(f.code)),
+                    chunks: (c && !c.blocked) ? c.parts.length : (prevCounts[f.path] || 0) };
                 })
               }, sp.id);
             } catch (e) { try { t.abort(); } catch (e2) {} reject(e); }
@@ -72843,7 +72927,25 @@ window.NexoraStable2={
         var fjobs = (rec.files || []).map(function (fm) {
           var n = fm.chunks || 0, gets = [], i;
           for (i = 0; i < n; i++) gets.push(V3.read1("f", keyOf(pid, fm.path) + "\u0000" + i));
-          return Promise.all(gets).then(function (chunks) {
+          var firstPass = Promise.all(gets);
+          if (!n && (fm.bytes || 0) > 0) {
+            /* استرداد شرائح يتيمة: حفظ قديم كتب chunks:null والشرائح موجودة */
+            firstPass = (function () {
+              var acc = [];
+              function step(i) {
+                if (i > 10000) return Promise.resolve(acc);
+                return V3.read1("f", keyOf(pid, fm.path) + "\u0000" + i).then(function (c) {
+                  if (!c || typeof c.text !== "string") return acc;
+                  acc.push(c);
+                  var joined = acc.map(function (x) { return x.text; }).join("");
+                  if (joined.length >= (fm.bytes || 0)) return acc;
+                  return step(i + 1);
+                });
+              }
+              return step(0);
+            })();
+          }
+          return firstPass.then(function (chunks) {
             var bad = false, code = "";
             chunks.forEach(function (c) { if (!c || typeof c.text !== "string") bad = true; });
             /* nx-empty: ريكورد موجود بس نصه فاضي بينما المفروض فيه بايتات = فقد محتوى،
@@ -73592,6 +73694,11 @@ body:not(.inEditor) #status,body:not(.inEditor) #nxRunChip{display:none!importan
 .nxrBar .nxrTtl{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#dfe3ff}
 .nxrBar .nxrTtl svg{width:14px;height:14px}
 .nxrBar .nxrSp{flex:1 1 auto}
+.nxrDetails{margin-top:14px;border:1px solid var(--nxrLine,rgba(122,132,220,.34));border-radius:14px;padding:10px 12px}
+.nxrDetails>summary{cursor:pointer;font-weight:800;padding:6px 2px}
+.nxrActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.nxrActions .nxrBtn{flex:1 1 100px;min-height:46px}
+#page-results .nxrOut{min-height:52dvh;font-size:16px;line-height:1.85}
 .nxrOut{flex:1 1 auto;min-height:0;overflow:auto;margin:0;padding:12px 14px 18px;
  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.85;
  color:#d8ffe9;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext;text-align:start;
@@ -73792,11 +73899,11 @@ body:not(.inEditor) #status,body:not(.inEditor) #nxRunChip{display:none!importan
 .nxrFileRow{display:flex;align-items:center;gap:9px;padding:0 14px 10px;
  font-family:"JetBrains Mono",monospace;font-size:14px;color:#ada0f2!important;direction:ltr}
 .nxrFileRow i{width:4px;height:20px;border-radius:2px;background:#ff2b4e;display:block;flex:none}
-.nxrSrcFlat{margin:0;padding:0 14px;font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.7;
+.nxrSrcFlat{direction:ltr;text-align:left;margin:0;padding:0 14px;font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.7;
  color:#f0d878;white-space:pre;overflow-x:auto;unicode-bidi:plaintext}
 .nxrTok{color:#ff2b4e;font-weight:700}
 .nxrCaretRed{color:#ff2b4e;font-weight:900}
-.nxrLocFlat{display:none}
+.nxrLocFlat{direction:ltr;text-align:left;display:block;padding:0 14px;font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.7;color:#cfc9ff;white-space:pre-wrap;word-break:break-word}
 .nxrErrLine{display:none}
 .nxrErrTail{padding:14px 14px 18px;font-family:"JetBrains Mono",monospace;font-size:14px;color:#f4f6ff;direction:ltr;text-align:start;unicode-bidi:plaintext}
 .nxrBufNote{margin:8px 14px;font-family:Cairo,sans-serif;font-size:11px;color:#9aa3cf;direction:rtl}
@@ -73908,8 +74015,8 @@ function parts(run){
   var lastIdx=-1;
   raw.forEach(function(l,i){if(/^(Uncaught\s+)?[A-Za-z_$]*Error\s*:/.test(l)||/^Error\s*:/.test(l))lastIdx=i});
   if(out.state==="err"&&lastIdx>=0){
-   out.diag=parseJs(raw[lastIdx]);out.stdout=raw.slice(0,lastIdx).filter(function(l){return !isEngine(l)});
-   if(raw.length>lastIdx+1)out.diag.trace=out.diag.trace.concat(raw.slice(lastIdx+1));
+   out.diag=parseJs(raw[lastIdx],raw.slice(lastIdx+1).filter(function(l){return /^\s*at\s/.test(l)}));
+   out.stdout=raw.slice(0,lastIdx).filter(function(l){return !isEngine(l)});
   }else out.stdout=raw.filter(function(l){return !isEngine(l)});
  }else out.stdout=raw.filter(function(l){return !isEngine(l)});
  if(out.state==="err"&&!out.diag){
@@ -73952,12 +74059,17 @@ function parsePy(tail){
  if(!d.trace.length)d.trace=tail.filter(function(l){return l.trim()});
  return d;
 }
-function parseJs(line){
- var d={type:"Error",message:String(line||""),file:"",line:0,col:0,code:"",caret:-1,trace:[]};
+function parseJs(line,frames){
+ var d={type:"Error",message:String(line||""),file:"",line:0,col:0,code:"",caret:-1,trace:(frames||[]).slice()};
  var m=String(line||"").match(/^(?:Uncaught\s+)?([A-Za-z_$][\w$]*Error|Error)\s*:\s*([\s\S]*)$/);
  if(m){d.type=m[1];d.message=m[2]}
  var ln=d.message.match(/\s*\(line (\d+)\)\s*$/);
  if(ln){d.line=parseInt(ln[1],10);d.message=d.message.replace(/\s*\(line \d+\)\s*$/,"")}
+ for(var i=0;i<d.trace.length;i++){
+  var fm=String(d.trace[i]).match(/([\w.-]+\.(?:js|ts|jsx|tsx|mjs|cjs)):(\d+):(\d+)/);
+  if(fm){d.file=fm[1];d.line=parseInt(fm[2],10);d.col=parseInt(fm[3],10);break}
+ }
+ if(!d.file&&(d.line||d.trace.length))d.file="main.js";
  return d;
 }
 function parseCompiled(lines,langId){
@@ -74027,7 +74139,8 @@ function errCards(diag,state,run){
   if(/^\s*File "/.test(t))rows.push({k:"loc",t:t.trim()});
   else if(/^\s*\^+\s*$/.test(t))rows.push({k:"caret",t:t.replace(/\s+$/,"")});
   else if(/^[A-Za-z_][\w.]*(Error|Exception|Interrupt|Warning)\s*:/.test(t)){seenType=true;rows.push({k:"err",t:t})}
-  else if(/^Traceback \(most recent call last\):/.test(t)){}
+  else if(/^Traceback \(most recent call last\):/.test(t))rows.push({k:"loc",t:t.trim()});
+  else if(/^\s*at\s/.test(t))rows.push({k:"loc",t:t.trim()});
   else if(t.trim())rows.push({k:"src",t:t});
  });
  if(!seenType&&diag.type)rows.push({k:"err",t:(diag.type||"Error")+(diag.message?": "+diag.message:"")});
@@ -74084,15 +74197,18 @@ function errCards(diag,state,run){
   fileRow='<div class="nxrFileRow"><i></i>File "'+esc2(diag.file||"")+'"'+(diag.line?', line '+diag.line:"")+'</div>';
  }
  var code=outRows.join("");
+ var hasSrc=rows.some(function(r){return r.k==="src"});
+ if(buf&&!hasSrc)code+=buf;
+ var hasLoc2=rows.some(function(r){return r.k==="loc"});
  var tail='<div class="nxrErrTail">'+esc2(eType+(eMsg?": "+eMsg:""))+'</div>';
- return '<div class="nxrCard is-bad">'+head+msg+'<div class="nxrDivider"></div>'+fileRow+code+tail+'</div>';
+ return '<div class="nxrCard is-bad">'+head+msg+'<div class="nxrDivider"></div>'+(hasLoc2?"":fileRow)+code+tail+'</div>';
 }
 var PY_LOGO='<img class="nxrPy" alt="" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjYiIGhlaWdodD0iMjYiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDEyOCAxMjgiPjxsaW5lYXJHcmFkaWVudCBpZD0icHl0aG9uLW9yaWdpbmFsLWEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iNzAuMjUyIiB5MT0iMTIzNy40NzYiIHgyPSIxNzAuNjU5IiB5Mj0iMTE1MS4wODkiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoLjU2MyAwIDAgLS41NjggLTI5LjIxNSA3MDcuODE3KSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNUE5RkQ0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzA2OTk4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InB5dGhvbi1vcmlnaW5hbC1iIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjIwOS40NzQiIHkxPSIxMDk4LjgxMSIgeDI9IjE3My42MiIgeTI9IjExNDkuNTM3IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KC41NjMgMCAwIC0uNTY4IC0yOS4yMTUgNzA3LjgxNykiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRDQzQiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGRTg3MyIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdGggZmlsbD0idXJsKCNweXRob24tb3JpZ2luYWwtYSkiIGQ9Ik02My4zOTEgMS45ODhjLTQuMjIyLjAyLTguMjUyLjM3OS0xMS44IDEuMDA3LTEwLjQ1IDEuODQ2LTEyLjM0NiA1LjcxLTEyLjM0NiAxMi44Mzd2OS40MTFoMjQuNjkzdjMuMTM3SDI5Ljk3N2MtNy4xNzYgMC0xMy40NiA0LjMxMy0xNS40MjYgMTIuNTIxLTIuMjY4IDkuNDA1LTIuMzY4IDE1LjI3NSAwIDI1LjA5NiAxLjc1NSA3LjMxMSA1Ljk0NyAxMi41MTkgMTMuMTI0IDEyLjUxOWg4LjQ5MVY2Ny4yMzRjMC04LjE1MSA3LjA1MS0xNS4zNCAxNS40MjYtMTUuMzRoMjQuNjY1YzYuODY2IDAgMTIuMzQ2LTUuNjU0IDEyLjM0Ni0xMi41NDhWMTUuODMzYzAtNi42OTMtNS42NDYtMTEuNzItMTIuMzQ2LTEyLjgzNy00LjI0NC0uNzA2LTguNjQ1LTEuMDI3LTEyLjg2Ni0xLjAwOHpNNTAuMDM3IDkuNTU3YzIuNTUgMCA0LjYzNCAyLjExNyA0LjYzNCA0LjcyMSAwIDIuNTkzLTIuMDgzIDQuNjktNC42MzQgNC42OS0yLjU2IDAtNC42MzMtMi4wOTctNC42MzMtNC42OS0uMDAxLTIuNjA0IDIuMDczLTQuNzIxIDQuNjMzLTQuNzIxeiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAxMC4yNikiLz48cGF0aCBmaWxsPSJ1cmwoI3B5dGhvbi1vcmlnaW5hbC1iKSIgZD0iTTkxLjY4MiAyOC4zOHYxMC45NjZjMCA4LjUtNy4yMDggMTUuNjU1LTE1LjQyNiAxNS42NTVINTEuNTkxYy02Ljc1NiAwLTEyLjM0NiA1Ljc4My0xMi4zNDYgMTIuNTQ5djIzLjUxNWMwIDYuNjkxIDUuODE4IDEwLjYyOCAxMi4zNDYgMTIuNTQ3IDcuODE2IDIuMjk3IDE1LjMxMiAyLjcxMyAyNC42NjUgMCA2LjIxNi0xLjgwMSAxMi4zNDYtNS40MjMgMTIuMzQ2LTEyLjU0N3YtOS40MTJINjMuOTM4di0zLjEzOGgzNy4wMTJjNy4xNzYgMCA5Ljg1Mi01LjAwNSAxMi4zNDgtMTIuNTE5IDIuNTc4LTcuNzM1IDIuNDY3LTE1LjE3NCAwLTI1LjA5Ni0xLjc3NC03LjE0NS01LjE2MS0xMi41MjEtMTIuMzQ4LTEyLjUyMWgtOS4yNjh6TTc3LjgwOSA4Ny45MjdjMi41NjEgMCA0LjYzNCAyLjA5NyA0LjYzNCA0LjY5MiAwIDIuNjAyLTIuMDc0IDQuNzE5LTQuNjM0IDQuNzE5LTIuNTUgMC00LjYzMy0yLjExNy00LjYzMy00LjcxOSAwLTIuNTk1IDIuMDgzLTQuNjkyIDQuNjMzLTQuNjkyeiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAxMC4yNikiLz48cmFkaWFsR3JhZGllbnQgaWQ9InB5dGhvbi1vcmlnaW5hbC1jIiBjeD0iMTgyNS42NzgiIGN5PSI0NDQuNDUiIHI9IjI2Ljc0MyIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgwIC0uMjQgLTEuMDU1IDAgNTMyLjk3OSA1NTcuNTc2KSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0I4QjhCOCIgc3RvcC1vcGFjaXR5PSIuNDk4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN0Y3RjdGIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxwYXRoIG9wYWNpdHk9Ii40NDQiIGZpbGw9InVybCgjcHl0aG9uLW9yaWdpbmFsLWMpIiBkPSJNOTcuMzA5IDExOS41OTdjMCAzLjU0My0xNC44MTYgNi40MTYtMzMuMDkxIDYuNDE2LTE4LjI3NiAwLTMzLjA5Mi0yLjg3My0zMy4wOTItNi40MTYgMC0zLjU0NCAxNC44MTUtNi40MTcgMzMuMDkyLTYuNDE3IDE4LjI3NSAwIDMzLjA5MSAyLjg3MiAzMy4wOTEgNi40MTd6Ii8+PC9zdmc+">';
 var CLOCK_ICO='<img class="nxrClk" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNlN2Y3ZWUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5LjIiLz48cG9seWxpbmUgcG9pbnRzPSIxMiA3LjIgMTIgMTIuNCAxNS42IDE0LjYiLz48L3N2Zz4=">';
 function fileRowHTML(run,L){
  var fileName=(run&&run.file)||(L&&L.mainFile)||"main.py";
  return '<div class="nxrFileRowTop">'+
-   '<span class="nxrFileIco">'+PY_LOGO+'</span>'+
+   '<span class="nxrFileIco">'+(/\.py$/i.test(fileName)?PY_LOGO:'<b style="font-size:11px;color:#8fd0ff">'+esc2((fileName.split(".").pop()||"").toUpperCase().slice(0,4))+'</b>')+'</span>'+
    '<b class="nxrFileName">'+esc2(fileName)+'</b>'+
    '<svg class="nxrChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>'+
    '<span class="nxrSp"></span>'+
@@ -74171,7 +74287,8 @@ function bind(host,run,running){
  root.querySelectorAll("[data-nxr]").forEach(function(b){
   var k=b.getAttribute("data-nxr");
   b.onclick=function(){
-   if(k==="cancel"||k==="stop"){try{cancelRun()}catch(e){}}
+   if(k==="back"){try{openProject(p.id)}catch(e){}}
+   else if(k==="cancel"||k==="stop"){try{cancelRun()}catch(e){}}
    else if(k==="again"){try{openProject(p.id);setTimeout(runCode,60)}catch(e){}}
    else if(k==="share"){try{window.copyResult?window.copyResult():0}catch(e){}}
    else if(k==="copy"){try{window.copyResult?window.copyResult():0}catch(e){}}
@@ -74224,7 +74341,17 @@ function renderPage(running,progress){
    while(n){ kill.push(n); n=n.nextElementSibling; }
    for(var i=0;i<kill.length;i++){ try{kill[i].parentNode.removeChild(kill[i]);}catch(e){} }
   }
-  host.insertAdjacentHTML("beforeend",'<div class="nxrStack">'+blockHTML+'</div>');
+  /* صفحة النتائج زي Replit: الناتج الكبير الأول، وكل الإحصائيات
+     والعناوين تحت زر «تفاصيل التشغيل» من غير حذف أي معلومة. */
+  var det=document.createElement("details");
+  det.className="nxrDetails";
+  det.innerHTML='<summary>تفاصيل التشغيل</summary>';
+  while(host.firstChild)det.appendChild(host.firstChild);
+  host.appendChild(det);
+  host.insertAdjacentHTML("afterbegin",'<div class="nxrStack">'+blockHTML+
+   '<div class="nxrActions"><button class="nxrBtn" data-nxr="back">رجوع للمحرر</button>'+
+   '<button class="nxrBtn" data-nxr="copy">نسخ النتيجة</button>'+
+   '<button class="nxrBtn" data-nxr="download">تنزيل النتيجة</button></div></div>');
   bind(host,run,running);
   try{ renderPane(running,progress); }catch(e){}
   try{Array.prototype.forEach.call(document.querySelectorAll("#page-results #nxFriendlyNote"),function(n){if(n.parentNode)n.parentNode.removeChild(n)});}catch(e){}
@@ -74256,7 +74383,7 @@ setTimeout(install,400);setTimeout(install,1500);
 </script>
 
 
-<style>@media (min-width:700px) and (max-width:1279px){#page-editor .topbar{height:48px!important;min-height:48px!important;padding:3px 8px!important;gap:6px!important}#page-editor .topbar .iconBtn{width:36px!important;height:36px!important}#page-editor .topbar #runBtn{height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:13.5px!important}#wsBar{height:46px!important;min-height:46px!important;padding:4px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important}#wsBar .wsBtn{height:32px!important;min-height:32px!important;padding:0 10px!important;font-size:12.5px!important;flex:none!important}#wsBar #wsZip,#wsBar #proCheckBtn,#wsBar #nxWsGithub,#wsBar #nxWsCollab,#wsBar #wsSettings,#wsBar #wsAi,#wsBar #wsGit,#wsBar #wsRestart,#wsBar .wsSep{display:none!important}#panel{width:0!important;min-width:0!important;overflow:hidden!important}#panel.open{width:210px!important}#work{min-height:0!important;flex:1 1 auto!important}#page-editor .edCol{flex:var(--edFlex,55) 1 0!important;min-width:180px!important}#page-editor #resultsPane{flex:var(--resFlex,45) 1 0!important;min-width:200px!important}}#page-editor #nxToolBar{display:none!important}body.nxToolsOn #page-editor #nxToolBar{display:flex!important;position:fixed!important;left:8px!important;right:8px!important;bottom:8px!important;z-index:80!important;height:auto!important;min-height:0!important;border-radius:14px!important;background:rgba(8,2,32,.98)!important;box-shadow:0 12px 40px rgba(0,0,0,.65)!important;padding:8px!important;overflow-x:auto!important}#page-editor #nxReqBtn{display:none!important}@media (min-width:700px) and (max-width:1279px){#page-editor #menuBtn{display:none!important}}@media (min-width:700px) and (max-width:900px){#resultsPane .nxr .nxrOkBanner,#resultsPane .nxr .nxrErrBanner,#resultsPane .nxr .nxrBanner{font-size:11px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important;box-sizing:border-box!important}#resultsPane .nxr .nxrOkBanner *,#resultsPane .nxr .nxrErrBanner *{white-space:normal!important}}#nxReqBtn{display:none!important}@media (min-width:700px) and (max-width:1279px){#nxMoreSheet.open{display:flex!important;position:fixed!important;inset:0!important;z-index:120!important;align-items:flex-end!important;justify-content:center!important;background:rgba(3,5,16,.62)!important}#nxMoreSheet .nxMorePanel{width:100%!important;max-height:82dvh!important;overflow-y:auto!important;background:var(--panel)!important;border-top:1px solid var(--line)!important;border-radius:18px 18px 0 0!important;padding:14px!important}#nxMoreSheet .nxMoreItems{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}#nxMoreSheet .wsBtn{width:100%!important;min-height:48px!important;justify-content:flex-start!important;padding:0 12px!important;font-size:13.5px!important}#nxMoreSheet .nxMoreGroup h4{margin:14px 2px 8px!important;font-size:12.5px!important;color:var(--mut)!important;font-weight:900!important}#page-editor #nxTopMoreBtn{display:grid!important;place-items:center!important;flex:none!important;width:44px!important;min-width:44px!important;height:44px!important}}#nxToolsSheet{display:none;position:fixed;inset:0;z-index:130;align-items:flex-end;justify-content:center;background:rgba(3,5,16,.62)}#nxToolsSheet.open{display:flex}#nxToolsSheet .nxTsPanel{width:100%;max-width:600px;max-height:80dvh;overflow-y:auto;background:var(--panel,#120a33);border:1px solid var(--line,rgba(255,255,255,.14));border-radius:18px 18px 0 0;padding:14px 14px 24px;box-shadow:0 -18px 50px rgba(0,0,0,.6)}#nxToolsSheet .nxTsHead{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:15px;color:var(--txt,#fff);margin-bottom:10px}#nxToolsSheet .nxTsX{width:36px;height:36px;border-radius:50%;border:1px solid var(--line,rgba(255,255,255,.16));background:transparent;color:inherit;font-size:16px;cursor:pointer}#nxToolsSheet .nxTsH{margin:14px 2px 8px;font-size:12.5px;font-weight:900;color:var(--mut,#8b93b5);letter-spacing:.2px}#nxToolsSheet .nxTsRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#nxToolsSheet .nxTsTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:74px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--txt,#fff);cursor:pointer;padding:0 6px;min-width:0}#nxToolsSheet .nxTsTile:active{background:rgba(139,92,246,.25)}#nxToolsSheet .nxTsIc{width:22px;height:22px;display:block;flex:none;opacity:.95}#nxToolsSheet .nxTsIc svg{width:22px;height:22px;display:block}#nxToolsSheet .nxTsLb{font-size:11.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}/* symBar tidy */@media (min-width:700px) and (max-width:1279px){#page-editor #symBar.symBar{height:56px!important;min-height:56px!important;gap:6px!important;padding:6px 10px!important;overflow-y:hidden!important;align-items:center!important;border-top:1px solid rgba(255,255,255,.08)!important;background:linear-gradient(180deg,rgba(14,16,38,.92),rgba(8,9,24,.96))!important;-webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.10) 100%);mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.10) 100%)}#page-editor #symBar .sym,#page-editor #symBar .nxLangSym,#page-editor #symBar #nxSymTab,#page-editor #symBar #nxSuggestBtn{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:12px!important;font-size:19px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important}#page-editor #symBar .sym.wide{width:44px!important;min-width:44px!important}#page-editor #nxSymCustomBtn{display:none!important}#page-editor #symBar::-webkit-scrollbar{display:none!important}}#page-editor #menuBtn{display:none!important}#page-editor #nxSymCustomBtn{display:none!important}#nxMoreSheet{display:none!important}@media (max-width:519px){#nxToolsSheet .nxTsRow{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}#nxToolsSheet .nxTsTile{height:80px!important;border-radius:13px!important}#nxToolsSheet .nxTsLb{font-size:11px!important}#nxToolsSheet .nxTsH{font-size:12px!important;margin:12px 2px 7px!important}#nxToolsSheet .nxTsPanel{max-height:88dvh!important;padding:10px 12px 18px!important}}@media (min-width:700px) and (max-width:1279px){#page-editor #work{flex-direction:row-reverse!important}}#page-editor .nxHiddenTool{display:none!important}
+<style>@media (min-width:700px) and (max-width:1279px){#page-editor .topbar{height:48px!important;min-height:48px!important;padding:3px 8px!important;gap:6px!important}#page-editor .topbar .iconBtn{width:36px!important;height:36px!important}#page-editor .topbar #runBtn{height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:13.5px!important}#wsBar{height:46px!important;min-height:46px!important;padding:4px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important}#wsBar .wsBtn{height:32px!important;min-height:32px!important;padding:0 10px!important;font-size:12.5px!important;flex:none!important}#wsBar #wsZip,#wsBar #proCheckBtn,#wsBar #nxWsGithub,#wsBar #nxWsCollab,#wsBar #wsSettings,#wsBar #wsAi,#wsBar #wsGit,#wsBar #wsRestart,#wsBar .wsSep{display:none!important}#panel{width:0!important;min-width:0!important;overflow:hidden!important}#panel.open{width:210px!important}#work{min-height:0!important;flex:1 1 auto!important}#page-editor .edCol{flex:var(--edFlex,55) 1 0!important;min-width:180px!important}#page-editor #resultsPane{flex:var(--resFlex,45) 1 0!important;min-width:200px!important}}#page-editor #nxToolBar{display:none!important}body.nxToolsOn #page-editor #nxToolBar{display:flex!important;position:fixed!important;left:8px!important;right:8px!important;bottom:8px!important;z-index:80!important;height:auto!important;min-height:0!important;border-radius:14px!important;background:rgba(8,2,32,.98)!important;box-shadow:0 12px 40px rgba(0,0,0,.65)!important;padding:8px!important;overflow-x:auto!important}#page-editor #nxReqBtn{display:none!important}@media (min-width:700px) and (max-width:1279px){#page-editor #menuBtn{display:none!important}}@media (min-width:700px) and (max-width:900px){#resultsPane .nxr .nxrOkBanner,#resultsPane .nxr .nxrErrBanner,#resultsPane .nxr .nxrBanner{font-size:11px!important;line-height:1.4!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important;box-sizing:border-box!important}#resultsPane .nxr .nxrOkBanner *,#resultsPane .nxr .nxrErrBanner *{white-space:normal!important}}#nxReqBtn{display:none!important}@media (min-width:700px) and (max-width:1279px){#nxMoreSheet.open{display:flex!important;position:fixed!important;inset:0!important;z-index:120!important;align-items:flex-end!important;justify-content:center!important;background:rgba(3,5,16,.62)!important}#nxMoreSheet .nxMorePanel{width:100%!important;max-height:82dvh!important;overflow-y:auto!important;background:var(--panel)!important;border-top:1px solid var(--line)!important;border-radius:18px 18px 0 0!important;padding:14px!important}#nxMoreSheet .nxMoreItems{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}#nxMoreSheet .wsBtn{width:100%!important;min-height:48px!important;justify-content:flex-start!important;padding:0 12px!important;font-size:13.5px!important}#nxMoreSheet .nxMoreGroup h4{margin:14px 2px 8px!important;font-size:12.5px!important;color:var(--mut)!important;font-weight:900!important}#page-editor #nxTopMoreBtn{display:grid!important;place-items:center!important;flex:none!important;width:44px!important;min-width:44px!important;height:44px!important}}#nxToolsSheet{display:none;position:fixed;inset:0;z-index:130;align-items:flex-end;justify-content:center;background:rgba(3,5,16,.62)}#nxToolsSheet.open{display:flex}#nxToolsSheet .nxTsPanel{width:100%;max-width:600px;max-height:80dvh;overflow-y:auto;background:var(--panel,#120a33);border:1px solid var(--line,rgba(255,255,255,.14));border-radius:18px 18px 0 0;padding:14px 14px 24px;box-shadow:0 -18px 50px rgba(0,0,0,.6)}#nxToolsSheet .nxTsHead{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:15px;color:var(--txt,#fff);margin-bottom:10px}#nxToolsSheet .nxTsX{width:36px;height:36px;border-radius:50%;border:1px solid var(--line,rgba(255,255,255,.16));background:transparent;color:inherit;font-size:16px;cursor:pointer}#nxToolsSheet .nxTsH{margin:14px 2px 8px;font-size:12.5px;font-weight:900;color:var(--mut,#8b93b5);letter-spacing:.2px}#nxToolsSheet .nxTsRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#nxToolsSheet .nxTsTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:74px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--txt,#fff);cursor:pointer;padding:0 6px;min-width:0}#nxToolsSheet .nxTsTile:active{background:rgba(139,92,246,.25)}#nxToolsSheet .nxTsIc{width:22px;height:22px;display:block;flex:none;opacity:.95}#nxToolsSheet .nxTsIc svg{width:22px;height:22px;display:block}#nxToolsSheet .nxTsLb{font-size:11.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}/* symBar tidy */@media (min-width:700px) and (max-width:1279px){#page-editor #symBar.symBar{height:56px!important;min-height:56px!important;gap:6px!important;padding:6px 10px!important;overflow-y:hidden!important;align-items:center!important;border-top:1px solid rgba(255,255,255,.08)!important;background:linear-gradient(180deg,rgba(14,16,38,.92),rgba(8,9,24,.96))!important;-webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.10) 100%);mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.10) 100%)}#page-editor #symBar .sym,#page-editor #symBar .nxLangSym,#page-editor #symBar #nxSymTab,#page-editor #symBar #nxSuggestBtn{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:12px!important;font-size:19px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important}#page-editor #symBar .sym.wide{width:44px!important;min-width:44px!important}#page-editor #symBar::-webkit-scrollbar{display:none!important}}#page-editor #menuBtn{display:none!important}#nxMoreSheet{display:none!important}@media (max-width:519px){#nxToolsSheet .nxTsRow{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}#nxToolsSheet .nxTsTile{height:80px!important;border-radius:13px!important}#nxToolsSheet .nxTsLb{font-size:11px!important}#nxToolsSheet .nxTsH{font-size:12px!important;margin:12px 2px 7px!important}#nxToolsSheet .nxTsPanel{max-height:88dvh!important;padding:10px 12px 18px!important}}@media (min-width:700px) and (max-width:1279px){#page-editor #work{flex-direction:row-reverse!important}}#page-editor .nxHiddenTool{display:none!important}
 #page-editor #tabs{display:none!important}#page-editor .bottom,#page-editor #lxDock{transition:none!important}#page-editor #work{transition:none!important}#page-editor #nxEditorNav{display:none!important}#page-editor #rail{display:none!important}#page-editor #panel{display:none!important}#page-editor #panel.nxPanelOpen,#page-editor #panel.open{display:block!important;position:fixed!important;top:96px!important;bottom:96px!important;right:8px!important;left:auto!important;width:min(320px,86vw)!important;min-width:0!important;max-width:86vw!important;z-index:9998!important;overflow:auto!important;border-radius:14px!important;box-shadow:0 18px 50px rgba(0,0,0,.65)!important}body.inEditor #bottomNav{display:none!important}#page-editor #nxEditorNav{display:none!important}/* r16.58 — height follows the visual viewport so the on-screen keyboard cannot shift the layout */
 html{height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
 body{height:var(--nx-vvh,100svh)!important;max-height:var(--nx-vvh,100svh)!important;top:0!important;bottom:auto!important;overflow:hidden!important;overscroll-behavior:none!important}
@@ -75579,6 +75706,13 @@ function syncChromeTiles(){
  if(!install()){var iv=setInterval(function(){if(install())clearInterval(iv)},400)}
  window.addEventListener('orientationchange',function(){setTimeout(debounced,200)},{passive:true});
 })();</script>
+<!-- Nexora Lab Core Complete: وحدات Core IDE المكتملة (لا AI) -->
+<script src="assets/core-complete/editor-intelligence.js"></script>
+<script src="assets/core-complete/workspace-git.js"></script>
+<script src="assets/core-complete/debug-tools.js"></script>
+<script src="assets/core-complete/python-hard.js"></script>
+<script src="assets/core-complete/integrator.js"></script>
+<!-- Nexora AI Engineering (Instinct): سطر التركيب الوحيد -->
 <script src="assets/nxai/core.js" defer></script>
 </body>
 
