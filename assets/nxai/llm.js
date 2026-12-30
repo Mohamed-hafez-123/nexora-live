@@ -16,8 +16,34 @@
                  note: "أي خدمة بصيغة Chat Completions" }
   };
 
+  var adopted = false;
+  /* لو فيه مفتاح محفوظ في مكان قديم على نفس الجهاز، نتبنّاه في نفس الـstore (من غير أي تخزين جديد) */
+  function adoptKeys(c) {
+    if (adopted || (c.keys && Object.keys(c.keys).some(function (k) { return c.keys[k]; }))) { adopted = true; return c; }
+    adopted = true;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k === "llm") continue;
+        var raw = localStorage.getItem(k);
+        if (!raw || raw.charAt(0) !== "{") continue;
+        var v = JSON.parse(raw);
+        var src = (v && (v.keys || (v.ai && v.ai.keys))) || null;
+        if (!src) continue;
+        Object.keys(src).forEach(function (pid) {
+          if (PROVIDERS[pid] && src[pid] && String(src[pid]).length > 8) {
+            c.keys = c.keys || {};
+            if (!c.keys[pid]) { c.keys[pid] = src[pid]; c.adoptedFrom = k; }
+          }
+        });
+      }
+      if (c.adoptedFrom) NX.ls.set("llm", c);
+    } catch (e) {}
+    return c;
+  }
+
   function cfg() {
-    var c = NX.ls.get("llm", null) || {};
+    var c = adoptKeys(NX.ls.get("llm", null) || {});
     // نقرأ إعدادات التطبيق الحالية إن وُجدت، ولا نكتب فيها
     try {
       if (window.NX && window.NX.ai && window.NX.ai.provider) {
@@ -184,6 +210,23 @@
     });
   }
 
+  /* كل الموديلات من كل المزوّدين اللي عندهم مفتاح + المجاني */
+  function listAllModels() {
+    var ids = Object.keys(PROVIDERS).filter(function (pid) {
+      if (PROVIDERS[pid].needsKey) return !!keyFor(pid);
+      return true;
+    });
+    return Promise.all(ids.map(function (pid) {
+      return listModels(pid).then(function (list) {
+        return { provider: pid, label: (PROVIDERS[pid] || {}).label || pid, models: list, ok: true };
+      }, function (e) {
+        return { provider: pid, label: (PROVIDERS[pid] || {}).label || pid, models: [], ok: false, error: e.message };
+      });
+    })).then(function (rows) {
+      return { rows: rows, total: rows.reduce(function (a, r) { return a + r.models.length; }, 0) };
+    });
+  }
+
   function resolveModel(pid, explicit) {
     if (explicit) return Promise.resolve(explicit);
     var chosen = chosenModel(pid);
@@ -308,10 +351,26 @@
           return chat({ messages: req.messages, provider: alt, model: undefined,
                         maxTokens: req.maxTokens, temperature: req.temperature }).then(function (r) {
             r.failoverFrom = pid;
-            r.notice = "المزوّد المجاني مش متاح — الرد من " + ((PROVIDERS[alt] || {}).label || alt);
+            r.notice = "المزوّد " + ((PROVIDERS[pid] || {}).label || pid) + " مش متاح — الرد من " + ((PROVIDERS[alt] || {}).label || alt);
             return r;
-          }, function () { var e3 = new Error(msg); e3.__handled = true; throw e3; });
+          }, function (e2) {
+            var e3 = new Error(msg + " · والبديل " + ((PROVIDERS[alt] || {}).label || alt) + " كمان فشل: " + ((e2 && e2.message) || e2));
+            e3.__handled = true; throw e3;
+          });
         }
+      }
+      /* مزوّد بمفتاح فشل: نجرّب المجاني كبديل */
+      if (attempt === 0 && pid !== "free" && e && (e.status === 401 || e.status === 403 || e.status === 429 || e.status === 402 || e.status >= 500)) {
+        NX.audit.add({ kind: "llm.failover", from: pid, to: "free" });
+        return chat({ messages: req.messages, provider: "free", model: undefined,
+                      maxTokens: req.maxTokens, temperature: req.temperature }).then(function (r) {
+          r.failoverFrom = pid;
+          r.notice = "المزوّد " + ((PROVIDERS[pid] || {}).label || pid) + " رفض (" + msg + ") — الرد من المزوّد المجاني";
+          return r;
+        }, function (e2) {
+          var e4 = new Error(msg + " · والمزوّد المجاني كمان فشل: " + ((e2 && e2.message) || e2));
+          e4.__handled = true; throw e4;
+        });
       }
       NX.audit.add({ kind: "llm.error", provider: pid, error: msg });
       var out = new Error(msg); out.__handled = true; throw out;
@@ -328,7 +387,29 @@
     if (!msgs.length) return Promise.reject(new Error("لا توجد رسائل"));
     if (!NX.policy.get().allowCloud) return Promise.reject(new Error("الذكاء السحابي مقفول من سياسة nxai"));
     if (p.needsKey && !keyFor(pid)) return Promise.reject(new Error("مفتاح " + p.label + " غير محفوظ"));
-    return resolveModel(pid, req.model).then(function (model) { return runStream(model); });
+    return resolveModel(pid, req.model).then(function (model) { return runStream(model); })
+      .catch(function (e) { return streamFailover(e); });
+
+    function streamFailover(e) {
+      if (e && e.name === "AbortError") { var err0 = new Error("تم إيقاف الرد"); err0.aborted = true; throw err0; }
+      var bad = e && (e.status === 402 || e.status === 429 || e.status === 503 || /HTTP (402|429|503)/.test(e.message || ""));
+      if (bad && pid === "free") {
+        var alt = ["gemini", "openrouter", "anthropic", "custom"].filter(function (x) {
+          return keyFor(x) && (x !== "custom" || (cfg().base || ""));
+        })[0];
+        if (alt) {
+          NX.audit.add({ kind: "llm.failover", from: pid, to: alt, mode: "stream" });
+          return chat({ messages: req.messages, provider: alt, model: undefined,
+                        maxTokens: req.maxTokens, temperature: req.temperature, timeoutMs: 45000 }).then(function (r) {
+            if (req.onDelta) { try { req.onDelta(r.text, r.text); } catch (x) {} }
+            r.failoverFrom = pid;
+            r.notice = "المزوّد المجاني مش متاح — الرد من " + ((PROVIDERS[alt] || {}).label || alt);
+            return r;
+          }, function () { throw new Error(e.message); });
+        }
+      }
+      throw e;
+    }
 
     function runStream(model) {
     if (pid === "gemini" || pid === "anthropic") {
@@ -356,7 +437,9 @@
       method: "POST", headers: headers, signal: signal,
       body: JSON.stringify({ model: model, messages: msgs, stream: true, temperature: req.temperature == null ? 0.4 : req.temperature, max_tokens: req.maxTokens || 1200 })
     }).then(function (r) {
-      if (!r.ok) return r.text().then(function (raw) { throw new Error(errText(r.status, raw)); });
+      if (!r.ok) return r.text().then(function (raw) {
+        var e = new Error(errText(r.status, raw)); e.status = r.status; throw e;
+      });
       if (!r.body || !r.body.getReader) throw new Error("المتصفح لا يدعم البث");
       var reader = r.body.getReader(), dec = new TextDecoder(), buf = "", rawAll = "";
       function pump() {
@@ -392,8 +475,7 @@
       if (!r.text.trim()) throw new Error("رد فارغ من الخدمة");
       return r;
     }).catch(function (e) {
-      if (e && e.name === "AbortError") { var err = new Error("تم إيقاف الرد"); err.aborted = true; throw err; }
-      throw new Error(e.message);
+      return streamFailover(e);
     });
     }
   }
@@ -408,7 +490,7 @@
       });
     },
     chat: chat, chatStream: chatStream, parseBody: parseBody, estimateTokens: estimateTokens,
-    listModels: listModels, resolveModel: resolveModel, errText: errText,
+    listModels: listModels, listAllModels: listAllModels, resolveModel: resolveModel, errText: errText,
     models: function () { return modelStore(); }, chosenModel: chosenModel,
     setModel: function (pid, m) { var c = cfg(); c.models = c.models || {}; c.models[pid] = m; setCfg({ models: c.models }); return m; },
     usage: usage, resetUsage: function () { NX.ls.set("usage", { calls: 0, inTok: 0, outTok: 0, ms: 0 }); }

@@ -133,7 +133,12 @@
                 K.btn("كود خدمة", function () {
                   out.textContent = servingSnippet(n, rec);
                 }),
-                K.btn("صدّر JSON", function () { NX.download(n + ".model.json", JSON.stringify(rec, null, 2)); }),
+                K.btn("صدّر JSON", function () {
+                  var js = JSON.stringify(rec, null, 2);
+                  out.textContent = js;                    /* يظهر في الصفحة */
+                  NX.download(n + ".model.json", js, "application/json");  /* وينزل كمان */
+                  NX.toast("اتصدّر " + n + ".model.json (" + js.length + " حرف)");
+                }),
                 K.btn("احذف", function () { NX.train.removeModel(n).then(paint); })
               ])
             ]);

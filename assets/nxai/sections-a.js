@@ -121,7 +121,8 @@
         ? (NX.vector.querySmart ? NX.vector.querySmart(idxSel.value, text, 5) : NX.vector.query(idxSel.value, text, 5)).then(function (r) {
             if (!r.length) return;
             sources = r.map(function (x, i) {
-              return { n: i + 1, file: (x.meta && x.meta.file) || x.id, score: x.score };
+              return { n: i + 1, file: (x.meta && x.meta.file) || x.id, score: x.score,
+                       text: String((x.meta && x.meta.text) || "").slice(0, 300) };
             });
             msgs.push({ role: "system", content: "مقتطفات من فهرس المشروع:\n" + r.map(function (x, i) {
               return "[" + (i + 1) + "] " + String(x.meta.text || "").slice(0, 400); }).join("\n") });
@@ -150,8 +151,31 @@
         NX.toast("رد في " + r.ms + "ms");
       }).catch(function (e) {
         live.remove();
-        var why = e.aborted ? "تم إيقاف الرد." : ("تعذر: " + e.message);
-        chat.push({ role: "assistant", content: why });
+        if (e && e.aborted) {
+          chat.push({ role: "assistant", content: "تم إيقاف الرد." });
+          NX.ls.set("chat", chat); paint();
+          return;
+        }
+        /* مسار محلي بلا مزوّد: إجابة من الفهرس + سياق الكود + قاموس المصطلحات */
+        var local = "";
+        var terms = [];
+        try { terms = NX.glossary ? NX.glossary.terms(text) : []; } catch (x) {}
+        if (sources.length) {
+          local = "مفيش مزوّد متاح دلوقتي، فدي إجابة محلية من فهرس المشروع:\n" +
+            sources.map(function (s) {
+              return "[" + s.n + "] " + s.file + " (" + s.score.toFixed(2) + ")\n" + (s.text || "").slice(0, 240);
+            }).join("\n\n");
+        } else if (NX.ctx.code()) {
+          var code = NX.ctx.code();
+          local = "مفيش مزوّد متاح دلوقتي، فدي قراءة محلية للكود:\n" +
+            "الملف: " + NX.ctx.activeName() + " · " + code.split("\n").length + " سطر · " + code.length + " حرف\n" +
+            "أول 300 حرف:\n" + code.slice(0, 300);
+        } else {
+          local = "مفيش مزوّد متاح ومفيش فهرس مختار، فمش قادر أجاوب. اختَر فهرسًا من قسم RAG أو احفظ مفتاح مزوّد في Models Lab.";
+        }
+        if (terms.length) local += "\n\nمصطلحات من القاموس: " + terms.join(", ");
+        local += "\n\n(رد محلي — سبب تعذّر المزوّد: " + (e && e.message || e) + ")";
+        chat.push({ role: "assistant", content: local, provider: "local", local: true, sources: sources });
         NX.ls.set("chat", chat); paint();
       }).then(function () {
         ctrl = null; stopBtn.disabled = true;
@@ -188,6 +212,42 @@
       var provs = NX.llm.providers();
       var u = NX.llm.usage();
       wrap.appendChild(K.kv([["نداءات", u.calls], ["توكن داخل", u.inTok], ["توكن خارج", u.outTok], ["متوسط ms", u.calls ? Math.round(u.ms / u.calls) : 0]]));
+
+      /* كل الموديلات من كل المزوّدين اللي عندهم مفتاح + المجاني */
+      var allOut = K.out(true);
+      var allList = NX.el("div", {});
+      wrap.appendChild(K.card("كل الموديلات المتاحة", [
+        K.p("بنجيب القوائم من كل مزوّد عنده مفتاح محفوظ + المزوّد المجاني، ونعرضها كلها. اختَر موديل يتحفظ فورًا.", ""),
+        K.row([K.btn("اجلب كل الموديلات", function () {
+          allOut.textContent = "… بنجيب من كل المزوّدين";
+          allList.innerHTML = "";
+          NX.need(["llm"]).then(function () { return NX.llm.listAllModels(); }).then(function (r) {
+            allOut.textContent = "إجمالي الموديلات: " + r.total + " من " + r.rows.filter(function (x) { return x.ok; }).length + " مزوّد";
+            r.rows.forEach(function (row) {
+              var box = NX.el("div", { class: "nxai-msg" }, [
+                NX.el("b", { text: row.label + " · " + (row.ok ? row.models.length + " موديل" : "فشل") }),
+                NX.el("div", { class: "body", text: row.ok ? "" : (row.error || "") })
+              ]);
+              if (row.ok) {
+                var wrapChips = NX.el("div", {});
+                row.models.slice(0, 60).forEach(function (id) {
+                  var b = K.btn(id, function () {
+                    NX.llm.setCfg({ provider: row.provider });
+                    NX.llm.setModel(row.provider, id);
+                    NX.toast("اتحدد: " + row.provider + " / " + id);
+                  });
+                  b.style.margin = "2px";
+                  wrapChips.appendChild(b);
+                });
+                box.appendChild(wrapChips);
+              }
+              allList.appendChild(box);
+            });
+          }).catch(function (e) { allOut.textContent = "فشل: " + (e && e.message || e); });
+        }, true)]),
+        allList,
+        allOut
+      ]));
       provs.forEach(function (p) {
         var keyInp = NX.el("input", { class: "nxai-inp", type: "password", placeholder: "المفتاح (يُخزَّن على جهازك فقط)", value: NX.llm.keyFor(p.id) });
         var modelInp = NX.el("input", { class: "nxai-inp", placeholder: "اسم النموذج (سيبه فاضي = أول موديل متاح من القائمة)", value: NX.llm.chosenModel(p.id) });
