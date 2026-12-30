@@ -89,7 +89,7 @@
   function injectCss() {
     if (document.getElementById("nxai-css")) return;
     var l = document.createElement("link");
-    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230e";
+    l.id = "nxai-css"; l.rel = "stylesheet"; l.href = NX.base + "ui/nxai.css?v=20261230f";
     document.head.appendChild(l);
   }
 
@@ -106,8 +106,11 @@
     var head = NX.el("div", { class: "nxai-head" }, [
       NX.el("button", { class: "nxai-icon nxai-menu", id: "nxaiMenu", title: "الأقسام", "aria-label": "فتح أو إغلاق قائمة الأقسام", "aria-expanded": "false", text: "☰" }),
       NX.el("div", { class: "nxai-brand" }, [
-        NX.el("span", { class: "nxai-logo", text: "AI" }),
-        NX.el("span", { class: "nxai-title", text: "AI Engineering" }),
+        NX.el("span", { class: "nxai-logo", text: "N" }),
+        NX.el("span", { class: "nxai-brand-txt" }, [
+          NX.el("span", { class: "nxai-title", text: "Nexora Lab" }),
+          NX.el("span", { class: "nxai-subtitle", text: "AI ENGINEERING" })
+        ]),
         NX.el("span", { class: "nxai-current", id: "nxaiCurrent", text: "" })
       ]),
       NX.el("div", { class: "nxai-head-actions" }, [
@@ -115,6 +118,18 @@
       ])
     ]);
     var rail = NX.el("nav", { class: "nxai-rail", id: "nxaiRail", "aria-label": "أقسام AI Engineering" });
+    var railSearch = NX.el("input", { class: "nxai-rail-search", type: "search", placeholder: "Search workspace…  ابحث في مساحة العمل", "aria-label": "Search sections" });
+    railSearch.addEventListener("input", function () {
+      var q = railSearch.value.trim().toLowerCase();
+      Array.prototype.forEach.call(rail.querySelectorAll(".nxai-nav"), function (b) {
+        b.style.display = (!q || b.textContent.toLowerCase().indexOf(q) > -1) ? "" : "none";
+      });
+      Array.prototype.forEach.call(rail.querySelectorAll(".nxai-group"), function (g) {
+        var any = Array.prototype.some.call(g.querySelectorAll(".nxai-nav"), function (b) { return b.style.display !== "none"; });
+        g.style.display = any ? "" : "none";
+      });
+    });
+    rail.appendChild(railSearch);
     GROUPS.forEach(function (grp) {
       var box = NX.el("div", { class: "nxai-group", "data-group": grp.id }, [
         NX.el("div", { class: "nxai-group-title" }, [NX.el("span", { text: grp.n }), NX.el("span", { class: "nxai-group-ar", text: grp.ar || "" })])
@@ -206,6 +221,51 @@
   }
   UI.open = open; UI.close = close;
 
+  /* خطوات سير عمل كل قسم كما في صور المعاينة — عناوين فقط، بلا بيانات */
+  var STEPS = {
+    training: [["Data","البيانات"],["Preprocess","المعالجة"],["Train","التدريب"],["Evaluate","التقييم"]],
+    mldl: [["Data","البيانات"],["Model","النموذج"],["Train","التدريب"],["Compare","المقارنة"]],
+    finetune: [["Base Model","النموذج"],["Dataset","البيانات"],["LoRA","الضبط"],["Evaluate","التقييم"]],
+    rag: [["Sources","المصادر"],["Index","الفهرسة"],["Search","البحث"],["Answer","الإجابة"]],
+    eval: [["Models","النماذج"],["Metrics","المقاييس"],["Compare","المقارنة"],["Report","التقرير"]],
+    agents: [["Goal","الهدف"],["Plan","الخطة"],["Tools","الأدوات"],["Result","النتيجة"]],
+    tok: [["Text","النص"],["Tokens","الحتت"],["Count","العدّ"],["Compare","المقارنة"]],
+    embed: [["Text","النص"],["Vectors","الأرقام"],["Similarity","التشابه"],["Map","الخريطة"]]
+  };
+
+  /* إعادة تشكيل عرض محتوى القسم حول عناصره الوظيفية الموجودة، دون حذف أو تعطيل أي عنصر */
+  function decorate(body, secId) {
+    try {
+      body.querySelectorAll(".nxai-row").forEach(function (row) {
+        var hasField = row.querySelector("input,select,textarea");
+        var btns = row.querySelectorAll(".nxai-btn,button");
+        if (hasField) row.classList.add("nxai-fields");
+        if (btns.length && !hasField) row.classList.add("nxai-actions");
+        if (btns.length === 1 && btns[0].classList.contains("primary")) row.classList.add("nxai-cta");
+      });
+      body.querySelectorAll(".nxai-card").forEach(function (card, i) {
+        card.classList.add("nxai-panel");
+        card.style.setProperty("--nx-i", i);
+        var h = card.querySelector(":scope > h3");
+        if (h && !h.querySelector(".nxai-panel-ico")) {
+          var ico = document.createElement("span");
+          ico.className = "nxai-panel-ico";
+          ico.textContent = (META[secId] || {}).i || "✦";
+          h.insertBefore(ico, h.firstChild);
+        }
+      });
+      body.querySelectorAll("table").forEach(function (t) {
+        if (t.parentElement.classList.contains("nxai-tablewrap")) return;
+        var w = document.createElement("div"); w.className = "nxai-tablewrap";
+        t.parentElement.insertBefore(w, t); w.appendChild(t);
+      });
+      body.querySelectorAll(".nxai-out").forEach(function (o) { o.classList.add("nxai-result"); });
+      body.querySelectorAll(".nxai-kv").forEach(function (k) { k.classList.add("nxai-metrics"); });
+      body.querySelectorAll(".nxai-grid").forEach(function (g) { g.classList.add("nxai-catalog"); });
+      body.querySelectorAll("label").forEach(function (l) { l.classList.add("nxai-label"); });
+    } catch (e) {}
+  }
+
   function show(id) {
     var sec = SECTIONS.filter(function (s) { return s.id === id; })[0] || SECTIONS[0];
     UI.current = sec.id;
@@ -231,15 +291,29 @@
       var meta = META[sec.id] || { i: "✦", c: "#7b5cff", ar: sec.d, tag: sec.d };
       var num = SECTIONS.indexOf(sec) + 1;
       UI.body.style.setProperty("--nx-acc", meta.c);
+      UI.body.appendChild(NX.el("div", { class: "nxai-crumb" }, [
+        NX.el("span", { text: "workspace  /  nexora-project  /  " + sec.n }),
+        NX.el("span", { class: "nxai-ready", text: "● Ready  جاهز" })
+      ]));
       UI.body.appendChild(NX.el("div", { class: "nxai-hero" }, [
         NX.el("span", { class: "nxai-hero-ico", text: meta.i }),
         NX.el("span", { class: "nxai-hero-txt" }, [
           NX.el("b", { class: "nxai-hero-en", text: sec.n }),
           NX.el("i", { text: meta.ar + " — " + meta.tag })
         ]),
-        NX.el("span", { class: "nxai-hero-num", text: String(num) })
+        NX.el("span", { class: "nxai-hero-num", text: String(num) + " / 17" })
       ]));
-      try { def.render(UI.body); glossary(sec.id); }
+      var steps = STEPS[sec.id];
+      if (steps) {
+        UI.body.appendChild(NX.el("div", { class: "nxai-steps" }, steps.map(function (s, i) {
+          return NX.el("span", { class: "nxai-step" + (i === 0 ? " done" : i === 1 ? " now" : "") }, [
+            NX.el("b", { text: i === 0 ? "✓" : String(i + 1) }),
+            NX.el("i", { text: s[0] }),
+            NX.el("em", { text: s[1] })
+          ]);
+        })));
+      }
+      try { def.render(UI.body); decorate(UI.body, sec.id); glossary(sec.id); }
       catch (e) { NX.log("render:" + sec.id, e); UI.body.innerHTML = '<div class="nxai-card"><h3>خطأ في العرض</h3><p>' + NX.esc(e.message) + "</p></div>"; }
     }).catch(function (e) {
       NX.log("group:" + sec.g, e);
