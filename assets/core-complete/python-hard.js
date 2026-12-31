@@ -52,6 +52,8 @@
       wheels: ['openpyxl-3.1.5-py2.py3-none-any.whl', 'et_xmlfile-2.0.0-py3-none-any.whl'] },
     { imp: 'xlsxwriter', ar: 'كتابة Excel', source: 'local-wheel', version: '3.3.7',
       wheels: ['xlsxwriter-3.3.7-py3-none-any.whl'] },
+    { imp: 'qrcode', ar: 'رموز QR', source: 'local-wheel', version: '8.3.1',
+      wheels: ['qrcode-8.3.1-py3-none-any.whl'], deps: ['PIL'] },
     { imp: 'flask', ar: 'ويب (test_client محلياً)', source: 'local-wheel', version: '3.0.3',
       wheels: ['flask-3.0.3-py3-none-any.whl', 'werkzeug-3.0.3-py3-none-any.whl',
         'itsdangerous-2.2.0-py3-none-any.whl', 'click-8.1.7-py3-none-any.whl',

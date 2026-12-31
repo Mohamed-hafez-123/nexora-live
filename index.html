@@ -53458,6 +53458,7 @@ window.__nxPyLoadPackages=function(importNames){
   packages.push("matplotlib","pandas","numpy","Pillow");
  }
  if(names.indexOf("flask")>-1)packages.push("jinja2","markupsafe");
+ if(names.indexOf("qrcode")>-1)packages.push("Pillow");
  if(names.indexOf("fastapi")>-1)packages.push("pydantic","ssl");
  if(names.indexOf("redis")>-1||names.indexOf("fakeredis")>-1)packages.push("ssl");
  if(names.indexOf("sklearn")>-1)packages.push("scikit-learn");
@@ -53479,7 +53480,10 @@ var NX_LOCAL_WHEELS={
  /* r17.26 — plotly كانت بتتحمّل من PyPI بـmicropip وكانت بتفشل؛ بقت عجلة محلية. */
  plotly:["plotly-7.3.0-py3-none-any.whl","narwhals-2.31.0-py3-none-any.whl"],
  openpyxl:["openpyxl-3.1.5-py2.py3-none-any.whl","et_xmlfile-2.0.0-py3-none-any.whl"],
- xlsxwriter:["xlsxwriter-3.3.7-py3-none-any.whl"]};
+ xlsxwriter:["xlsxwriter-3.3.7-py3-none-any.whl"],
+ /* qrcode: كانت من PyPI بـmicropip وفشلت على الهاتف (ModuleNotFoundError)؛
+    بقت عجلة محلية موثقة، وPillow بتتحمّل بـloadPackage تحت. */
+ qrcode:["qrcode-8.3.1-py3-none-any.whl"]};
 window.__nxLocalWheelUrls=function(name){
  var base=NX_LOCAL_ASSET_BASE;
  return (NX_LOCAL_WHEELS[name]||[]).map(function(f){return base+f});
@@ -53512,13 +53516,27 @@ window.__nxResolveWheels=function(urls){
   var cdn=CDN_BASE+file;
   return grab(local).then(function(buf){
    if(buf)return u;            /* محلي سليم (ZIP حقيقي) — يفضل محلي */
-   return grab(cdn).then(function(buf2){
+   /* qrcode: العجلة منشورة كنص base64 (.whl.b64) لأن أداة النشر نصية؛
+      بنفكها هنا ونبعتها لـmicropip كـblob بنفس البايتات الموثقة. */
+   return fetch(local+".b64",{cache:"force-cache"}).then(function(r){
+    return r.ok?r.text():null;
+   }).then(function(t){
+    if(t){
+     try{
+      var bin=atob(t.replace(/\s+/g,""));
+      var bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      if(isZip(bytes.buffer))return blobUrl(bytes.buffer);
+     }catch(e){}
+    }
+    return grab(cdn).then(function(buf2){
     if(buf2)return cdn;        /* مش موجود محلياً → CDN */
     /* r16.29 — مفيش ZIP لا محلي ولا CDN: مبنبعتش الرابط لـmicropip
        (كان بياخد صفحة HTML 404 ويقع BadZipFile بعد ثواني). بنسجّله
        في __nxLastMissingWheels عشان الرسالة تسمّي الويل بالنص. */
     missing.push(file);
     return null;
+    });
    });
   });
  })).then(function(list){
