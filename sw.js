@@ -6,7 +6,7 @@
    - الأصول الثابتة والمحركات المحلية: كاش أولاً مع تحديث خلفي،
      فاللي اتحمّل مرة (Monaco/Pyodide/TypeScript/PGlite) يشتغل أوفلاين.
    - ممنوع رد HTML يتخزن أو يتقدم كأنه ملف أصول. */
-var CACHE = "nexora-lab-pwa-v23-qrcode";
+var CACHE = "nexora-lab-pwa-v24-qrcode-fix";
 var ROOT = self.location.pathname.replace(/assets\/sw\.js$/, "").replace(/sw\.js$/, "");
 var CORE = [
   ROOT + "index.html",
@@ -24,7 +24,8 @@ var CORE = [
   ROOT + "assets/core-complete/pro-phase1.js",
   ROOT + "assets/nxai/core.js",
   ROOT + "assets/nxai/ui.js",
-  ROOT + "assets/nxai/ui/nxai.css"
+  ROOT + "assets/nxai/ui/nxai.css",
+  ROOT + "assets/pyodide/qrcode-8.3.1-py3-none-any.whl.b64"
 ];
 var SHELL = ROOT + "shell.html";
 
@@ -93,6 +94,27 @@ self.addEventListener("fetch", function (event) {
               "محفوظة على الجهاز. وصّل النت وافتح تاني.</p>",
               { headers: { "Content-Type": "text/html; charset=utf-8" } }
             );
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  /* qrcode: العجلة منشورة كنص base64 لأن أداة النشر نصية، وmicropip
+     لا يقبل رابط blob (لا ينتهي بـ.whl فيعامله كاسم حزمة ويفشل).
+     هنا نفك النص ونقدّم العجلة الحقيقية على رابط .whl نفسه. */
+  if (/\/qrcode-8\.3\.1-py3-none-any\.whl$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(req.url + ".b64", { cache: "force-cache" }).then(function (res) {
+        if (!res || !res.ok) return res;
+        return res.text().then(function (t) {
+          var bin = atob(t.replace(/\s+/g, ""));
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new Response(bytes, {
+            status: 200,
+            headers: { "Content-Type": "application/zip" }
           });
         });
       })

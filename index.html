@@ -53526,7 +53526,7 @@ window.__nxResolveWheels=function(urls){
       var bin=atob(t.replace(/\s+/g,""));
       var bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      if(isZip(bytes.buffer))return blobUrl(bytes.buffer);
+      if(isZip(bytes.buffer))return local; /* SW يفك .b64 ويقدّم العجلة على رابط .whl؛ blob لا يقبله micropip */
      }catch(e){}
     }
     return grab(cdn).then(function(buf2){
