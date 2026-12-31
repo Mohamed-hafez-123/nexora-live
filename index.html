@@ -53402,15 +53402,7 @@ function wrapTsRun(){
 }
 
 /* ================= حزم Python ================= */
-var PY_LOADPACKAGE_MAP={numpy:"numpy",pandas:"pandas",sqlite3:"sqlite3",
- sklearn:"scikit-learn",scipy:"scipy",matplotlib:"matplotlib",
- sympy:"sympy",networkx:"networkx",PIL:"Pillow",bs4:"beautifulsoup4",
- yaml:"pyyaml",regex:"regex",lxml:"lxml",statsmodels:"statsmodels",
- bokeh:"bokeh",altair:"altair",
- nltk:"nltk",spacy:"spacy",cv2:"opencv-python",Pillow:"Pillow",
- micropip:"micropip",packaging:"packaging",setuptools:"setuptools",ssl:"ssl",
- cryptography:"cryptography",sqlalchemy:"sqlalchemy",
- pydantic:"pydantic",httpx:"httpx",aiohttp:"aiohttp"};
+var PY_LOADPACKAGE_MAP={Bio:"biopython",BioSQL:"biopython",CoolProp:"coolprop",Crypto:"pycryptodome",IPython:"ipython",PIL:"Pillow",Pillow:"Pillow",RobotRaconteur:"robotraconteur",_distutils_hack:"setuptools",_hashlib:"hashlib",_lzma:"lzma",_pydecimal:"pydecimal",_pyrsistent_version:"pyrsistent",_pytest:"pytest",_sqlite3:"sqlite3",_ssl:"ssl",_yaml:"pyyaml",_zengl:"zengl",aiohttp:"aiohttp",aiohttp_tests:"aiohttp-tests",aiosignal:"aiosignal",altair:"altair",annotated_types:"annotated-types",annotated_types_tests:"annotated-types-tests",asciitree:"asciitree",astropy:"astropy",astropy_iers_data:"astropy-iers-data",astropy_iers_data_tests:"astropy-iers-data-tests",asttokens:"asttokens",async_timeout:"async-timeout",atomicwrites:"atomicwrites",attr:"attrs",attrs:"attrs",autograd:"autograd",autograd_tests:"autograd-tests",awkward_cpp:"awkward-cpp",b2d:"b2d",bcrypt:"bcrypt",beautifulsoup4:"beautifulsoup4",beautifulsoup4_tests:"beautifulsoup4-tests",bigtests:"screed",biopython:"biopython",bitarray:"bitarray",bitarray_tests:"bitarray-tests",bitstring:"bitstring",bleach:"bleach",bokeh:"bokeh",boost_histogram:"boost-histogram",brotli:"brotli",bs4:"beautifulsoup4",buffer_test:"buffer-test",cachetools:"cachetools",cartopy:"cartopy",cartopy_tests:"cartopy-tests",cbor_diag:"cbor-diag",certifi:"certifi",cffi:"cffi",cffi_example:"cffi-example",cftime:"cftime",charset_normalizer:"charset-normalizer",clarabel:"clarabel",click:"click",cligj:"cligj",cloudpickle:"cloudpickle",cmyt:"cmyt",cmyt_tests:"cmyt-tests",colorspacious:"colorspacious",contourpy:"contourpy",coolprop:"coolprop",coolprop_tests:"coolprop-tests",coverage:"coverage",cpp_exceptions_test:"cpp-exceptions-test",cpp_exceptions_test2:"cpp-exceptions-test2",cramjam:"cramjam",crc32c:"crc32c",cryptography:"cryptography",cssselect:"cssselect",cv2:"opencv-python",cvxpy:"cvxpy-base",cvxpy_base:"cvxpy-base",cvxpy_base_tests:"cvxpy-base-tests",cycler:"cycler",cysignals:"cysignals",cytoolz:"cytoolz",cytoolz_tests:"cytoolz-tests",dateutil:"python-dateutil",decorator:"decorator",demes:"demes",deprecation:"deprecation",distlib:"distlib",docutils:"docutils",duckdb:"duckdb",erfa:"pyerfa",ewah_bool_utils:"ewah-bool-utils",ewah_bool_utils_tests:"ewah-bool-utils-tests",exceptiongroup:"exceptiongroup",executing:"executing",fastparquet:"fastparquet",fiona:"fiona",fiona_tests:"fiona-tests",flint:"python-flint",fontTools:"fonttools",fonttools:"fonttools",fpcast_test:"fpcast-test",freesasa:"freesasa",frozenlist:"frozenlist",fsspec:"fsspec",fsspec_tests:"fsspec-tests",future:"future",future_tests:"future-tests",galpy:"galpy",gdal:"gdal",gensim:"gensim",gensim_tests:"gensim-tests",geopandas:"geopandas",geopandas_tests:"geopandas-tests",geos:"geos",gmpy2:"gmpy2",google:"protobuf",gsw:"gsw",gsw_tests:"gsw-tests",h5py:"h5py",h5py_tests:"h5py-tests",hashlib:"hashlib",html5lib:"html5lib",idna:"idna",igraph:"igraph",imageio:"imageio",iniconfig:"iniconfig",ipython:"ipython",ipython_tests:"ipython-tests",isympy:"sympy",jedi:"jedi",jedi_tests:"jedi-tests",jinja2:"jinja2",joblib:"joblib",joblib_tests:"joblib-tests",jsonschema:"jsonschema",jsonschema_specifications:"jsonschema-specifications",jsonschema_specifications_tests:"jsonschema-specifications-tests",jsonschema_tests:"jsonschema-tests",jwt:"PyJWT",kiwisolver:"kiwisolver",lakers:"lakers-python",lakers_python:"lakers-python",lazy_loader:"lazy-loader",lazy_loader_tests:"lazy-loader-tests",lazy_object_proxy:"lazy-object-proxy",libcst:"libcst",libcst_tests:"libcst-tests",libhdf5:"libhdf5",libheif:"libheif",libmagic:"libmagic",libnetcdf:"libnetcdf",lightgbm:"lightgbm",logbook:"logbook",lxml:"lxml",lzma:"lzma",magic:"python-magic",markupsafe:"markupsafe",matplotlib:"matplotlib",matplotlib_inline:"matplotlib-inline",matplotlib_pyodide:"matplotlib-pyodide",matplotlib_tests:"matplotlib-tests",memory_allocator:"memory-allocator",micropip:"micropip",mmh3:"mmh3",mne:"mne",mne_tests:"mne-tests",more_itertools:"more-itertools",mpl_toolkits:"matplotlib",mpmath:"mpmath",mpmath_tests:"mpmath-tests",msgpack:"msgpack",msgspec:"msgspec",msprime:"msprime",multidict:"multidict",munch:"munch",mypy:"mypy",mypy_tests:"mypy-tests",mypyc:"mypy",nacl:"pynacl",netCDF4:"netcdf4",netcdf4:"netcdf4",networkx:"networkx",networkx_tests:"networkx-tests",newick:"newick",nh3:"nh3",nlopt:"nlopt",nltk:"nltk",nltk_tests:"nltk-tests",numcodecs:"numcodecs",numcodecs_tests:"numcodecs-tests",numpy:"numpy",numpy_tests:"numpy-tests",openblas:"openblas",opencv_python:"opencv-python",openssl:"openssl",optlang:"optlang",optlang_tests:"optlang-tests",orjson:"orjson",packaging:"packaging",pandas:"pandas",pandas_tests:"pandas-tests",parso:"parso",patsy:"patsy",patsy_tests:"patsy-tests",peewee:"peewee",peewee_tests:"peewee-tests",pillow:"pillow",pillow_heif:"pillow-heif",pkg_resources:"setuptools",pkgconfig:"pkgconfig",pluggy:"pluggy",ppl:"pplpy",pplpy:"pplpy",primecountpy:"primecountpy",prompt_toolkit:"prompt-toolkit",protobuf:"protobuf",pure_eval:"pure-eval",py:"py",pyclipper:"pyclipper",pycparser:"pycparser",pycryptodome:"pycryptodome",pycryptodome_tests:"pycryptodome-tests",pydantic:"pydantic",pydantic_core:"pydantic-core",pydecimal:"pydecimal",pydoc_data:"pydoc-data",pyerfa:"pyerfa",pyerfa_tests:"pyerfa-tests",pygame:"pygame-ce",pygame_ce:"pygame-ce",pygame_ce_tests:"pygame-ce-tests",pygments:"pygments",pyheif:"pyheif",pyiceberg:"pyiceberg",pyinstrument:"pyinstrument",pylab:"matplotlib",pynacl:"pynacl",pyodide_http:"pyodide-http",pyparsing:"pyparsing",pyproj:"pyproj",pyrsistent:"pyrsistent",pysam:"pysam",pysat:"python-sat",pyshp:"pyshp",pytest:"pytest",pytest_asyncio:"pytest-asyncio",pytest_benchmark:"pytest-benchmark",python_dateutil:"python-dateutil",python_flint:"python-flint",python_magic:"python-magic",python_sat:"python-sat",python_solvespace:"python-solvespace",pytz:"pytz",pywavelets:"pywavelets",pywavelets_tests:"pywavelets-tests",pywt:"pywavelets",pyxel:"pyxel",pyxirr:"pyxirr",pyyaml:"pyyaml",rebound:"rebound",reboundx:"reboundx",referencing:"referencing",referencing_tests:"referencing-tests",regex:"regex",regex_tests:"regex-tests",requests:"requests",retrying:"retrying",rich:"rich",river:"river",river_tests:"river-tests",robotraconteur:"robotraconteur",rpds:"rpds-py",rpds_py:"rpds-py",ruamel:"ruamel-yaml",ruamel_yaml:"ruamel-yaml",rust_panic_test:"rust-panic-test",scikit_image:"scikit-image",scikit_image_tests:"scikit-image-tests",scikit_learn:"scikit-learn",scikit_learn_tests:"scikit-learn-tests",scipy:"scipy",scipy_tests:"scipy-tests",screed:"screed",screed_tests:"screed-tests",setuptools:"setuptools",shapefile:"pyshp",shapely:"shapely",shapely_tests:"shapely-tests",sharedlib_test:"sharedlib-test",sharedlib_test_py:"sharedlib-test-py",simplejson:"simplejson",simplejson_tests:"simplejson-tests",sisl:"sisl",sisl_tests:"sisl-tests",sisl_toolbox:"sisl",six:"six",skimage:"scikit-image",sklearn:"scikit-learn",smart_open:"smart-open",sortedcontainers:"sortedcontainers",soupsieve:"soupsieve",sourmash:"sourmash",sparseqr:"sparseqr",sqlalchemy:"sqlalchemy",sqlalchemy_tests:"sqlalchemy-tests",sqlite3:"sqlite3",ssl:"ssl",stack_data:"stack-data",statsmodels:"statsmodels",statsmodels_tests:"statsmodels-tests",strictyaml:"strictyaml",suitesparse:"suitesparse",svgwrite:"svgwrite",swiglpk:"swiglpk",sympy:"sympy",sympy_tests:"sympy-tests",tblib:"tblib",termcolor:"termcolor",test:"test",texttable:"texttable",threadpoolctl:"threadpoolctl",tlz:"toolz",tomli:"tomli",tomli_w:"tomli-w",toolz:"toolz",toolz_tests:"toolz-tests",tqdm:"tqdm",traitlets:"traitlets",traitlets_tests:"traitlets-tests",traits:"traits",traits_tests:"traits-tests",tskit:"tskit",typing_extensions:"typing-extensions",tzdata:"tzdata",uncertainties:"uncertainties",uncertainties_tests:"uncertainties-tests",unyt:"unyt",unyt_tests:"unyt-tests",urllib3:"urllib3",wcwidth:"wcwidth",webencodings:"webencodings",wordcloud:"wordcloud",wrapt:"wrapt",xarray:"xarray",xarray_tests:"xarray-tests",xgboost:"xgboost",xlrd:"xlrd",xxhash:"xxhash",xyzservices:"xyzservices",xyzservices_tests:"xyzservices-tests",yaml:"pyyaml",yarl:"yarl",yt:"yt",zarr:"zarr",zarr_tests:"zarr-tests",zengl:"zengl",zstandard:"zstandard"};
 var PY_PIP_MAP={seaborn:"seaborn",plotly:"plotly",
  requests:"requests",flask:"flask",django:"django",
  openpyxl:"openpyxl",xlsxwriter:"xlsxwriter",jwt:"PyJWT",
@@ -53420,7 +53412,7 @@ var PY_PIP_MAP={seaborn:"seaborn",plotly:"plotly",
  pytest:"pytest",faker:"faker",tabulate:"tabulate",
  qrcode:"qrcode",markdown:"markdown",jinja2:"jinja2",
  werkzeug:"werkzeug",itsdangerous:"itsdangerous",
- blinker:"blinker",humanize:"humanize",more_itertools:"more-itertools"};
+ blinker:"blinker",humanize:"humanize",more_itertools:"more-itertools",httpx:"httpx"};
 var PY_STDLIB={os:1,sys:1,math:1,json:1,re:1,random:1,datetime:1,
  collections:1,itertools:1,functools:1,pathlib:1,typing:1,abc:1,
  enum:1,dataclasses:1,asyncio:1,contextlib:1,csv:1,hashlib:1,
@@ -53459,6 +53451,10 @@ window.__nxPyLoadPackages=function(importNames){
  }
  if(names.indexOf("flask")>-1)packages.push("jinja2","markupsafe");
  if(names.indexOf("qrcode")>-1)packages.push("Pillow");
+ if(names.indexOf("typer")>-1)packages.push("click","rich","typing-extensions");
+ if(names.indexOf("jwt")>-1||names.indexOf("uvicorn")>-1)packages.push("ssl");
+ if(names.indexOf("uvicorn")>-1)packages.push("click");
+ if(names.indexOf("httpx")>-1)packages.push("certifi");
  if(names.indexOf("fastapi")>-1)packages.push("pydantic","ssl");
  if(names.indexOf("redis")>-1||names.indexOf("fakeredis")>-1)packages.push("ssl");
  if(names.indexOf("sklearn")>-1)packages.push("scikit-learn");
@@ -53483,6 +53479,17 @@ var NX_LOCAL_WHEELS={
  xlsxwriter:["xlsxwriter-3.3.7-py3-none-any.whl"],
  /* qrcode: كانت من PyPI بـmicropip وفشلت على الهاتف (ModuleNotFoundError)؛
     بقت عجلة محلية موثقة، وPillow بتتحمّل بـloadPackage تحت. */
+ jwt:["pyjwt-2.15.1-py3-none-any.whl"],
+ dotenv:["python_dotenv-1.2.5-py3-none-any.whl"],
+ colorama:["colorama-0.4.6-py2.py3-none-any.whl"],
+ tabulate:["tabulate-0.10.0-py3-none-any.whl"],
+ markdown:["markdown-3.11.5-py3-none-any.whl"],
+ humanize:["humanize-4.17.0-py3-none-any.whl"],
+ more_itertools:["more_itertools-11.2.1-py3-none-any.whl"],
+ faker:["faker-40.83.0-py3-none-any.whl","python_dateutil-4.0.0-py3-none-any.whl"],
+ typer:["typer-0.35.0-py3-none-any.whl","shellingham-1.5.4-py2.py3-none-any.whl","annotated_doc-0.0.7-py3-none-any.whl"],
+ uvicorn:["uvicorn-0.58.0-py3-none-any.whl","h11-0.16.0-py3-none-any.whl"],
+ httpx:["httpx-0.29.0-py3-none-any.whl","httpcore-1.0.9-py3-none-any.whl","h11-0.16.0-py3-none-any.whl","idna-3.22-py3-none-any.whl","sniffio-1.3.1-py3-none-any.whl","anyio-4.17.0-py3-none-any.whl"],
  qrcode:["qrcode-8.3.1-py3-none-any.whl"]};
 window.__nxLocalWheelUrls=function(name){
  var base=NX_LOCAL_ASSET_BASE;
@@ -53512,6 +53519,9 @@ window.__nxResolveWheels=function(urls){
  var missing=[];
  return Promise.all((urls||[]).map(function(u){
   var file=String(u||"").split(/[?#]/)[0].split("/").pop();
+  /* اسم حزمة PyPI (مش ملف .whl) يعدي زي ما هو لـmicropip؛
+     كان بيتحذف هنا فتقع requests وأخواتها قبل التثبيت. */
+  if(!/\.whl$/i.test(file))return Promise.resolve(u);
   var local=(String(u||"").indexOf(NX_LOCAL_ASSET_BASE)===0)?u:(NX_LOCAL_ASSET_BASE+file);
   var cdn=CDN_BASE+file;
   return grab(local).then(function(buf){
@@ -53526,7 +53536,7 @@ window.__nxResolveWheels=function(urls){
       var bin=atob(t.replace(/\s+/g,""));
       var bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      if(isZip(bytes.buffer))return local; /* SW يفك .b64 ويقدّم العجلة على رابط .whl؛ blob لا يقبله micropip */
+      if(isZip(bytes.buffer))return blobUrl(bytes.buffer);
      }catch(e){}
     }
     return grab(cdn).then(function(buf2){
@@ -58864,6 +58874,7 @@ async function prepareGuiAssets(packages,micropip,session){
   for(var wi=0;wi<micropip.length;wi++){
    var wu=String(micropip[wi]||"");
    var wf=wu.split(/[?#]/)[0].split("/").pop();
+   if(!/\.whl$/i.test(wf)){keepWheels.push(wu);continue}
    if(await nxIsZipUrl(base+wf)){keepWheels.push(base+wf);continue}
    if(await nxIsZipUrl(CDN_BASE_GUI+wf)){keepWheels.push(CDN_BASE_GUI+wf);continue}
    missingWheels.push(wf);
