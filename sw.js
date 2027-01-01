@@ -6,7 +6,7 @@
    - الأصول الثابتة والمحركات المحلية: كاش أولاً مع تحديث خلفي،
      فاللي اتحمّل مرة (Monaco/Pyodide/TypeScript/PGlite) يشتغل أوفلاين.
    - ممنوع رد HTML يتخزن أو يتقدم كأنه ملف أصول. */
-var CACHE = "nexora-lab-pwa-v30-turtle-guides";
+var CACHE = "nexora-lab-pwa-v31-10000-drawings";
 var ROOT = self.location.pathname.replace(/assets\/sw\.js$/, "").replace(/sw\.js$/, "");
 var CORE = [
   ROOT + "index.html",

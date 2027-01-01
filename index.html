@@ -57034,15 +57034,54 @@ class _ColorChooser:
         except Exception:
             rgb = (139, 92, 246)
         return (rgb, value)
+_colormode = [1.0]
+def _norm_color(c):
+    if isinstance(c, (list, tuple)) and len(c) == 3 and all(isinstance(v, (int, float)) for v in c):
+        if _colormode[0] == 255:
+            vals = [max(0, min(255, int(round(v)))) for v in c]
+        else:
+            vals = [max(0, min(255, int(round(float(v) * 255)))) for v in c]
+        return "#%02x%02x%02x" % tuple(vals)
+    return c
+_all_turtles = []
 class _TurtleScreen:
     def __init__(self):
         self._canvas = Canvas(_root[0] or Tk(), width=640, height=480, bg="white")
         self._canvas.pack(fill="both", expand=True)
         self._bg = "white"
+        self._world = None
+        self._shapes = ["classic", "arrow", "turtle", "circle", "square", "triangle", "blank"]
+        self._delay = 10
+        self._mode = "standard"
+    def colormode(self, cmode=None):
+        if cmode is None: return _colormode[0]
+        _colormode[0] = 255 if cmode == 255 else 1.0
+    def delay(self, delay=None):
+        if delay is None: return self._delay
+        self._delay = delay
+    def mode(self, mode=None):
+        if mode is None: return self._mode
+        self._mode = mode
+    def window_width(self): return self._canvas.winfo_width() or 640
+    def window_height(self): return self._canvas.winfo_height() or 480
+    def setworldcoordinates(self, llx, lly, urx, ury):
+        self._world = (float(llx), float(lly), float(urx), float(ury))
+    def register_shape(self, name, shape=None):
+        if name not in self._shapes: self._shapes.append(name)
+    addshape = register_shape
+    def getshapes(self): return list(self._shapes)
+    def turtles(self): return list(_all_turtles)
+    def resetscreen(self):
+        self.clear()
+        for t in _all_turtles: t.reset()
+    def clearscreen(self):
+        self.clear(); self.bgcolor("white")
+    def textinput(self, title, prompt): return None
+    def numinput(self, title, prompt, default=None, minval=None, maxval=None): return default
     def bgcolor(self, color=None):
         if color is None: return self._bg
-        self._bg = color
-        self._canvas.configure(bg=color)
+        self._bg = _norm_color(color)
+        self._canvas.configure(bg=self._bg)
     def title(self, text):
         if _root[0]: _root[0].title(text)
     def setup(self, width=640, height=480, startx=None, starty=None):
@@ -57079,10 +57118,26 @@ class _Turtle:
         self.pen_size = 1; self.speed_value = 6; self.visible = visible
         self._fill_points = None
         self._stamp_seq = 0
+        self._shape = shape
+        self._shapesize = (1, 1, 1)
+        self._tilt = 0.0
+        self._poly = None
+        self._undo_stack = []
+        self._angle_factor = 1.0
+        self._resizemode = "noresize"
+        _all_turtles.append(self)
     def _xy(self, x=None, y=None):
         w = self.canvas.winfo_width() or 640; h = self.canvas.winfo_height() or 480
-        return (w / 2 + (self.x if x is None else x), h / 2 - (self.y if y is None else y))
+        px = self.x if x is None else x; py = self.y if y is None else y
+        world = getattr(self.screen, "_world", None)
+        if world:
+            llx, lly, urx, ury = world
+            return ((px - llx) * w / (urx - llx), h - (py - lly) * h / (ury - lly))
+        return (w / 2 + px, h / 2 - py)
     def _line_to(self, nx, ny):
+        self._undo_stack.append((self.x, self.y, self.heading_deg, max(self.canvas._items.keys()) if self.canvas._items else None))
+        if len(self._undo_stack) > 1000: self._undo_stack.pop(0)
+        if self._poly is not None: self._poly.append((nx, ny))
         if self.pen_down:
             x1, y1 = self._xy(); x2, y2 = self._xy(nx, ny)
             self.canvas.create_line(x1, y1, x2, y2, fill=self.pen_color, width=self.pen_size)
@@ -57095,9 +57150,9 @@ class _Turtle:
     fd = forward
     def backward(self, distance): self.forward(-distance)
     back = backward; bk = backward
-    def left(self, angle): self.heading_deg = (self.heading_deg + angle) % 360
+    def left(self, angle): self.heading_deg = (self.heading_deg + angle * self._angle_factor) % 360
     lt = left
-    def right(self, angle): self.heading_deg = (self.heading_deg - angle) % 360
+    def right(self, angle): self.heading_deg = (self.heading_deg - angle * self._angle_factor) % 360
     rt = right
     def goto(self, x, y=None):
         if y is None: x, y = x
@@ -57121,7 +57176,7 @@ class _Turtle:
     def dot(self, size=None, color=None):
         size = size or max(self.pen_size + 4, 6)
         x, y = self._xy()
-        self.canvas.create_oval(x-size/2, y-size/2, x+size/2, y+size/2, fill=color or self.pen_color, outline=color or self.pen_color)
+        self.canvas.create_oval(x-size/2, y-size/2, x+size/2, y+size/2, fill=_norm_color(color) if color else self.pen_color, outline=_norm_color(color) if color else self.pen_color)
     def write(self, arg, move=False, align="left", font=("Arial", 12, "normal")):
         x, y = self._xy()
         anchor = {"left": "w", "center": "center", "right": "e"}.get(align, "w")
@@ -57134,18 +57189,23 @@ class _Turtle:
     def color(self, *args):
         if not args: return (self.pen_color, self.fill_color)
         if len(args) == 1:
-            if isinstance(args[0], (list, tuple)):
-                self.pen_color, self.fill_color = args[0][0], args[0][-1]
+            a = args[0]
+            if isinstance(a, (list, tuple)) and len(a) == 3 and all(isinstance(v, (int, float)) for v in a):
+                self.pen_color = self.fill_color = _norm_color(a)
+            elif isinstance(a, (list, tuple)):
+                self.pen_color, self.fill_color = _norm_color(a[0]), _norm_color(a[-1])
             else:
-                self.pen_color = self.fill_color = args[0]
+                self.pen_color = self.fill_color = _norm_color(a)
+        elif len(args) == 3 and all(isinstance(v, (int, float)) for v in args):
+            self.pen_color = self.fill_color = _norm_color(args)
         else:
-            self.pen_color, self.fill_color = args[0], args[1]
+            self.pen_color, self.fill_color = _norm_color(args[0]), _norm_color(args[1])
     def pencolor(self, color=None):
         if color is None: return self.pen_color
-        self.pen_color = color
+        self.pen_color = _norm_color(color)
     def fillcolor(self, color=None):
         if color is None: return self.fill_color
-        self.fill_color = color
+        self.fill_color = _norm_color(color)
     def pensize(self, width=None):
         if width is None: return self.pen_size
         self.pen_size = width
@@ -57167,9 +57227,60 @@ class _Turtle:
     def showturtle(self): self.visible = True
     st = showturtle
     def isvisible(self): return self.visible
-    def shape(self, name=None): return "classic"
+    def shape(self, name=None):
+        if name is None: return self._shape
+        self._shape = name
+    def shapesize(self, stretch_wid=None, stretch_len=None, outline=None):
+        if stretch_wid is None: return self._shapesize
+        self._shapesize = (stretch_wid, stretch_len or stretch_wid, outline or 1)
+    turtlesize = shapesize
+    def tilt(self, angle): self._tilt = (self._tilt + angle) % 360
+    def tiltangle(self, angle=None):
+        if angle is None: return self._tilt
+        self._tilt = angle % 360
+    def shearfactor(self, shear=None): return 0.0
+    def shapetransform(self, *args): return (1, 0, 0, 1)
+    def resizemode(self, mode=None):
+        if mode is None: return self._resizemode
+        self._resizemode = mode
+    def setundobuffer(self, size): pass
+    def undobufferentries(self): return len(self._undo_stack)
+    def undo(self):
+        if not self._undo_stack: return
+        x, y, heading, last_item = self._undo_stack.pop()
+        if self.canvas._items and (last_item is None or max(self.canvas._items.keys()) != last_item):
+            self.canvas.delete(max(self.canvas._items.keys()))
+        self.x, self.y, self.heading_deg = x, y, heading
+    def begin_poly(self): self._poly = [(self.x, self.y)]
+    def end_poly(self): pass
+    def get_poly(self): return tuple(self._poly or [(self.x, self.y)])
+    def clone(self):
+        c = _Turtle(self._shape)
+        c.x, c.y, c.heading_deg = self.x, self.y, self.heading_deg
+        c.pen_color, c.fill_color, c.pen_size = self.pen_color, self.fill_color, self.pen_size
+        c.pen_down = self.pen_down
+        return c
+    def getpen(self): return self
+    getturtle = getpen
+    def getscreen(self): return self.screen
+    def radians(self): self._angle_factor = 57.29577951308232
+    def degrees(self, fullcircle=360.0): self._angle_factor = 360.0 / fullcircle
+    def pen(self, pendict=None, **kw):
+        state = {"shown": self.visible, "pendown": self.pen_down, "pencolor": self.pen_color,
+                 "fillcolor": self.fill_color, "pensize": self.pen_size, "speed": self.speed_value,
+                 "resizemode": self._resizemode, "stretchfactor": self._shapesize[:2],
+                 "shearfactor": 0.0, "outline": self._shapesize[2], "tilt": self._tilt}
+        if pendict is None and not kw: return state
+        d = dict(pendict or {}); d.update(kw)
+        if "pencolor" in d: self.pencolor(d["pencolor"])
+        if "fillcolor" in d: self.fillcolor(d["fillcolor"])
+        if "pensize" in d: self.pensize(d["pensize"])
+        if "pendown" in d: self.pen_down = bool(d["pendown"])
+        if "shown" in d: self.visible = bool(d["shown"])
+        if "speed" in d: self.speed(d["speed"])
+        return state
     def stamp(self):
-        self.dot(10, self.pen_color); self._stamp_seq += 1; return self._stamp_seq
+        self.dot(10 * max(self._shapesize[0], self._shapesize[1]), self.pen_color); self._stamp_seq += 1; return self._stamp_seq
     def clearstamp(self, stampid): pass
     def clear(self): self.canvas.delete("all")
     def reset(self):
@@ -57338,6 +57449,10 @@ _TK_CONSTANTS = {
     "RAISED": "raised", "SUNKEN": "sunken", "FLAT": "flat", "RIDGE": "ridge", "GROOVE": "groove", "SOLID": "solid",
     "SINGLE": "single", "BROWSE": "browse", "MULTIPLE": "multiple", "EXTENDED": "extended",
     "WORD": "word", "CHAR": "char", "TRUE": True, "FALSE": False,
+    "FIRST": "first", "LAST": "last", "PIESLICE": "pieslice", "CHORD": "chord", "ARC": "arc",
+    "ROUND": "round", "PROJECTING": "projecting", "BUTT": "butt", "BEVEL": "bevel", "MITER": "miter",
+    "UNDERLINE": "underline", "SEL": "sel", "SEL_FIRST": "sel.first", "SEL_LAST": "sel.last",
+    "ANCHOR": "anchor", "BASELINE": "baseline", "MOVETO": "moveto", "SCROLL": "scroll", "UNITS": "units", "PAGES": "pages",
 }
 def _install_tkinter():
     attrs = {
@@ -57402,13 +57517,30 @@ def _install_turtle():
              "listen": lambda: None, "onkey": lambda f, k: _get_screen().onkey(f, k),
              "onkeypress": lambda f, k: _get_screen().onkey(f, k),
              "onclick": lambda f, b=1, add=None: _get_screen().onclick(f, b, add),
-             "ontimer": lambda f, t=0: _get_screen().ontimer(f, t)}
+             "ontimer": lambda f, t=0: _get_screen().ontimer(f, t),
+             "colormode": lambda c=None: _get_screen().colormode(c),
+             "delay": lambda d=None: _get_screen().delay(d),
+             "mode": lambda m=None: _get_screen().mode(m),
+             "window_width": lambda: _get_screen().window_width(),
+             "window_height": lambda: _get_screen().window_height(),
+             "setworldcoordinates": lambda *a: _get_screen().setworldcoordinates(*a),
+             "register_shape": lambda n, sh=None: _get_screen().register_shape(n, sh),
+             "addshape": lambda n, sh=None: _get_screen().register_shape(n, sh),
+             "getshapes": lambda: _get_screen().getshapes(),
+             "turtles": lambda: _get_screen().turtles(),
+             "resetscreen": lambda: _get_screen().resetscreen(),
+             "clearscreen": lambda: _get_screen().clearscreen(),
+             "textinput": lambda t, p: None, "numinput": lambda t, p, default=None, minval=None, maxval=None: default,
+             "getscreen": lambda: _get_screen(), "getpen": lambda: _get_turtle(), "getturtle": lambda: _get_turtle(),
+             "radians": lambda: _get_turtle().radians(), "degrees": lambda f=360.0: _get_turtle().degrees(f)}
     for name in ["forward","fd","backward","back","bk","left","lt","right","rt","goto","setpos",
                  "setposition","setx","sety","home","circle","dot","write","penup","pu","up",
                  "pendown","pd","down","isdown","color","pencolor","fillcolor","pensize","width",
                  "speed","begin_fill","end_fill","filling","hideturtle","ht","showturtle","st",
                  "isvisible","shape","stamp","clear","reset","position","pos","xcor","ycor",
-                 "heading","setheading","seth","distance","towards"]:
+                 "heading","setheading","seth","distance","towards","shapesize","turtlesize","tilt","tiltangle",
+                 "undo","begin_poly","end_poly","get_poly","clone","pen","setundobuffer","undobufferentries",
+                 "resizemode","shearfactor","shapetransform","clearstamp"]:
         attrs[name] = (lambda n: (lambda *a, **k: getattr(_get_turtle(), n)(*a, **k)))(name)
     return _make_module("turtle", attrs)
 def _install_pygame():
