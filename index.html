@@ -41,7 +41,10 @@
   fontLigatures:false,
   disableLayerHinting:false,
   roundedSelection:false,
-  overviewRulerBorder:false
+  overviewRulerBorder:false,
+  formatOnPaste:false,
+  formatOnType:false,
+  autoIndent:'keep'
  };
  /* عمود أرقام الأسطر على الهاتف: أضيق بحوالي ٨٠٪ (طلب محمد) —
     رقم السطر يفضل ظاهر، ومن غير هامش رموز جانبي على الشاشات الضيقة.
@@ -166,6 +169,29 @@
     return _sh.apply(this,arguments);
    };
    window.scheduleHighlight.__nxGuarded=1;
+  }
+ }catch(e){}
+ /* لصق حرفي: كود متعدد الأسطر يتلصق بمسافاته بالحرف،
+    من غير إعادة تنسيق/إزاحة تكسر Python (طلب محمد) */
+ try{
+  if(!window.__nxPasteLiteral){
+   window.__nxPasteLiteral=1;
+   document.addEventListener('paste',function(e){
+    try{
+     var ed=window.__proMonaco&&window.__proMonaco.editor;
+     if(!ed||!e.clipboardData)return;
+     var t=e.target;
+     if(!t||!t.closest||!t.closest('.monaco-editor'))return;
+     var text=e.clipboardData.getData('text');
+     if(!text||text.indexOf('\n')<0)return;
+     var sel=ed.getSelection();if(!sel)return;
+     e.preventDefault();e.stopPropagation();
+     ed.pushUndoStop();
+     ed.executeEdits('nxPasteLiteral',[{range:sel,
+      text:text.replace(/\r\n?/g,'\n'),forceMoveMarkers:true}]);
+     ed.pushUndoStop();ed.focus();
+    }catch(err){}
+   },true);
   }
  }catch(e){}
  function loop(){
@@ -30259,7 +30285,7 @@ function createEditor(){
   wordWrap:document.body.classList.contains("wrapCode")?"on":"off",
   tabSize:4,insertSpaces:true,detectIndentation:false,tabCompletion:"off",
   autoClosingBrackets:"always",autoClosingQuotes:"always",
-  autoSurround:"languageDefined",formatOnType:true,formatOnPaste:true,
+  autoSurround:"languageDefined",formatOnType:false,formatOnPaste:false,autoIndent:"keep",
   suggestOnTriggerCharacters:true,quickSuggestions:true,
   parameterHints:{enabled:true},hover:{enabled:true},
   multiCursorModifier:"alt",multiCursorMergeOverlapping:true,
