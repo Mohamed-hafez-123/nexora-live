@@ -75998,8 +75998,8 @@ function syncChromeTiles(){
 (function(){
  var edit=false,btn=null,lastTap=0;
  function inputs(){return document.querySelectorAll('#ta,#bigInput,.monaco-editor textarea.inputarea,.monaco-editor textarea')}
- function apply(){inputs().forEach(function(el){el.setAttribute('inputmode',edit?'text':'none')});
-  if(btn){btn.textContent=edit?'👁 تنقّل':'✏️ تحرير';btn.setAttribute('aria-label',edit?'إغلاق الكيبورد والتنقل':'فتح الكيبورد للتحرير')}}
+ function apply(){inputs().forEach(function(el){var m=edit?'text':'none';if(el.getAttribute('inputmode')!==m)el.setAttribute('inputmode',m)});
+  if(btn){var t=edit?'👁 تنقّل':'✏️ تحرير';if(btn.textContent!==t)btn.textContent=t;var a=edit?'إغلاق الكيبورد والتنقل':'فتح الكيبورد للتحرير';if(btn.getAttribute('aria-label')!==a)btn.setAttribute('aria-label',a)}}
  function setEdit(v,focusIt){edit=!!v;apply();
   if(edit&&focusIt){var el=document.querySelector('.monaco-editor textarea.inputarea')||document.getElementById('ta');if(el)el.focus()}
   if(!edit&&document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
@@ -76009,22 +76009,20 @@ function syncChromeTiles(){
   document.body.appendChild(btn);apply()}
  document.addEventListener('focusin',function(e){if(!edit&&e.target&&e.target.matches&&e.target.matches('#ta,#bigInput,.monaco-editor textarea'))e.target.setAttribute('inputmode','none')},true);
  document.addEventListener('touchend',function(e){if(edit)return;var t=e.target;if(!t||!t.closest||!t.closest('.editorWrap'))return;var now=Date.now();if(now-lastTap<350)setEdit(true,true);lastTap=now},{passive:true});
- new MutationObserver(function(){apply()}).observe(document.documentElement,{childList:true,subtree:true});
+ var moT=0;new MutationObserver(function(){var n=Date.now();if(n-moT<800)return;moT=n;apply()}).observe(document.documentElement,{childList:true,subtree:true});
  setInterval(function(){makeBtn();apply()},600);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){makeBtn();apply()});else{makeBtn();apply()}
  window.__nxSetEditMode=setEdit;
 })();
 </script>
 <script id="nxInstantUpdate">
-(function(){window.__NX_BUILD='v36-instant-update';
+(function(){window.__NX_BUILD='v37-unfreeze';
  try{if(!('serviceWorker' in navigator)||window.self!==window.top)return;
   var reloading=false;
   function reloadOnce(tag){if(reloading)return;try{var k='nx-sw-reloaded-'+tag;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}reloading=true;location.reload()}
-  navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='NEXORA_SW_UPDATED')reloadOnce(e.data.cache||'sw')});
-  navigator.serviceWorker.addEventListener('controllerchange',function(){reloadOnce('controller-'+Date.now().toString().slice(0,-4))});
+  navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='NEXORA_SW_UPDATED'&&e.data.cache&&e.data.cache.indexOf('v37')===-1)reloadOnce(e.data.cache)});
   function check(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){})}
-  check();setInterval(check,60000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+  check();
  }catch(e){}
 })();
 </script>
