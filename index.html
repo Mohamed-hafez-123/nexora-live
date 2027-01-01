@@ -5808,8 +5808,11 @@ function runPython(code,p,f,inputLines,onProgress,done){
    var dictFn=py.globals.get("dict"),g=dictFn();
    g.set("__name__","__main__");g.set("__file__",f.name);
    py.globals.set("_nexora_globals",g);
+   py.globals.set("_nexora_compat_source",
+    (window.PYTHON_COMPAT_A_SOURCE||"")+"\n"+(window.PYTHON_COMPAT_OS_SOURCE||""));
    var setup=[
     "import builtins, sys, os",
+    "exec(compile(_nexora_compat_source,'<nexora-compat>','exec'),globals())",
     "_nexora_queue=list(_nexora_inputs)",
     "def _nexora_input(prompt=''):",
     "    if prompt:",
@@ -15314,6 +15317,7 @@ function bigRunWorkerMain(){
     });
   };
   return loadPkgs.then(micropipStep).then(function(){
+   py.globals.set("_nx_compat_source",cfg.compatSource||"");
    py.globals.set("_nx_inputs",py.toPy(cfg.inputs||[]));
    py.globals.set("_nx_env",py.toPy(cfg.env||{}));
    py.globals.set("_nx_dir",dir);
@@ -15321,6 +15325,7 @@ function bigRunWorkerMain(){
    py.globals.set("_nx_future",py.toPy(cfg.future||[]));
    var setup=[
     "import builtins, sys, os, __future__, traceback, types, json, linecache",
+    "exec(compile(_nx_compat_source,'<nexora-compat>','exec'),globals())",
     "_nx_queue=list(_nx_inputs)",
     "def _nx_input(prompt=''):",
     "    if prompt:",
@@ -15844,6 +15849,7 @@ function runPythonBig(spec,p,f,inputLines,onProgress,done){
       total:PY_TOTAL,cacheKeyBase:PYODIDE_CDN,
       inputs:inputLines||[],env:envObj,pkgs:pkgs,micropip:list,
       future:scan.future,fileName:f.name,
+      compatSource:(window.PYTHON_COMPAT_A_SOURCE||"")+"\n"+(window.PYTHON_COMPAT_OS_SOURCE||""),
       projectFiles:projectFiles,
       stepLimit:Math.min(500000000,
        Math.max(3000000,totalLines*30))
@@ -36491,6 +36497,7 @@ function runPythonWorker(code,p,f,inputLines,onProgress,done){
    files:PY_FILES,total:PY_TOTAL,
    cacheKeyBase:PYODIDE_CDN,inputs:inputLines||[],env:envObj,
    pkgs:pkgs,micropip:list,future:[],fileName:f?f.name:"main.py",
+   compatSource:(window.PYTHON_COMPAT_A_SOURCE||"")+"\n"+(window.PYTHON_COMPAT_OS_SOURCE||""),
    stepLimit:3000000,
    projectFiles:projectFiles}});
   };
@@ -53455,6 +53462,12 @@ window.__nxPyLoadPackages=function(importNames){
  if(names.indexOf("jwt")>-1||names.indexOf("uvicorn")>-1)packages.push("ssl");
  if(names.indexOf("uvicorn")>-1)packages.push("click");
  if(names.indexOf("httpx")>-1)packages.push("certifi");
+ /* اعتماديات حقيقية غير معلنة في فهرس Pyodide (مُختبَرة 2027-01-01):
+    استيرادها وحدها كان يسقط، وباعتماديتها تنجح 5/5. */
+ if(names.indexOf("prompt_toolkit")>-1)packages.push("wcwidth");
+ if(names.indexOf("smart_open")>-1)packages.push("wrapt");
+ if(names.indexOf("soupsieve")>-1)packages.push("beautifulsoup4");
+ if(names.indexOf("stack_data")>-1)packages.push("executing","asttokens","pure-eval");
  if(names.indexOf("fastapi")>-1)packages.push("pydantic","ssl");
  if(names.indexOf("redis")>-1||names.indexOf("fakeredis")>-1)packages.push("ssl");
  if(names.indexOf("sklearn")>-1)packages.push("scikit-learn");
@@ -59093,7 +59106,7 @@ function runGui(code,p,f,inputLines,onProgress,done,mountTarget,dialogAnswers){
    files:(p&&p.files||[]).map(function(x){return{name:x.name,dir:x.dir||"",code:x.code||""}}),
    packages:packages,
    micropip:(prepared&&prepared.micropip)?prepared.micropip:micropip,
-   guiSource:PY_GUI_SOURCE,dialogAnswers:session.dialogAnswers,
+   guiSource:PY_GUI_SOURCE+"\n"+(window.PYTHON_COMPAT_A_SOURCE||"")+"\n"+(window.PYTHON_COMPAT_OS_SOURCE||""),dialogAnswers:session.dialogAnswers,
    mirrors:(typeof PY_MIRRORS!=="undefined"?PY_MIRRORS:["https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"])
   };
   var transfer=[];
@@ -75740,6 +75753,8 @@ function syncChromeTiles(){
 <script src="assets/core-complete/workspace-git.js"></script>
 <script src="assets/core-complete/debug-tools.js"></script>
 <script src="assets/core-complete/python-hard.js"></script>
+<script src="assets/core-complete/python-compat-a.js"></script>
+<script src="assets/core-complete/python-compat-os.js"></script>
 <script src="assets/core-complete/integrator.js"></script>
 <script src="assets/core-complete/pro-phase1.js"></script>
 <!-- Nexora AI Engineering (Instinct): سطر التركيب الوحيد -->
