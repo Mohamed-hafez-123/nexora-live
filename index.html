@@ -41,6 +41,15 @@
   roundedSelection:false,
   overviewRulerBorder:false
  };
+ /* عمود أرقام الأسطر على الهاتف: أضيق بحوالي ٨٠٪ (طلب محمد) —
+    رقم السطر يفضل ظاهر، ومن غير هامش رموز جانبي على الشاشات الضيقة.
+    التابلت/الشاشة الكبيرة يفضل زي ما هو. */
+ function gutterOpts(){
+  var w=window.innerWidth||document.documentElement.clientWidth||0;
+  return w<=699
+   ? {glyphMargin:false,lineNumbersMinChars:1,lineDecorationsWidth:2}
+   : {glyphMargin:true,lineNumbersMinChars:2,lineDecorationsWidth:4};
+ }
  /* مقاسات صحيحة بالبكسل: floor للعرض والارتفاع inline، وبعدها layout يدوي */
  var pendingLayout=false;
  function doLayout(){
@@ -137,7 +146,7 @@
    ed.updateOptions=function(o){
     /* بندمج إعداداتنا فوق أي إعداد جاي من التطبيق، وبعدين لو الناتج نفسه نتخطى */
     var merged={};
-    try{for(var k in (o||{}))merged[k]=o[k];for(var f in NOOPTS)merged[f]=NOOPTS[f]}catch(e){}
+    try{for(var k in (o||{}))merged[k]=o[k];for(var f in NOOPTS)merged[f]=NOOPTS[f];var go=gutterOpts();for(var g in go)merged[g]=go[g]}catch(e){}
     var sig='';
     try{var ks=Object.keys(merged).sort(),norm={};ks.forEach(function(k){norm[k]=merged[k]});sig=JSON.stringify(norm)}catch(e){sig='?'}
     if(sig===last)return;
@@ -1324,6 +1333,12 @@ body.noMinimap .minimap{display:none}
 .bottomNav button.on{color:var(--txt);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 30%,var(--panel2)),var(--panel2));
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent),0 0 18px color-mix(in srgb,var(--accent) 22%,transparent)}
 .bottomNav button.on::after{content:"";position:absolute;bottom:4px;width:22px;height:3px;border-radius:99px;background:var(--accent);box-shadow:0 0 9px var(--accent)}
+/* ترس الإعدادات فوق، والقفل في قلبه */
+.topGearBar{flex:none;display:flex;justify-content:flex-end;align-items:center;padding:6px 12px 0;z-index:45}
+.gearCluster{position:relative;width:48px;height:48px;flex:none}
+.gearBtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:27px;line-height:1;color:var(--txt);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 28%,var(--panel2)),var(--panel2));box-shadow:0 0 16px color-mix(in srgb,var(--accent) 35%,transparent);cursor:pointer}
+.gearBtn:active{transform:scale(.96)}
+.gearLock{position:absolute;inset:0;margin:auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;line-height:1;background:var(--panel);border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);cursor:pointer;padding:0}
 
 /* page headers + hero */
 .pageHead{margin:4px 2px 18px}
@@ -2040,6 +2055,10 @@ if(p&&(!_pinBest||(+p.ts||0)>=(+_pinBest.ts||0)))_pinBest=p});
 if(_pinBest&&_pinBest.enabled&&_pinBest.hash)document.body.classList.add("pinLocked");
 }catch(e){try{nxSilentCatch(e,"L9")}catch(_e){}}</script>
 
+<div class="topGearBar"><div class="gearCluster">
+<button class="gearBtn" id="settingsGearBtn" title="الإعدادات" aria-label="الإعدادات">⚙</button>
+<button class="gearLock" id="pinTopBtn" style="display:none" title="اقفل المحرر دلوقتي" aria-label="اقفل المحرر دلوقتي">🔒</button>
+</div></div>
 <div id="pages">
 <section class="page scrollPage active" id="page-home" aria-label="الرئيسية"><div class="pageInner" id="homeInner"></div></section>
 <section class="page scrollPage" id="page-languages" aria-label="اختيار اللغة"><div class="pageInner" id="languagesInner"></div></section>
@@ -2074,7 +2093,6 @@ if(_pinBest&&_pinBest.enabled&&_pinBest.hash)document.body.classList.add("pinLoc
   <button class="iconBtn" id="dlBtn" title="تنزيل الملف" aria-label="تنزيل الملف">⬇</button>
   <button class="iconBtn" id="resultsBtn" title="صفحة النتائج" aria-label="صفحة النتائج">▥</button>
   <button class="iconBtn" id="expandEditorBtn" title="تكبير المحرر / إظهار النتائج" aria-label="تكبير المحرر أو إظهار النتائج">⛶</button>
-  <button class="iconBtn" id="pinTopBtn" style="display:none" title="اقفل المحرر دلوقتي" aria-label="اقفل المحرر دلوقتي">🔒</button>
   <button class="runBtn" id="runBtn">▶ تشغيل</button>
 </header>
 
@@ -2136,8 +2154,6 @@ if(_pinBest&&_pinBest.enabled&&_pinBest.hash)document.body.classList.add("pinLoc
   <button data-nav="languages"><span class="navIco">&lt;/&gt;</span>اللغات</button>
   <button data-nav="projects"><span class="navIco">▦</span>مشاريعي</button>
   <button data-nav="templates"><span class="navIco">✦</span>القوالب</button>
-  <button data-nav="settings"><span class="navIco">⚙</span>إعداداتي</button>
-  <button id="pinNavBtn" style="display:none" aria-label="اقفل المحرر دلوقتي"><span class="navIco">🔒</span>اقفل</button>
 </nav>
 
 <div class="modalOverlay" id="createOverlay">
@@ -17903,6 +17919,8 @@ var navBtn=document.getElementById("pinNavBtn");
 if(navBtn)navBtn.addEventListener("click",pinShow);
 var topBtn=document.getElementById("pinTopBtn");
 if(topBtn)topBtn.addEventListener("click",pinShow);
+var gearBtn=document.getElementById("settingsGearBtn");
+if(gearBtn)gearBtn.addEventListener("click",function(){showPage("settings")});
 document.addEventListener("visibilitychange",function(){
  if(document.hidden){pinHiddenAt=Date.now();}
  else if(pin.enabled&&pin.hash&&pinUnlocked&&pinHiddenAt&&
@@ -36075,6 +36093,10 @@ window.__nxMissingBigBanner=function(missing){
  });
  try{sessionStorage.setItem(_sessKey,JSON.stringify(_shown))}catch(e){}
  if(!_now.length)return;
+ /* إقرار دائم: الرسالة تظهر مرة واحدة بس لنفس المشروع/الملف،
+    وبعدها ما تتكررش كل فتح. المرجع نفسه يفضل زي ما هو. */
+ _now.forEach(function(m){_ack[(m.project||"")+"|"+(m.file||"")]=Date.now()});
+ try{localStorage.setItem(_ackKey,JSON.stringify(_ack))}catch(e){}
  var first=_now[0];
  var msg="تعذر تحميل الملف الضخم «"+first.file+"» من مشروع «"+
   first.project+"»"+(first.lines?" ("+first.lines.toLocaleString("ar-EG")+" سطر)":"")+
