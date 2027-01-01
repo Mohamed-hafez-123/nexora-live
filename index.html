@@ -2152,7 +2152,7 @@ if(_pinBest&&_pinBest.enabled&&_pinBest.hash)document.body.classList.add("pinLoc
             <div class="curLine" id="curLine"></div>
             <pre class="hl" id="hl" aria-hidden="true"></pre>
             <div class="foldView" id="foldView" style="display:none"></div>
-            <textarea class="ta" id="ta" inputmode="none" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="محرر الكود — اكتب كودك هنا"></textarea>
+            <textarea class="ta" id="ta" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="محرر الكود — اكتب كودك هنا"></textarea>
           </div>
         </div>
       </div>
@@ -2160,7 +2160,7 @@ if(_pinBest&&_pinBest.enabled&&_pinBest.hash)document.body.classList.add("pinLoc
         <div id="bigScroll"><div id="bigSpacer"><div id="bigView">
           <div id="bigRows"><div id="bigRowsInner"></div></div>
           <div id="bigCursor" style="display:none"></div>
-          <textarea id="bigInput" inputmode="none" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="محرر الكود — اكتب كودك هنا"></textarea>
+          <textarea id="bigInput" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="محرر الكود — اكتب كودك هنا"></textarea>
         </div></div></div>
       </div>
       <div class="minimap" id="minimap" title="خريطة مصغرة — اضغط للتنقل"></div>
@@ -75994,38 +75994,6 @@ function syncChromeTiles(){
 <script src="assets/core-complete/pro-phase1.js"></script>
 <!-- Nexora AI Engineering (Instinct): سطر التركيب الوحيد -->
 <script src="assets/nxai/core.js" defer></script>
-<script id="nxKeyboardGuard">
-(function(){
- var edit=false,btn=null,lastTap=0;
- function inputs(){return document.querySelectorAll('#ta,#bigInput,.monaco-editor textarea.inputarea,.monaco-editor textarea')}
- function apply(){inputs().forEach(function(el){var m=edit?'text':'none';if(el.getAttribute('inputmode')!==m)el.setAttribute('inputmode',m)});
-  if(btn){var t=edit?'👁 تنقّل':'✏️ تحرير';if(btn.textContent!==t)btn.textContent=t;var a=edit?'إغلاق الكيبورد والتنقل':'فتح الكيبورد للتحرير';if(btn.getAttribute('aria-label')!==a)btn.setAttribute('aria-label',a)}}
- function setEdit(v,focusIt){edit=!!v;apply();
-  if(edit&&focusIt){var el=document.querySelector('.monaco-editor textarea.inputarea')||document.getElementById('ta');if(el)el.focus()}
-  if(!edit&&document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
- function makeBtn(){if(btn||!document.body)return;btn=document.createElement('button');btn.id='nxKbToggle';btn.type='button';
-  btn.style.cssText='position:fixed;inset-inline-end:12px;bottom:196px;z-index:9999;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(167,139,250,.8);background:rgba(76,29,149,.92);color:#fff;font:700 14px system-ui;box-shadow:0 0 18px rgba(139,92,246,.65)';
-  btn.addEventListener('click',function(e){e.preventDefault();setEdit(!edit,true)});
-  document.body.appendChild(btn);apply()}
- document.addEventListener('focusin',function(e){if(!edit&&e.target&&e.target.matches&&e.target.matches('#ta,#bigInput,.monaco-editor textarea'))e.target.setAttribute('inputmode','none')},true);
- document.addEventListener('touchend',function(e){if(edit)return;var t=e.target;if(!t||!t.closest||!t.closest('.editorWrap'))return;var now=Date.now();if(now-lastTap<350)setEdit(true,true);lastTap=now},{passive:true});
- var moT=0;new MutationObserver(function(){var n=Date.now();if(n-moT<800)return;moT=n;apply()}).observe(document.documentElement,{childList:true,subtree:true});
- setInterval(function(){makeBtn();apply()},600);
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){makeBtn();apply()});else{makeBtn();apply()}
- window.__nxSetEditMode=setEdit;
-})();
-</script>
-<script id="nxInstantUpdate">
-(function(){window.__NX_BUILD='v37-unfreeze';
- try{if(!('serviceWorker' in navigator)||window.self!==window.top)return;
-  var reloading=false;
-  function reloadOnce(tag){if(reloading)return;try{var k='nx-sw-reloaded-'+tag;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}reloading=true;location.reload()}
-  navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='NEXORA_SW_UPDATED'&&e.data.cache&&e.data.cache.indexOf('v37')===-1)reloadOnce(e.data.cache)});
-  function check(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){})}
-  check();
- }catch(e){}
-})();
-</script>
 </body>
 
 

@@ -6,7 +6,7 @@
    - الأصول الثابتة والمحركات المحلية: كاش أولاً مع تحديث خلفي،
      فاللي اتحمّل مرة (Monaco/Pyodide/TypeScript/PGlite) يشتغل أوفلاين.
    - ممنوع رد HTML يتخزن أو يتقدم كأنه ملف أصول. */
-var CACHE = "nexora-lab-pwa-v37-unfreeze";
+var CACHE = "nexora-lab-pwa-v38-simple";
 var ROOT = self.location.pathname.replace(/assets\/sw\.js$/, "").replace(/sw\.js$/, "");
 var CORE = [
   ROOT + "index.html",
@@ -74,13 +74,6 @@ self.addEventListener("activate", function (event) {
       }));
     }).then(function () {
       return self.clients.claim();
-    }).then(function () {
-      return self.clients.matchAll({ type: "window", includeUncontrolled: true })
-        .then(function (list) {
-          list.forEach(function (c) {
-            try { c.postMessage({ type: "NEXORA_SW_UPDATED", cache: CACHE }); } catch (e) {}
-          });
-        });
     })
   );
 });
