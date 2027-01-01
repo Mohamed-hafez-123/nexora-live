@@ -1335,6 +1335,7 @@ body.noMinimap .minimap{display:none}
 .bottomNav button.on::after{content:"";position:absolute;bottom:4px;width:22px;height:3px;border-radius:99px;background:var(--accent);box-shadow:0 0 9px var(--accent)}
 /* ترس الإعدادات فوق، والقفل في قلبه */
 .topGearBar{flex:none;display:flex;justify-content:flex-end;align-items:center;padding:6px 12px 0;z-index:45}
+body:not(.onHome) .topGearBar{display:none!important}
 .gearCluster{position:relative;width:48px;height:48px;flex:none}
 .gearBtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:27px;line-height:1;color:var(--txt);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 28%,var(--panel2)),var(--panel2));box-shadow:0 0 16px color-mix(in srgb,var(--accent) 35%,transparent);cursor:pointer}
 .gearBtn:active{transform:scale(.96)}
@@ -2044,7 +2045,7 @@ window.addEventListener("error",function(e){try{window.__nxPageErrors.push(Strin
 })();
 </script>
 </head>
-<body data-theme="nexora">
+<body data-theme="nexora" class="onHome">
 <script>try{var _pinCands=[];
 try{_pinCands.push(JSON.parse(localStorage.getItem("nexora-lab-mohamed-v1-pin")))}catch(e){try{nxSilentCatch(e,"L2")}catch(_e){}}
 try{_pinCands.push(JSON.parse(sessionStorage.getItem("nexora-lab-mohamed-v1-pin")))}catch(e){try{nxSilentCatch(e,"L3")}catch(_e){}}
@@ -6718,6 +6719,7 @@ var PAGE_ACCENTS={languages:["#7c4de0","#c93a7d"],projects:["#2f9fd8","#6d74e8"]
 function showPage(name){
  appState.page=name;
  document.body.classList.toggle("inEditor",name==="editor");
+ document.body.classList.toggle("onHome",name==="home");
  ["home","languages","projects","templates","settings","editor","results"].forEach(function(p){
   $("page-"+p).classList.toggle("active",p===name)});
  var navName=(name==="editor"||name==="results")?"projects":name;
@@ -11651,6 +11653,7 @@ showPage=function(name){
   _origShowPage(name);return}
  appState.page="roadmap";
  document.body.classList.remove("inEditor");
+ document.body.classList.remove("onHome");
  Array.prototype.forEach.call(document.querySelectorAll(".page"),
   function(p){p.classList.toggle("active",p.id==="page-roadmap")});
  Array.prototype.forEach.call($("bottomNav").children,function(b){
@@ -20951,6 +20954,7 @@ showPage=function(name){
   ensureLearnPage();
   appState.page="learn";
   document.body.classList.remove("inEditor");
+  document.body.classList.remove("onHome");
   Array.prototype.forEach.call(document.querySelectorAll("#pages .page"),function(p){
    p.classList.toggle("active",p.id==="page-learn")});
   Array.prototype.forEach.call($("bottomNav").children,function(b){
@@ -41421,11 +41425,12 @@ function labelOf(btn){
 function ensureCustomBtn(bar){
  var b=$("nxSymCustomBtn");
  if(b){
+  if(b.textContent!=="⚙")b.textContent="⚙";
   if(b.parentNode!==bar||bar.firstChild!==b)bar.insertBefore(b,bar.firstChild);
   return b;
  }
  b=document.createElement("button");
- b.id="nxSymCustomBtn";b.textContent="⚙ تخصيص";
+ b.id="nxSymCustomBtn";b.textContent="⚙";
  b.title="تخصيص الشريط السفلي: ترتيب وإخفاء وإضافة";
  b.setAttribute("aria-label","تخصيص الشريط السفلي");
  b.setAttribute("aria-haspopup","dialog");
@@ -41462,6 +41467,7 @@ function collectItems(bar,langId){
  });
 }
 function applyCustom(){
+ if(window.__nxTouching)return;
  var bar=$("symBar");if(!bar)return;
  var customBtn=ensureCustomBtn(bar);
  var langId=currentLang();
@@ -41493,7 +41499,7 @@ function applyCustom(){
  }
  if(customBtn.parentNode!==bar||bar.firstChild!==customBtn)
   bar.insertBefore(customBtn,bar.firstChild);
- if(!bar.__nxSymScrolled)bar.scrollLeft=0;
+ if(!bar.__nxSymScrollBound){bar.__nxSymScrollBound=1;bar.addEventListener("scroll",function(){bar.__nxSymScrolled=true},{passive:true});}
 }
 function ensureSheet(){
  var sheet=$("nxSymSheet");
@@ -54475,7 +54481,7 @@ body.monacoOn #page-editor .symBar{display:flex!important}
 #nxToolBar .nxTbBtn.nxTbMore .nxTbIco{color:#fff}
 /* زر تخصيص الرموز ولوحته شغالين على كل المقاسات، مش الموبايل بس */
 #page-editor #nxSymCustomBtn{display:inline-flex;align-items:center;justify-content:center;
- flex:none;min-width:44px;min-height:44px;height:44px;padding:0 12px;border-radius:10px;
+ flex:none;width:44px;min-width:44px;max-width:44px;min-height:44px;height:44px;padding:0;border-radius:10px;
  border:1px dashed rgba(150,130,255,.55);background:rgba(20,22,72,.6);
  color:#dfe3ff;font-size:12.5px;font-weight:900;white-space:nowrap;
  position:sticky;right:0;z-index:2;background:linear-gradient(160deg,rgba(88,60,200,.75),rgba(20,22,72,.95));
@@ -54532,7 +54538,7 @@ function $(id){return document.getElementById(id)}
 var FULL_SYMS=["(",")","\"",":","*","'","؛","!","؟","/","+","-","&","_","$","#","@","~",
  "«","»","٪","•","[","]","}","{","π","÷","×","=","|","€","£",".","^","<",">",
  ";",",","%","==","!=","<=",">=","&&","||","=>","->",
- "¶","§","✓","™","®","∆","©","`"];
+ "¶","§","✓","™","®","∆","©","`","ج.م","\\"];
 function panel(name){
  if(typeof showPage==="function"&&window.appState&&appState.page!=="editor")showPage("editor");
  if(window.state)state.panel=(state.panel===name)?null:name;
@@ -54630,7 +54636,7 @@ body.inEditor .editorWrap::after{display:none!important;content:none!important}
 #nxToolBar .nxTbIco svg{width:20px;height:20px;display:block}
 body.inEditor.monacoOn #nxPyMark{opacity:.5}
 #page-editor #nxSymCustomBtn{order:-1!important;position:sticky;left:0;right:auto;z-index:4;
- min-width:96px;border-radius:11px;border:1px solid rgba(196,181,253,.7);
+ width:44px;min-width:44px;max-width:44px;padding:0;border-radius:11px;border:1px solid rgba(196,181,253,.7);
  background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;
  box-shadow:10px 0 18px rgba(6,7,34,.85),0 4px 16px rgba(124,58,237,.5)}
 body.inEditor #symBar{gap:6px;
@@ -54677,7 +54683,7 @@ body.inEditor #symBar .sym:active{transform:scale(.93);background:linear-gradien
  body.inEditor #symBar .sym,body.inEditor #symBar .nxLangSym{
   width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;font-size:14.5px;border-radius:10px}
  body.inEditor #symBar .sym.wide,body.inEditor #symBar .nxLangSym{width:auto!important;padding:0 11px!important;font-size:12.5px}
- #page-editor #nxSymCustomBtn{height:40px!important;min-height:40px!important;min-width:92px;font-size:13.5px}
+ #page-editor #nxSymCustomBtn{height:44px!important;min-height:44px!important;width:44px;min-width:44px;max-width:44px;padding:0;font-size:18px}
  #nxPyMark{width:min(205px,54vw);top:30%;right:0}
  #nxToolBar .nxTbIco svg{width:19px;height:19px}
  #nxToolBar{display:grid!important;grid-template-columns:repeat(9,1fr);gap:5px;
@@ -54744,7 +54750,7 @@ function $(id){return document.getElementById(id)}
 var FULL=["(",")","\"",":","*","'","؛","!","؟","/","+","-","&","_","$","#","@","~",
  "«","»","٪","•","[","]","}","{","π","÷","×","=","|","€","£",".","^","<",">",
  ";",",","%","==","!=","<=",">=","&&","||","=>","->",
- "¶","§","✓","™","®","∆","©","`"];
+ "¶","§","✓","™","®","∆","©","`","ج.م","\\"];
 if(typeof window.toast==="function"&&!window.toast.__nxRef){
  var origToast=window.toast;
  var wrapped=function(msg){
@@ -54792,13 +54798,14 @@ function ensureFull(){
  });
 }
 function orderSyms(){
+ if(window.__nxTouching)return;
  var bar=$("symBar");if(!bar)return;
  var custom=userCustomized();
  if(!custom){
   var kids=Array.prototype.slice.call(bar.children);
   var sorted=kids.slice().sort(function(a,b){
    function rank(el){
-    if(el.id==="nxSymCustomBtn")return 999;
+    if(el.id==="nxSymCustomBtn")return -1;
     var sy=el.dataset?el.dataset.sym:undefined;
     var i=(sy!==undefined)?FULL.indexOf(sy):-1;
     return i>-1?i:500+kids.indexOf(el);}
