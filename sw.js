@@ -6,7 +6,7 @@
    - الأصول الثابتة والمحركات المحلية: كاش أولاً مع تحديث خلفي،
      فاللي اتحمّل مرة (Monaco/Pyodide/TypeScript/PGlite) يشتغل أوفلاين.
    - ممنوع رد HTML يتخزن أو يتقدم كأنه ملف أصول. */
-var CACHE = "nexora-lab-pwa-v25-all-libs-compat";
+var CACHE = "nexora-lab-pwa-v26-all-libs-compat-wheels";
 var ROOT = self.location.pathname.replace(/assets\/sw\.js$/, "").replace(/sw\.js$/, "");
 var CORE = [
   ROOT + "index.html",
@@ -27,6 +27,26 @@ var CORE = [
   ROOT + "assets/nxai/core.js",
   ROOT + "assets/nxai/ui.js",
   ROOT + "assets/nxai/ui/nxai.css",
+  ROOT + "assets/pyodide/annotated_doc-0.0.7-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/anyio-4.17.0-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/colorama-0.4.6-py2.py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/faker-40.83.0-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/h11-0.16.0-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/httpcore-1.0.9-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/httpx-0.29.0-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/humanize-4.17.0-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/idna-3.22-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/markdown-3.11.5-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/more_itertools-11.2.1-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/pyjwt-2.15.1-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/python_dateutil-4.0.0-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/python_dotenv-1.2.5-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/qrcode-8.3.1-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/shellingham-1.5.4-py2.py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/sniffio-1.3.1-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/tabulate-0.10.0-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/typer-0.35.0-py3-none-any.whl.b64",
+  ROOT + "assets/pyodide/uvicorn-0.58.0-py3-none-any.whl.b64",
 ];
 var SHELL = ROOT + "shell.html";
 
@@ -113,6 +133,26 @@ self.addEventListener("fetch", function (event) {
           });
         });
       })
+    );
+    return;
+  }
+
+
+  /* العجلات الجديدة منشورة كنص base64 لأن أداة النشر نصية، وmicropip
+     لا يقبل رابط blob. نفك النص ونقدّم العجلة الحقيقية على رابط .whl. */
+  if (/\/assets\/pyodide\/[^/]+\.whl$/.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req.url + ".b64").then(function (hit) {
+        return hit || fetch(req.url + ".b64", { cache: "force-cache" });
+      }).then(function (res) {
+        if (!res || !res.ok) return fetch(req);
+        return res.text().then(function (t) {
+          var bin = atob(t.replace(/\s+/g, ""));
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new Response(bytes, { status: 200, headers: { "Content-Type": "application/zip" } });
+        });
+      }).catch(function () { return fetch(req); })
     );
     return;
   }
