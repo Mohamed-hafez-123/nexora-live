@@ -56315,8 +56315,29 @@ class PhotoImage:
             self._data_url = ""
     def width(self): return self._width
     def height(self): return self._height
-    def subsample(self, x, y=None): return self
-    def zoom(self, x, y=None): return self
+    def subsample(self, x, y=None):
+        img = PhotoImage(width=max(1, self._width // int(x)), height=max(1, self._height // int(y or x)))
+        img._data_url = self._data_url; return img
+    def zoom(self, x, y=None):
+        img = PhotoImage(width=self._width * int(x), height=self._height * int(y or x))
+        img._data_url = self._data_url; return img
+    def copy(self):
+        img = PhotoImage(width=self._width, height=self._height); img._data_url = self._data_url; return img
+    def put(self, data, to=None):
+        color = str(data).strip().strip("{}").split()[0] if str(data).strip() else "#000000"
+        if to and len(to) == 4:
+            x1, y1, x2, y2 = [int(v) for v in to]
+        elif to and len(to) == 2:
+            x1, y1 = int(to[0]), int(to[1]); x2, y2 = x1 + 1, y1 + 1
+        else:
+            x1, y1, x2, y2 = 0, 0, self._width or 1, self._height or 1
+        w = self._width or max(x2, 1); h = self._height or max(y2, 1)
+        self._width, self._height = w, h
+        svg = "<svg xmlns='http://www.w3.org/2000/svg' width='%d' height='%d'><rect x='%d' y='%d' width='%d' height='%d' fill='%s'/></svg>" % (w, h, x1, y1, max(1, x2 - x1), max(1, y2 - y1), color)
+        self._data_url = "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+    def get(self, x, y): return (0, 0, 0)
+    def blank(self): self._data_url = ""
+    def cget(self, option): return getattr(self, "_" + option, "")
 BitmapImage = PhotoImage
 class Widget:
     _tk_type = "frame"
@@ -57044,6 +57065,21 @@ def _norm_color(c):
         return "#%02x%02x%02x" % tuple(vals)
     return c
 _all_turtles = []
+class Vec2D(tuple):
+    def __new__(cls, x, y): return tuple.__new__(cls, (float(x), float(y)))
+    def __add__(self, other): return Vec2D(self[0] + other[0], self[1] + other[1])
+    def __sub__(self, other): return Vec2D(self[0] - other[0], self[1] - other[1])
+    def __mul__(self, k): return Vec2D(self[0] * k, self[1] * k)
+    __rmul__ = __mul__
+    def __neg__(self): return Vec2D(-self[0], -self[1])
+    def __abs__(self): return math.hypot(self[0], self[1])
+    def rotate(self, angle):
+        rad = math.radians(angle)
+        return Vec2D(self[0] * math.cos(rad) - self[1] * math.sin(rad), self[0] * math.sin(rad) + self[1] * math.cos(rad))
+class Shape:
+    def __init__(self, type_, data=None):
+        self.type = type_; self.data = data
+    def addcomponent(self, poly, fill, outline=None): pass
 class _TurtleScreen:
     def __init__(self):
         self._canvas = Canvas(_root[0] or Tk(), width=640, height=480, bg="white")
@@ -57071,6 +57107,7 @@ class _TurtleScreen:
     addshape = register_shape
     def getshapes(self): return list(self._shapes)
     def turtles(self): return list(_all_turtles)
+    def getcanvas(self): return self._canvas
     def resetscreen(self):
         self.clear()
         for t in _all_turtles: t.reset()
@@ -57506,7 +57543,7 @@ def _install_customtkinter():
     attrs.update(_TK_CONSTANTS)
     return _make_module("customtkinter", attrs)
 def _install_turtle():
-    attrs = {"Turtle": _Turtle, "RawTurtle": _Turtle, "Screen": _get_screen,
+    attrs = {"Turtle": _Turtle, "RawTurtle": _Turtle, "Pen": _Turtle, "RawPen": _Turtle, "Screen": _get_screen, "TurtleScreen": _get_screen, "Vec2D": Vec2D, "Shape": Shape,
              "done": lambda: _get_screen().mainloop(), "mainloop": lambda: _get_screen().mainloop(),
              "bye": lambda: _get_screen().bye(), "exitonclick": lambda: None,
              "bgcolor": lambda c=None: _get_screen().bgcolor(c),
