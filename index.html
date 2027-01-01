@@ -8,7 +8,8 @@
 .pyWarnTok,.pyErrTok{text-decoration:none!important;background:none!important}
 .gLine.pyWarnLine,.gLine.pyErrLine,.bigGut.pyWarnLine,.bigGut.pyErrLine{color:inherit!important;font-weight:inherit!important}
 .editorWrap,#monacoHost,.monaco-editor{direction:ltr!important;text-align:left!important}
-.monaco-editor .view-lines{direction:ltr!important;text-align:left!important}
+.monaco-editor .view-lines{direction:ltr!important;text-align:left!important;unicode-bidi:isolate!important}
+.monaco-editor .view-line{direction:ltr!important;text-align:left!important;unicode-bidi:isolate!important}
 .monaco-editor .bracket-highlighting-0,.monaco-editor .bracket-highlighting-1,.monaco-editor .bracket-highlighting-2,
 .monaco-editor .bracket-highlighting-3,.monaco-editor .bracket-highlighting-4,.monaco-editor .bracket-highlighting-5,
 .monaco-editor .bracket-highlighting-6{background:none!important;border:0!important;box-shadow:none!important;outline:0!important}
@@ -44,7 +45,13 @@
   overviewRulerBorder:false,
   formatOnPaste:false,
   formatOnType:false,
-  autoIndent:'keep'
+  autoIndent:'keep',
+  tabSize:4,
+  insertSpaces:true,
+  detectIndentation:false,
+  fontFamily:'"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace',
+  wordWrap:'off',
+  renderWhitespace:'none'
  };
  /* عمود أرقام الأسطر على الهاتف: أضيق بحوالي ٨٠٪ (طلب محمد) —
     رقم السطر يفضل ظاهر، ومن غير هامش رموز جانبي على الشاشات الضيقة.
@@ -52,7 +59,7 @@
  function gutterOpts(){
   var w=window.innerWidth||document.documentElement.clientWidth||0;
   return w<=699
-   ? {glyphMargin:false,lineNumbersMinChars:1,lineDecorationsWidth:2,folding:false}
+   ? {glyphMargin:false,lineNumbersMinChars:2,lineDecorationsWidth:7,folding:false}
    : {glyphMargin:true,lineNumbersMinChars:2,lineDecorationsWidth:4};
  }
  /* مقاسات صحيحة بالبكسل: floor للعرض والارتفاع inline، وبعدها layout يدوي */
@@ -96,6 +103,8 @@
    if(!ed)return;
    ed.__nxNoBrackets=1;
    ed.updateOptions(NOOPTS);          /* كل لفة: التطبيق بيرجّع الإعداد كل 700 مللي */
+   try{var m=ed.getModel();if(m&&m.updateOptions)m.updateOptions({tabSize:4,insertSpaces:true,detectIndentation:false})}catch(e){}
+   try{var mm=ed.getModel();var key=mm?String(mm.uri||mm.id||''):'';if(key&&ed.__nxScrollKey!==key){ed.__nxScrollKey=key;if(ed.setScrollLeft)ed.setScrollLeft(0);if(ed.setScrollPosition)ed.setScrollPosition({scrollLeft:0})}}catch(e){}
    window.__nxCleanState.bracketsOff=true;
   }catch(e){}
  }
