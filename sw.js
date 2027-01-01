@@ -6,7 +6,7 @@
    - الأصول الثابتة والمحركات المحلية: كاش أولاً مع تحديث خلفي،
      فاللي اتحمّل مرة (Monaco/Pyodide/TypeScript/PGlite) يشتغل أوفلاين.
    - ممنوع رد HTML يتخزن أو يتقدم كأنه ملف أصول. */
-var CACHE = "nexora-lab-pwa-v29-gear-home-symbar";
+var CACHE = "nexora-lab-pwa-v30-turtle-guides";
 var ROOT = self.location.pathname.replace(/assets\/sw\.js$/, "").replace(/sw\.js$/, "");
 var CORE = [
   ROOT + "index.html",
@@ -27,6 +27,11 @@ var CORE = [
   ROOT + "assets/nxai/core.js",
   ROOT + "assets/nxai/ui.js",
   ROOT + "assets/nxai/ui/nxai.css",
+  ROOT + "assets/pyodide/pyodide.js",
+  ROOT + "assets/pyodide/pyodide.asm.js",
+  ROOT + "assets/pyodide/pyodide.asm.wasm",
+  ROOT + "assets/pyodide/python_stdlib.zip",
+  ROOT + "assets/pyodide/pyodide-lock.json",
   ROOT + "assets/pyodide/annotated_doc-0.0.7-py3-none-any.whl.b64",
   ROOT + "assets/pyodide/anyio-4.17.0-py3-none-any.whl.b64",
   ROOT + "assets/pyodide/colorama-0.4.6-py2.py3-none-any.whl.b64",

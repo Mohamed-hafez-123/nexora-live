@@ -7,6 +7,8 @@
 <style id="nxCleanCss">
 .pyWarnTok,.pyErrTok{text-decoration:none!important;background:none!important}
 .gLine.pyWarnLine,.gLine.pyErrLine,.bigGut.pyWarnLine,.bigGut.pyErrLine{color:inherit!important;font-weight:inherit!important}
+.editorWrap,#monacoHost,.monaco-editor{direction:ltr!important;text-align:left!important}
+.monaco-editor .view-lines{direction:ltr!important;text-align:left!important}
 .monaco-editor .bracket-highlighting-0,.monaco-editor .bracket-highlighting-1,.monaco-editor .bracket-highlighting-2,
 .monaco-editor .bracket-highlighting-3,.monaco-editor .bracket-highlighting-4,.monaco-editor .bracket-highlighting-5,
 .monaco-editor .bracket-highlighting-6{background:none!important;border:0!important;box-shadow:none!important;outline:0!important}
@@ -31,7 +33,7 @@
   codeLens:false,
   bracketPairColorization:{enabled:false},
   matchBrackets:'never',
-  guides:{indentation:true,bracketPairs:false,bracketPairsHorizontal:false,highlightActiveBracketPair:false},
+  guides:{indentation:false,bracketPairs:false,bracketPairsHorizontal:false,highlightActiveBracketPair:false},
   occurrencesHighlight:'off',
   selectionHighlight:false,
   scrollbar:{vertical:'auto',horizontal:'auto',useShadows:false,alwaysConsumeMouseWheel:false},
@@ -47,7 +49,7 @@
  function gutterOpts(){
   var w=window.innerWidth||document.documentElement.clientWidth||0;
   return w<=699
-   ? {glyphMargin:false,lineNumbersMinChars:1,lineDecorationsWidth:2}
+   ? {glyphMargin:false,lineNumbersMinChars:1,lineDecorationsWidth:2,folding:false}
    : {glyphMargin:true,lineNumbersMinChars:2,lineDecorationsWidth:4};
  }
  /* مقاسات صحيحة بالبكسل: floor للعرض والارتفاع inline، وبعدها layout يدوي */
@@ -30262,7 +30264,7 @@ function createEditor(){
   parameterHints:{enabled:true},hover:{enabled:true},
   multiCursorModifier:"alt",multiCursorMergeOverlapping:true,
   bracketPairColorization:{enabled:true},
-  guides:{indentation:true,bracketPairs:true},
+  guides:{indentation:false,bracketPairs:false},
   renderWhitespace:"selection",smoothScrolling:true,
   cursorBlinking:"smooth",scrollBeyondLastLine:false,
   padding:{top:12,bottom:40},
@@ -58781,7 +58783,7 @@ function guiIframeSrcdoc(sessionId){
  'function loadScript(src){return new Promise(function(resolve,reject){'+
  ' var s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}'+
  'async function init(payload){'+
- ' var mirrors=payload.mirrors||["https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"];'+
+ ' var mirrors=(payload.localBase?[payload.localBase]:[]).concat(payload.mirrors||["https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"]);'+
  ' var lastError=null;'+
  ' if(payload.assets&&payload.assets.length&&payload.pyodideScript){'+
  '  try{'+
@@ -58810,11 +58812,11 @@ function guiIframeSrcdoc(sessionId){
  '  }catch(e){lastError=e;pyodide=null;post({type:"stage",pct:20,text:"المسار المحلي فشل: "+String(e&&e.message||e)})}'+
  ' }'+
  ' if(!pyodide){'+
- '  for(var i=0;i<mirrors.length;i++){'+
+ '  for(var i=0;i<mirrors.length*2;i++){'+
  '   try{'+
  '    post({type:"stage",pct:18,text:"بنحمّل محرك Python للواجهة الرسومية…"});'+
- '    if(!window.loadPyodide)await loadScript(mirrors[i]+"pyodide.js");'+
- '    pyodide=await window.loadPyodide({indexURL:mirrors[i]});break;'+
+ '    if(!window.loadPyodide)await loadScript(mirrors[i%mirrors.length]+"pyodide.js");'+
+ '    pyodide=await window.loadPyodide({indexURL:mirrors[i%mirrors.length]});break;'+
  '   }catch(e){lastError=e;pyodide=null}'+
  '  }'+
  ' }'+
@@ -58885,7 +58887,7 @@ async function prepareGuiAssets(packages,micropip,session){
   :(window.NX_LOCAL_ASSET_BASE||(function(){try{return new URL("assets/pyodide/",document.baseURI).href}catch(e){return "assets/pyodide/"}})());
  var CDN_BASE_GUI=(typeof PY_MIRRORS!=="undefined"&&PY_MIRRORS[0])?PY_MIRRORS[0]
   :"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
- var lockResponse=await fetch(base+"pyodide-lock.json",{cache:"no-cache"});
+ var lockResponse=await fetch(base+"pyodide-lock.json",{cache:"force-cache"});
  if(!lockResponse.ok){lockResponse=await fetch(CDN_BASE_GUI+"pyodide-lock.json",{cache:"no-cache"})}
  if(!lockResponse.ok)throw new Error("pyodide-lock.json HTTP "+lockResponse.status);
  var lock=await lockResponse.json();
@@ -58953,14 +58955,14 @@ async function prepareGuiAssets(packages,micropip,session){
  guiStatus(session,"بنجهز محرك Python المحلي للواجهة الرسومية…");
  var pyodideScript=cache.get("__pyodideScript");
  if(!pyodideScript){
-  var scriptResponse=await fetch(base+"pyodide.js",{cache:"no-cache"});
+  var scriptResponse=await fetch(base+"pyodide.js",{cache:"force-cache"});
   if(!scriptResponse.ok)throw new Error("pyodide.js HTTP "+scriptResponse.status);
   pyodideScript=await scriptResponse.text();
   cache.set("__pyodideScript",pyodideScript);
  }
  var pyodideAsmScript=cache.get("__pyodideAsmScript");
  if(!pyodideAsmScript){
-  var asmResponse=await fetch(base+"pyodide.asm.js",{cache:"no-cache"});
+  var asmResponse=await fetch(base+"pyodide.asm.js",{cache:"force-cache"});
   if(!asmResponse.ok)throw new Error("pyodide.asm.js HTTP "+asmResponse.status);
   pyodideAsmScript=await asmResponse.text();
   cache.set("__pyodideAsmScript",pyodideAsmScript);
