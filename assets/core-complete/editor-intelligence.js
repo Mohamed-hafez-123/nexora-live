@@ -18,19 +18,21 @@
       py: 'python', js: 'javascript', mjs: 'javascript', cjs: 'javascript',
       ts: 'typescript', tsx: 'typescript', jsx: 'javascript', java: 'java',
       cpp: 'cpp', cc: 'cpp', cxx: 'cpp', hpp: 'cpp', c: 'c', h: 'c',
-      cs: 'csharp', php: 'php', go: 'go', rs: 'rust', kt: 'kotlin', kts: 'kotlin',
-      swift: 'swift', html: 'html', htm: 'html', css: 'css', json: 'json', md: 'markdown'
+      cs: 'csharp', go: 'go', rs: 'rust',
+      html: 'html', htm: 'html', css: 'css', json: 'json', md: 'markdown'
     };
+    if (ext === 'php' || ext === 'kt' || ext === 'kts' || ext === 'swift') return 'plaintext';
     return map[ext] || ext || 'plaintext';
   }
   function normalizeLang(lang, name) {
     var l = String(lang || '').toLowerCase();
-    var alias = { py: 'python', js: 'javascript', ts: 'typescript', 'c++': 'cpp', 'c#': 'csharp', rs: 'rust', kt: 'kotlin', golang: 'go' };
+    var alias = { py: 'python', js: 'javascript', ts: 'typescript', 'c++': 'cpp', 'c#': 'csharp', rs: 'rust', golang: 'go' };
+    if (l === 'php' || l === 'kotlin' || l === 'swift') return 'plaintext';
     if (alias[l]) return alias[l];
     if (l && l !== 'plaintext') return l;
     return langFromName(name);
   }
-  var BRACE_LANGS = ['java', 'cpp', 'c', 'csharp', 'php', 'go', 'rust', 'kotlin', 'swift', 'javascript', 'typescript', 'css'];
+  var BRACE_LANGS = ['java', 'cpp', 'c', 'csharp', 'go', 'rust', 'javascript', 'typescript', 'css'];
 
   /* إخفاء السلاسل والتعليقات مع الحفاظ على الطول والأسطر (للتحليل الآمن) */
   function maskStringsComments(code, lang) {
@@ -276,10 +278,6 @@
       if (c === '/' && c2 === '*') {
         var e2 = code.indexOf('*/', i + 2); e2 = e2 < 0 ? n : e2 + 2;
         tokens.push({ type: 'comment', value: code.slice(i, e2) }); prevSignificant = 'comment'; i = e2; continue;
-      }
-      if (lang === 'php' && c === '#') {
-        var e3 = code.indexOf('\n', i); if (e3 < 0) e3 = n;
-        tokens.push({ type: 'comment', value: code.slice(i, e3).trim() }); i = e3; continue;
       }
       if (c === '#' && (i === 0 || code[i - 1] === '\n')) { // preprocessor C/C++
         var e4 = code.indexOf('\n', i); if (e4 < 0) e4 = n;
@@ -661,16 +659,7 @@
         if ((m = /\bfn\s+([A-Za-z_]\w*)/.exec(line))) add(m[1], 'function', i);
         else if ((m = /\b(?:struct|enum|trait)\s+([A-Za-z_]\w*)/.exec(line))) add(m[1], 'type', i);
         else if ((m = /\bimpl(?:<[^>]*>)?\s+([A-Za-z_]\w*)/.exec(line))) add(m[1], 'impl', i);
-      } else if (lang === 'kotlin') {
-        if ((m = /\bfun\s+(?:<[^>]*>\s*)?([A-Za-z_]\w*)/.exec(line))) add(m[1], 'function', i);
-        else if ((m = /\b(?:class|object|interface)\s+([A-Za-z_]\w*)/.exec(line))) add(m[1], 'class', i);
-      } else if (lang === 'swift') {
-        if ((m = /\bfunc\s+([A-Za-z_]\w*)/.exec(line))) add(m[1], 'function', i);
-        else if ((m = /\b(?:class|struct|enum|protocol|extension)\s+([A-Za-z_]\w*)/.exec(line))) add(m[1], 'type', i);
-      } else if (lang === 'php') {
-        if ((m = /\bfunction\s+([A-Za-z_]\w*)/.exec(line))) add(m[1], 'function', i);
-        else if ((m = /\b(?:class|interface|trait)\s+([A-Za-z_]\w*)/.exec(line))) add(m[1], 'class', i);
-      } else if (['java', 'csharp', 'cpp', 'c'].indexOf(lang) >= 0) {
+       } else if (['java', 'csharp', 'cpp', 'c'].indexOf(lang) >= 0) {
         if ((m = /\b(?:class|interface|enum|struct|record)\s+([A-Za-z_]\w*)/.exec(line))) add(m[1], 'class', i);
         else if ((m = /^\s*(?:public|private|protected|static|final|virtual|override|async|void|int|long|double|float|bool|boolean|char|string|String|auto|[\w:<>*&]+)\s+([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(?:const\s*)?\{?\s*$/.exec(line)) &&
                  ['if', 'for', 'while', 'switch', 'return'].indexOf(m[1]) < 0) add(m[1], 'method', i);
@@ -874,13 +863,6 @@
       { prefix: 'foreach', title: 'foreach', body: 'foreach (var ${1:item} in ${2:items})\n{\n    $0\n}' },
       { prefix: 'prop', title: 'خاصية', body: 'public ${1:string} ${2:Name} { get; set; }$0' }
     ],
-    php: [
-      { prefix: 'fn', title: 'دالة', body: 'function ${1:name}(${2:$args}) {\n    $0\n}' },
-      { prefix: 'class', title: 'كلاس', body: 'class ${1:Name} {\n    public function __construct(${2:$args}) {\n        $0\n    }\n}' },
-      { prefix: 'foreach', title: 'foreach', body: 'foreach (${1:$items} as ${2:$item}) {\n    $0\n}' },
-      { prefix: 'echo', title: 'echo', body: 'echo $1;$0' },
-      { prefix: 'try', title: 'try/catch', body: 'try {\n    $1\n} catch (${2:Exception} $e) {\n    $0\n}' }
-    ],
     go: [
       { prefix: 'main', title: 'main', body: 'package main\n\nimport "fmt"\n\nfunc main() {\n\t$0\n}' },
       { prefix: 'fn', title: 'دالة', body: 'func ${1:name}(${2:arg} ${3:int}) ${4:int} {\n\t$0\n}' },
@@ -895,20 +877,6 @@
       { prefix: 'match', title: 'match', body: 'match ${1:value} {\n    ${2:_} => $0,\n}' },
       { prefix: 'println', title: 'println!', body: 'println!("${1:{}}", ${2:value});$0' }
     ],
-    kotlin: [
-      { prefix: 'main', title: 'main', body: 'fun main() {\n    $0\n}' },
-      { prefix: 'fn', title: 'دالة', body: 'fun ${1:name}(${2:arg}: ${3:Int}): ${4:Int} {\n    $0\n}' },
-      { prefix: 'class', title: 'data class', body: 'data class ${1:Name}(val ${2:field}: ${3:String})$0' },
-      { prefix: 'for', title: 'for', body: 'for (${1:item} in ${2:items}) {\n    $0\n}' },
-      { prefix: 'when', title: 'when', body: 'when (${1:value}) {\n    ${2:else} -> $0\n}' }
-    ],
-    swift: [
-      { prefix: 'fn', title: 'دالة', body: 'func ${1:name}(${2:arg}: ${3:Int}) -> ${4:Int} {\n    $0\n}' },
-      { prefix: 'class', title: 'كلاس', body: 'class ${1:Name} {\n    $0\n}' },
-      { prefix: 'struct', title: 'struct', body: 'struct ${1:Name} {\n    $0\n}' },
-      { prefix: 'for', title: 'for-in', body: 'for ${1:item} in ${2:items} {\n    $0\n}' },
-      { prefix: 'guard', title: 'guard', body: 'guard let ${1:value} = ${2:optional} else { return }\n$0' }
-    ]
   };
   function getSnippets(lang) {
     lang = normalizeLang(lang);

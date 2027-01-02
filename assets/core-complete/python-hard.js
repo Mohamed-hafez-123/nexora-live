@@ -670,66 +670,17 @@
   var EXTERNAL_LIMITS = [
     { service: 'Nexora Worker (Cloudflare+D1)', state: 'شغال، فُحص /health و/config بلا حساب',
       limits: 'مشروع ≤1.5MB، إجمالي مستخدم ≤25MB، ≤100 مشروع، جلسة 7 أيام (من /health نفسه)' },
-    { service: 'Codapi', state: 'شغال لتشغيل Kotlin/Swift وغيرها',
-      limits: 'لا يدعم stdin (مُختبَر 2026-12-30: Swift قرأ nil وKotlin علّق حتى timeout)؛ حدود معدل غير معلنة رسمياً' },
+    { service: 'Codapi', state: 'شغال لتشغيل Java وC++ وغيرها',
+      limits: 'لا يدعم stdin؛ حدود معدل غير معلنة رسمياً' },
     { service: 'Piston العام', state: 'whitelist-only من 2026-02-15 (رد 401 مُختبَر)',
-      limits: 'Kotlin 1.8.20 وSwift 5.3.3 موجودتان لكن التنفيذ يحتاج إدراجاً في القائمة البيضاء أو استضافة ذاتية' },
+      limits: 'التنفيذ يحتاج إدراجاً في القائمة البيضاء أو استضافة ذاتية' },
     { service: 'Wandbox', state: 'متقلب من بيئة الفحص (timeout ثم HTTP 500 على list)',
-      limits: 'Swift مكسور خادمياً حسب الجرد؛ لا Kotlin؛ حدود غير مضمونة' },
+      limits: 'حدود غير مضمونة' },
     { service: 'Judge0 CE العام', state: 'حجب Cloudflare لبيئة الفحص (403) ولم نكرر الطلب',
       limits: 'غير مؤكد كخدمة مجانية مستقرة بلا مفتاح' },
     { service: 'GitHub OAuth الحالي', state: 'مُهيأ على Worker',
       limits: 'النطاق read:user+user:email فقط: دخول ومزامنة، لا Push/PR' }
   ];
-
-  /* ================= Kotlin/Swift + stdin بصدق =================
-   * لا نسقط stdin بصمت أبداً: إما مزود يدعمه فعلاً أو خطأ عربي واضح.
-   * المزود الوحيد المجهز هنا Piston (يدعم stdin في عقده) لكنه حالياً
-   * whitelist-only؛ Codapi يعمل بلا stdin فقط. */
-  function buildPistonRequest(lang, code, stdin) {
-    var map = { kotlin: 'kotlin', swift: 'swift' };
-    if (!map[lang]) return null;
-    return {
-      url: 'https://emkc.org/api/v2/piston/execute',
-      body: { language: map[lang], version: '*',
-        files: [{ content: String(code || '') }],
-        stdin: String(stdin || ''), compile_timeout: 30000, run_timeout: 20000 }
-    };
-  }
-  function parsePistonResponse(status, json) {
-    json = json || {};
-    if (status === 401 || /whitelist/i.test(String(json.message || ''))) {
-      return { ok: false, provider: 'piston', reason: 'whitelist',
-        errorAr: 'خدمة Piston العامة بقت للقائمة البيضاء فقط، فما قدرناش نشغّل الكود مع الإدخال. كودك ما اتبعتش لأي مكان تاني.' };
-    }
-    if (status < 200 || status >= 300) {
-      return { ok: false, provider: 'piston', reason: 'http-' + status,
-        errorAr: 'خدمة التنفيذ ردت بخطأ HTTP ' + status + '.' };
-    }
-    var run = json.run || {}, compile = json.compile || {};
-    return { ok: run.code === 0, provider: 'piston',
-      stdout: String(run.stdout || ''), stderr: String(run.stderr || ''),
-      compilerError: compile.code ? String(compile.stderr || compile.output || '') : '',
-      exitCode: run.code };
-  }
-  function runKotlinSwiftStdin(lang, code, stdin, opts) {
-    opts = opts || {};
-    var fetchFn = opts.fetchFn || (typeof fetch !== 'undefined' ? fetch : null);
-    var req = buildPistonRequest(lang, code, stdin);
-    if (!req) return Promise.resolve({ ok: false, errorAr: 'لغة غير مدعومة هنا: ' + lang });
-    if (!fetchFn) return Promise.resolve({ ok: false, errorAr: 'لا يوجد fetch في هذه البيئة.' });
-    return Promise.resolve(fetchFn(req.url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req.body)
-    })).then(function (r) {
-      return Promise.resolve(r.json()).catch(function () { return {}; })
-        .then(function (j) { return parsePistonResponse(r.status, j); });
-    }).catch(function (e) {
-      return { ok: false, provider: 'piston', reason: 'network',
-        errorAr: 'ما وصلناش لخدمة التنفيذ: ' + (e && e.message || e) +
-          '. البديل الحالي Codapi يشغّل ' + lang + ' لكن من غير إدخال stdin.' };
-    });
-  }
 
   /* ================= عقد Core API للـAI (ليس ملكنا) =================
    * Instinct ينفذ وحدة AI؛ Core يعرّف العقد فقط ويتحقق من شكله.
@@ -862,13 +813,6 @@
           });
         };
         out.appendChild(b);
-      } },
-      { id: 'kt-swift-stdin', title: 'Kotlin/Swift مع إدخال stdin — الحقيقة', run: function (ctx) {
-        ctx.openPanel('Kotlin/Swift وstdin',
-          '<p style="line-height:1.9">التشغيل الحالي عبر Codapi شغال لكنه <b>بيتجاهل stdin</b> (اتختبر فعلياً: Swift قرأت nil وKotlin علّقت). ' +
-          'البديل المجاني Piston يدعم stdin في عقده لكنه بقى <b>للقائمة البيضاء فقط</b> من فبراير 2026 ورد علينا 401. ' +
-          'عشان كده مش هنسقط إدخالك بصمت: لو كودك بيقرأ إدخال، هنقولك بصراحة بدل ما يطلع خطأ غامض. ' +
-          'الحل الدائم: إدراج في قائمة Piston البيضاء أو Backend مجاني بحدود صريحة ينشره Instinct بموافقتك.</p>');
       } }
     ];
   }
@@ -886,8 +830,6 @@
     storageQuota: storageQuota,
     DEFAULT_WORKER_URL: DEFAULT_WORKER_URL, summarizeWorker: summarizeWorker,
     workerHealth: workerHealth, EXTERNAL_LIMITS: EXTERNAL_LIMITS,
-    buildPistonRequest: buildPistonRequest, parsePistonResponse: parsePistonResponse,
-    runKotlinSwiftStdin: runKotlinSwiftStdin,
     CORE_AI_CONTRACT: CORE_AI_CONTRACT, validateAiProvider: validateAiProvider,
     items: items
   };

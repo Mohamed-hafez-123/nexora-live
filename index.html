@@ -2239,7 +2239,7 @@ if(_pinBest&&_pinBest.enabled&&_pinBest.hash)document.body.classList.add("pinLoc
 
 <script>
 "use strict";
-/* ================= DATA: 7 languages, full multi-file projects ================= */
+/* ================= DATA: 9 languages, full multi-file projects ================= */
 var LANGS=[
 {id:"python",name:"Python",ar:"بايثون — ذكاء اصطناعي",badge:"Py",ver:"Python 3.12.4",color:"#e8bd3a",color2:"#3d7ca8",run:"python main.py",mainFile:"main.py",
  desc:"لغة الذكاء الاصطناعي وتحليل البيانات — وكودك هنا بيتنفذ فعلياً في المتصفح بـ Pyodide، مع دعم input ورسائل خطأ برقم السطر.",
@@ -2262,21 +2262,12 @@ var LANGS=[
 {id:"csharp",name:"C#",ar:"سي شارب — تطبيقات وألعاب",badge:"C#",ver:"C# · Mono/.NET",color:"#9b6dd6",color2:"#5b2ea6",run:"dotnet run",mainFile:"Program.cs",
  desc:"لغة مايكروسوفت للتطبيقات والألعاب (Unity) — كودك بيتنفذ بمترجم .NET الحقيقي عبر خدمة Wandbox الخارجية.",
  pkgs:[["Newtonsoft.Json","13.x","JSON"],["xunit","2.x","اختبارات"]]},
-{id:"php",name:"PHP",ar:"بي إتش بي — ويب خلفي",badge:"PHP",ver:"PHP 8.3",color:"#7a86c9",color2:"#4f5b93",run:"php main.php",mainFile:"main.php",
- desc:"لغة مواقع الويب الخلفية — كودك بيتنفذ بمفسر PHP الحقيقي عبر خدمة Wandbox الخارجية.",
- pkgs:[["laravel/framework","11.x","إطار ويب"],["guzzlehttp/guzzle","7.x","طلبات HTTP"]]},
 {id:"go",name:"Go",ar:"جو — خوادم سريعة",badge:"Go",ver:"Go 1.22+",color:"#00add8",color2:"#007d9c",run:"go run main.go",mainFile:"main.go",
  desc:"لغة جوجل للخوادم السريعة — كودك بيتنفذ بمترجم Go الحقيقي عبر خدمة Wandbox الخارجية.",
  pkgs:[["gin-gonic/gin","1.x","إطار ويب"]]},
 {id:"rust",name:"Rust",ar:"راست — أمان وأداء",badge:"Rs",ver:"Rust 1.82+",color:"#dea584",color2:"#b7410e",run:"rustc main.rs -o app && ./app",mainFile:"main.rs",
  desc:"أداء C++ مع أمان ذاكرة — كودك بيتنفذ بمترجم rustc الحقيقي عبر خدمة Wandbox الخارجية.",
  pkgs:[["serde","1.x","تسلسل بيانات"],["tokio","1.x","تزامن"]]},
-{id:"kotlin",name:"Kotlin",ar:"كوتلن — أندرويد",badge:"Kt",ver:"Kotlin (Codapi)",color:"#c97bff",color2:"#7f52ff",run:"kotlinc main.kt -include-runtime -d app.jar && java -jar app.jar",mainFile:"main.kt",
- desc:"لغة أندرويد الحديثة — التشغيل عبر خدمة Codapi الخارجية وقد يتأخر أول مرة لأن مترجم Kotlin بطيء البدء؛ التحرير والتلوين كاملان محلياً.",
- pkgs:[["kotlinx-coroutines","1.x","تزامن"]]},
-{id:"swift",name:"Swift",ar:"سويفت — آيفون",badge:"Sw",ver:"Swift 6",color:"#f05138",color2:"#c22e1f",run:"swift main.swift",mainFile:"main.swift",
- desc:"لغة تطبيقات آيفون — كودك بيتنفذ بمترجم Swift الحقيقي عبر خدمة Wandbox الخارجية.",
- pkgs:[["swift-argument-parser","1.x","أوامر"]]},
 ];
 
 /* ================= STATE ================= */
@@ -3876,7 +3867,7 @@ function removeUncalledFunctions(code,langId){
    }
    if(end<0)continue;
    /* دفعة 70: المُصدَّرة (export/pub/public) والمنشئ constructor
-      وinit في Go وSwift و__construct ودوّال دورة الحياة بتتنادى من
+      وinit في Go ودوّال دورة الحياة بتتنادى من
       بره الملف أو ضمنيًا، فاسمها مش لازم يظهر بره جسمها. */
    var before=masked.slice(Math.max(0,m.index-40),m.index);
    var keep=/\b(?:export|pub|public)\b[^;{}]*$/.test(before)||
@@ -5938,6 +5929,7 @@ window.__nxCountOutputLines=countOutputLines;
 /* Run — results open in their own page (mobile) / beside editor (wide) */
 function runCode(){
  if(!currentProject){toast("اعمل مشروعك الأول يا بشمهندس، وبعدين شغّل كودك");return}
+ if(currentProject.removedLang){toast("مشروع "+nxRemovedLangName(currentProject.removedLang)+" القديم محفوظ وملفاته مقروءة كنص يا بشمهندس، لكن اللغة اتشالت من المحرر فمش هيتنفذ");return}
  if(state.running)return;
  var p=currentProject,L=LANGS[p.langIdx],f=file(),code=f.code;
  if(L.id==="python"&&code.trim()){
@@ -6142,7 +6134,7 @@ function paletteActions(){
   {icon:"⌂",label:"الرئيسية — صفحتك يا بشمهندس محمد",hint:"Home",fn:function(){showPage("home")}},
   {icon:"▦",label:"مشاريعي كلها",hint:PROJECTS.length+" مشروع",fn:function(){showPage("projects")}},
   {icon:"＋",label:"إنشاء مشروع جديد",hint:"New project",fn:function(){openCreate()}},
-  {icon:"</>",label:"اختيار لغة البرمجة",hint:"12 لغة",fn:function(){showPage("languages")}},
+  {icon:"</>",label:"اختيار لغة البرمجة",hint:"9 لغات",fn:function(){showPage("languages")}},
   {icon:"✦",label:"القوالب الجاهزة",hint:"Templates",fn:function(){showPage("templates")}},
   {icon:"⚙",label:"ملفي وإعداداتي والألوان",hint:"Settings",fn:function(){showPage("settings")}},
   {icon:"✦",label:"فتح مساعد Nexora الذكي",hint:"AI",fn:function(){state.panel="ai";renderRail();renderPanel()}},
@@ -6276,7 +6268,7 @@ var TEMPLATES=[
 function tplById(id){for(var i=0;i<TEMPLATES.length;i++)if(TEMPLATES[i].id===id)return TEMPLATES[i];return TEMPLATES[0]}
 
 var EXT={python:"py",javascript:"js",typescript:"ts",java:"java",cpp:"cpp"};
-var MAINFILE={python:"main.py",javascript:"main.js",typescript:"main.ts",java:"Main.java",cpp:"main.cpp"};
+var MAINFILE={python:"main.py",javascript:"main.js",typescript:"main.ts",java:"Main.java",cpp:"main.cpp",c:"main.c",csharp:"Program.cs",go:"main.go",rust:"main.rs"};
 function templateCode(langId,tplId,title){
  if(tplId==="empty")return[{name:MAINFILE[langId],dir:"",code:""}];
  var body=[];
@@ -6333,11 +6325,46 @@ function nxPathCollisionKey(path){
  if(path.normalize)path=path.normalize("NFC");
  return path.toLowerCase();
 }
+
+/* إزالة PHP/Kotlin/Swift: المشاريع القديمة خزّنت langIdx برقم من ترتيب
+   الـ12 لغة. الترحيلة بالاسم مرة واحدة: الرقم القديم -> اسم اللغة ->
+   رقمها الجديد في التسع. المشاريع الجديدة بتخزّن langId بالاسم دايماً،
+   فمش هتتأثر. مشروع لغة محذوفة يفضل بملفاته مقروءاً كنص من غير تشغيل. */
+var NX_OLD_LANG_IDS=["python","javascript","typescript","java","cpp","c","csharp","php","go","rust","kotlin","swift"];
+var NX_REMOVED_LANG_IDS={php:1,kotlin:1,swift:1};
+function nxLangIndexOrMinus(id){
+ for(var i=0;i<LANGS.length;i++)if(LANGS[i].id===id)return i;
+ return -1}
+function nxMigrateProjectLang(p){
+ if(!p||typeof p!=="object")return p;
+ var id=typeof p.langId==="string"?p.langId.toLowerCase():"";
+ var idx=nxLangIndexOrMinus(id);
+ if(idx>-1){p.langId=id;p.langIdx=idx;delete p.removedLang;return p}
+ if(NX_REMOVED_LANG_IDS[id]){
+  p.langId=id;p.removedLang=id;p.langIdx=0;return p}
+ var oldIdx=+p.langIdx;
+ if(!isFinite(oldIdx))oldIdx=0;
+ oldIdx=Math.max(0,Math.min(NX_OLD_LANG_IDS.length-1,Math.floor(oldIdx)));
+ var oldId=NX_OLD_LANG_IDS[oldIdx];
+ if(NX_REMOVED_LANG_IDS[oldId]){
+  p.langId=oldId;p.removedLang=oldId;p.langIdx=0;return p}
+ p.langId=oldId;p.langIdx=nxLangIndexOrMinus(oldId);
+ delete p.removedLang;return p}
+function nxSetProjectLang(p,i){
+ i=Math.max(0,Math.min(LANGS.length-1,+i||0));
+ p.langIdx=i;p.langId=LANGS[i].id;delete p.removedLang;return p}
+function nxRemovedLangName(id){
+ return {php:"PHP",kotlin:"Kotlin",swift:"Swift"}[id]||id}
+function nxMarkRemovedLang(p,id){
+ if(p&&NX_REMOVED_LANG_IDS[id]){
+  p.langId=id;p.removedLang=id;p.langIdx=0;
+  if(typeof scheduleSave==="function")scheduleSave()}
+ return p}
 function ensureProjectShape(p){
  if(!p||typeof p!=="object")return null;
  p.id=String(p.id||nxUid("proj"));
  p.name=String(p.name||"مشروعي");p.slug=String(p.slug||slugify(p.name));
- p.desc=String(p.desc||"");p.langIdx=Math.max(0,Math.min(LANGS.length-1,+p.langIdx||0));
+ p.desc=String(p.desc||"");nxMigrateProjectLang(p);
  if(!Array.isArray(p.files)||!p.files.length)
   p.files=[{name:LANGS[p.langIdx].mainFile,dir:"",code:""}];
  p.files=p.files.map(function(f){
@@ -6961,7 +6988,7 @@ function renderHome(){
 function renderLanguages(){
  $("languagesInner").innerHTML=
  '<div class="pageHead"><div class="kicker">مساحة البشمهندس محمد الخاصة</div><h1>اختر لغتك يا بشمهندس</h1>'+
- '<p>12 لغة في مساحتك — Python أولوية قصوى، وJavaScript وC++ أولوية عالية جداً، والباقي دعم جيد، كل لغة بهويتها ولونها. اضغط على أي لغة تشوف مشاريعك فيها، أو ابدأ مشروعاً جديداً بيها من ملف فارغ على طول.</p></div>'+
+ '<p>9 لغات في مساحتك — Python أولوية قصوى، وJavaScript وC++ أولوية عالية جداً، والباقي دعم جيد، كل لغة بهويتها ولونها. اضغط على أي لغة تشوف مشاريعك فيها، أو ابدأ مشروعاً جديداً بيها من ملف فارغ على طول.</p></div>'+
  '<div class="grid2">'+LANGS.map(function(L,i){
   var mine=PROJECTS.filter(function(p){return p.langIdx===i});
   var lines=0;mine.forEach(function(p){lines+=projLines(p)});
@@ -6993,7 +7020,7 @@ function nxSwitchProjectLang(i){
  if(!currentProject){toast("افتح مشروع الأول يا بشمهندس");return}
  if(currentProject.langIdx===i){toast("المشروع بالفعل بلغة "+LANGS[i].name);return}
  var L=LANGS[i],mainName=MAINFILE[L.id];
- currentProject.langIdx=i;state.lang=i;state.file=0;
+ nxSetProjectLang(currentProject,i);state.lang=i;state.file=0;
  var hasMain=currentProject.files.some(function(f){
   return (f.dir?f.dir+"/":"")+f.name===mainName});
  if(!hasMain){
@@ -7073,7 +7100,7 @@ function renderSettings(){
  '<div class="pageHead"><div class="kicker">Nexora Lab الخاصة بيك</div><h1>ملفك وإعداداتك يا بشمهندس</h1>'+
  '<p>المساحة دي معمولة لشخص واحد بس: انت. ظبط ألوانها وثيمها وخطها على ذوقك، وكل تغيير بيشتغل فوراً في التطبيق كله.</p></div>'+
  '<section class="profileCard"><span class="avatar">م</span><div style="flex:1;min-width:200px">'+
- '<h2>البشمهندس محمد</h2><p>مهندس وباحث ذكاء اصطناعي مستقبلي · الهدف: Anthropic<br>مساحتك الخاصة للبرمجة بـ12 لغة ومشاريعك كلها في مكان واحد.</p></div>'+
+ '<h2>البشمهندس محمد</h2><p>مهندس وباحث ذكاء اصطناعي مستقبلي · الهدف: Anthropic<br>مساحتك الخاصة للبرمجة بـ9 لغات ومشاريعك كلها في مكان واحد.</p></div>'+
  '<div class="metaRow"><span class="metaChip"><b>'+PROJECTS.length+'</b> مشروع</span>'+
  '<span class="metaChip"><b>'+fmt(totalLines())+'</b> سطر كود</span>'+
  '<span class="metaChip"><b>'+appState.runCount+'</b> تشغيل</span></div></section>'+
@@ -7176,7 +7203,7 @@ function createProject(){
   name=baseName+" — نسخة"+(dupN>1?" "+dupN:"");
   toast("عندك مشروع بنفس الاسم يا بشمهندس — سمّينا الجديد «"+name+"» عشان ما تتلخبطش");
  }
- var p={id:nxUid("proj"),name:name,slug:slugify(name),langIdx:appState.createLang,
+ var p={id:nxUid("proj"),name:name,slug:slugify(name),langIdx:appState.createLang,langId:LANGS[appState.createLang].id,
   desc:tpl.id==="empty"?"مشروعك يا بشمهندس — بدأته من الصفر وبتكتب كوده بنفسك.":tpl.desc,
   files:templateCode(L.id,tpl.id,name),
   updated:"الآن",updatedTs:Date.now(),
@@ -11194,7 +11221,7 @@ function pyOpenStageProject(stageId){
  var existing=st.projects[stageId]?projectById(st.projects[stageId]):null;
  if(existing){openProject(existing.id,true);return}
  var p={id:nxUid("proj"),name:stage.project.name,
-  slug:slugify(stage.project.name),langIdx:0,desc:stage.project.desc,
+  slug:slugify(stage.project.name),langIdx:0,langId:"python",desc:stage.project.desc,
   files:[{name:"main.py",dir:"",code:stage.project.code}],
   updated:"الآن",updatedTs:Date.now(),
   status:"مشروع من مسار البشمهندس — جاهز للتشغيل",
@@ -16589,7 +16616,7 @@ function cloudProjectData(p){
   return{name:f.name,dir:f.dir||"",code:code,
    eol:(typeof fileEol==="function")?fileEol(f):"\n"};
  });
- return{v:1,localId:p.id,slug:p.slug,desc:p.desc,langIdx:p.langIdx,
+ return{v:1,localId:p.id,slug:p.slug,desc:p.desc,langIdx:p.langIdx,langId:p.langId||LANGS[p.langIdx].id,
   template:p.template,fav:!!p.fav,status:p.status,files:files,
   env:p.env||[],installed:p.installed||{},
   commits:(p.commits||[]).map(function(c){
@@ -16635,7 +16662,7 @@ function cloudPayload(p){
   }
   return f;
  });
- return{name:p.name,language:LANGS[p.langIdx].id,data:data};
+ return{name:p.name,language:p.langId||LANGS[p.langIdx].id,data:data};
 }
 function cloudRowToProject(row,existing){
  var d=(row&&row.data)||{};
@@ -16644,8 +16671,10 @@ function cloudRowToProject(row,existing){
  p.name=row.name||d.name||"مشروعي";
  p.slug=d.slug||slugify(p.name);
  p.desc=d.desc||"";
- p.langIdx=(typeof d.langIdx==="number")?d.langIdx
-  :langIdxById(row.language||"python");
+ p.langId=(typeof d.langId==="string"&&d.langId)?d.langId
+  :(row.language||"");
+ p.langIdx=(typeof d.langIdx==="number")?d.langIdx:0;
+ nxMigrateProjectLang(p);
  p.template=d.template||"empty";
  p.fav=!!d.fav;
  p.status=d.status||"محفوظ في حسابك";
@@ -19673,7 +19702,7 @@ function lxSelection(){
  return "";
 }
 function lxMakeProject(name,langId,files,desc){
- var p={id:nxUid("proj"),name:name,slug:slugify(name),langIdx:lxLangIdx(langId),
+ var p={id:nxUid("proj"),name:name,slug:slugify(name),langIdx:lxLangIdx(langId),langId:LANGS[lxLangIdx(langId)].id,
   desc:desc||"مشروع من مركز تعلّم Nexora يا بشمهندس.",
   files:files,updated:"الآن",updatedTs:Date.now(),status:"جديد — من مركز التعلم",
   fav:false,template:"empty",commits:[],installed:{},env:[]};
@@ -21653,7 +21682,7 @@ function lxShareCode(p){
  /* دفعة 41: كود المشاركة بيتبعت لغيرك، فقيم .env بتتحجب دايماً */
  var files=JSON.parse(JSON.stringify(p.files||[]));
  if(typeof nxRedactEnvInFiles==="function")nxRedactEnvInFiles(files);
- var data={name:p.name,desc:p.desc,langIdx:p.langIdx,files:files};
+ var data={name:p.name,desc:p.desc,langIdx:p.langIdx,langId:p.langId||LANGS[p.langIdx].id,files:files};
  return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
 function lxShareModal(){
@@ -21677,9 +21706,11 @@ function lxImportShareModal(){
     var data=JSON.parse(decodeURIComponent(escape(
      atob(body.querySelector("#lxImportText").value.trim()))));
     if(!data||!Array.isArray(data.files))throw new Error("bad");
-    var langId=LANGS[Math.max(0,Math.min(6,+data.langIdx||0))].id;
-    X.lxMakeProject(S(data.name||"مشروع مستورد"),langId,data.files,
+    var _mig=nxMigrateProjectLang({langIdx:data.langIdx,langId:data.langId});
+    var langId=_mig.removedLang?"python":_mig.langId;
+    var _np=X.lxMakeProject(S(data.name||"مشروع مستورد"),langId,data.files,
      S(data.desc||"مشروع مستورد من كود مشاركة."));
+    if(_mig.removedLang)nxMarkRemovedLang(_np,_mig.removedLang);
     toast("اتستورد المشروع واتفتح يا بشمهندس ✓");
    }catch(e){toast("الكود ده مش كود مشاركة صالح يا بشمهندس");return false}
   }});
@@ -21987,6 +22018,7 @@ function wsSaveNow(){
 /* ---------- تشغيل / إيقاف / إعادة + مدخلات JavaScript prompt ---------- */
 function wsRun(){
  if(!currentProject){toast("اعمل مشروعك الأول يا بشمهندس، وبعدين شغّل كودك");return}
+ if(currentProject.removedLang){toast("مشروع "+nxRemovedLangName(currentProject.removedLang)+" القديم محفوظ وملفاته مقروءة كنص يا بشمهندس، لكن اللغة اتشالت من المحرر فمش هيتنفذ");return}
  if(state.running)wsStop(false); /* Build44: الجديد يلغي المعلق ويبدأ، ما يتحجزش بيه */
  var L=lang(),f=file();
  /* دفعة 59: الملف الكبير له حوار مدخلاته في startSpecRun من
@@ -22960,7 +22992,7 @@ function wsImportZipFile(fileObj,intoCurrent){
   }else{
    var name=fileObj.name.replace(/\.zip$/i,"")||"مشروع مستورد";
    var p={id:nxUid("proj"),name:name,slug:slugify(name),
-    langIdx:wsDetectLang(files),
+    langIdx:wsDetectLang(files),langId:LANGS[wsDetectLang(files)].id,
     desc:"مشروع مستورد من ملف ZIP — "+files.length+" ملف.",
     files:files,updated:"الآن",updatedTs:Date.now(),
     status:"مستورد من ZIP — جاهز",fav:false,template:"zip",
@@ -30061,11 +30093,9 @@ function langOfFile(f){
  if(/\.sql$/.test(n))return"sql";
  if(/\.sh$/.test(n))return"shell";
  if(/\.cs$/.test(n))return"csharp";
- if(/\.php$/.test(n))return"php";
+ if(/\.(php|kts?|swift)$/.test(n))return"plaintext";
  if(/\.go$/.test(n))return"go";
  if(/\.rs$/.test(n))return"rust";
- if(/\.kts?$/.test(n))return"kotlin";
- if(/\.swift$/.test(n))return"swift";
  if(/\.xml$/.test(n))return"xml";
  try{return lang().id}catch(e){return"plaintext"}
 }
@@ -31223,24 +31253,21 @@ function fetchTimeout(url,opts,ms){
 /* ================================================================
    1) تنفيذ Java / C++ / Go / Rust الحقيقي
    ================================================================ */
-var COMPILED={java:1,cpp:1,c:1,csharp:1,php:1,go:1,rust:1,kotlin:1,swift:1};
+var COMPILED={java:1,cpp:1,c:1,csharp:1,go:1,rust:1};
 var EXT={java:/\.java$/i,cpp:/\.(cpp|cc|cxx|c|h|hpp)$/i,
- c:/\.(c|h)$/i,csharp:/\.cs$/i,php:/\.php$/i,
- go:/\.go$/i,rust:/\.rs$/i,kotlin:/\.kts?$/i,swift:/\.swift$/i};
+ c:/\.(c|h)$/i,csharp:/\.cs$/i,
+ go:/\.go$/i,rust:/\.rs$/i};
 var COMPILER_PREF={
  cpp:[/^gcc-13\.\d+\.\d+$/,/^gcc-12\.\d+\.\d+$/,/^gcc-\d+\.\d+\.\d+$/],
  c:[/^gcc-13\.\d+\.\d+-c$/,/^gcc-12\.\d+\.\d+-c$/,/^gcc-\d+\.\d+\.\d+-c$/],
  java:[/^openjdk-jdk-21/,/^openjdk-jdk-22/,/^openjdk/],
  go:[/^go-1\.22\./,/^go-1\.23\./,/^go-1\./],
  rust:[/^rust-1\.82\./,/^rust-1\.81\./,/^rust-1\./],
- csharp:[/^mono-6\./,/^mono-5\./,/^dotnetcore-8\./],
- php:[/^php-8\.3\./,/^php-8\.2\./,/^php-8\./],
- swift:[/^swift-6\./,/^swift-5\./]};
+ csharp:[/^mono-6\./,/^mono-5\./,/^dotnetcore-8\./]};
 var COMPILER_FALLBACK={cpp:"gcc-13.2.0",c:"gcc-13.2.0-c",java:"openjdk-jdk-21+35",
- go:"go-1.22.8",rust:"rust-1.82.0",csharp:"mono-6.12.0.199",
- php:"php-8.3.12",swift:"swift-6.0.1",kotlin:"kotlin"};
+ go:"go-1.22.8",rust:"rust-1.82.0",csharp:"mono-6.12.0.199"};
 var COMPILER_LABEL={cpp:"g++ (GCC)",c:"gcc",java:"OpenJDK",go:"Go",
- rust:"rustc",csharp:".NET",php:"PHP",swift:"Swift",kotlin:"Kotlin"};
+ rust:"rustc",csharp:".NET"};
 
 function discoverCompilers(){
  if(NX.compilers&&NX.compilers.cpp&&
@@ -31252,7 +31279,7 @@ function discoverCompilers(){
   .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
    return window.nxSafeJson(r)})
   .then(function(list){
-   var LANG_FIELD={cpp:"C++",c:"C",java:"Java",go:"Go",rust:"Rust",csharp:"C#",php:"PHP",swift:"Swift"};
+   var LANG_FIELD={cpp:"C++",c:"C",java:"Java",go:"Go",rust:"Rust",csharp:"C#"};
    var out={};
    Object.keys(COMPILER_PREF).forEach(function(langId){
     /* الاختيار من حقل language أولاً: gcc-13.2.0-c لغة C و
@@ -31321,7 +31348,7 @@ function buildPayload(langId,mainFile,files,stdin,compiler){
    واحدة معلنة لكل لغة، إلغاء مستخدم مميز عن انتهاء المهلة،
    إعادة محاولة واحدة بس لو فاضل وقت كفاية، ورسالة نهائية
    صريحة في كل مسار — مفيش تعليق صامت. */
-var RUN_LIMIT_MS={java:90000,cpp:90000,c:90000,csharp:90000,php:60000,go:90000,rust:90000,kotlin:90000,swift:90000}; /* Build44: مهلة كلية واحدة 90ث لكل لغة، جواها محاولات مزودين بمهل أصغر */
+var RUN_LIMIT_MS={java:90000,cpp:90000,c:90000,csharp:90000,go:90000,rust:90000}; /* Build44: مهلة كلية واحدة 90ث لكل لغة، جواها محاولات مزودين بمهل أصغر */
 window.__nxRunLimits=RUN_LIMIT_MS;
 function runLimit(langId,override){
  if(override&&override>0)return override;
@@ -31465,9 +31492,7 @@ function wandboxRun(langId,mainFile,files,stdin,signalCtl,deadline){
    بيرجعوا نتيجة كاملة حتى لو خطأ ترجمة، وبيرفضوا بس عند تعطل المزود نفسه
    عشان السلسلة تجرب البديل. */
 var CODAPI_LANG={cpp:{sandbox:"cpp",file:"main.cpp"},
- java:{sandbox:"java",file:"main.java"},
- kotlin:{sandbox:"kotlin",file:"main.kt"},
- swift:{sandbox:"swift",file:"main.swift"}};
+ java:{sandbox:"java",file:"main.java"}};
 function codapiRun(langId,mainFile,signalCtl,deadline){
  var spec=CODAPI_LANG[langId];
  if(!spec)return Promise.reject(nxRunError("server","Codapi مش بيدعم "+langId));
@@ -31523,7 +31548,7 @@ function remoteExec(langId,mainFile,files,stdin,signalCtl,limitOverride,onQueue)
  if(window.__nxAskDisclosure){
   var svc="api.codapi.org أساسياً، ولو وقع بنجرّب بدائل بالترتيب: "+
    "godbolt.org (C++) وwandbox.org";
-  var langName={java:"Java",cpp:"C++",c:"C",csharp:"C#",php:"PHP",go:"Go",rust:"Rust",kotlin:"Kotlin",swift:"Swift"}[langId]||langId;
+  var langName={java:"Java",cpp:"C++",c:"C",csharp:"C#",go:"Go",rust:"Rust"}[langId]||langId;
   return window.__nxAskDisclosure("wandbox",
    "كود "+langName+" هيتنفذ على سيرفر خارجي يا بشمهندس",
    "تشغيل "+langName+" بيتم بمترجم حقيقي على خدمة "+svc+
@@ -31568,12 +31593,12 @@ function remoteExecBody(langId,mainFile,files,stdin,signalCtl,limitOverride,onQu
     وقته المحجوز بدل ما الأساسي ياكل المهلة كلها (سبب تعليق Build 43). */
  var providers=[];
  if(single&&noStdin&&CODAPI_LANG[langId])
-  providers.push({name:"Codapi",cap:langId==="kotlin"?80000:20000,run:function(dl){
+  providers.push({name:"Codapi",cap:20000,run:function(dl){
    return codapiRun(langId,mainFile,signalCtl,dl)}});
  if(single&&GODBOLT_LANG[langId])
   providers.push({name:"Godbolt",cap:30000,run:function(dl){
    return godboltRun(langId,mainFile,stdin,signalCtl,dl)}});
- if(langId!=="kotlin")providers.push({name:"Wandbox",cap:45000,run:function(dl){
+ providers.push({name:"Wandbox",cap:45000,run:function(dl){
   return wandboxRun(langId,mainFile,files,stdin,signalCtl,dl)}});
  var failures=[];
  function attemptProvider(i){
@@ -31660,13 +31685,7 @@ function detectStdin(langId,code){
   n=count(/\b(?:scanf|fscanf\s*\(\s*stdin|gets|fgets\s*\([^)]*stdin)\s*\(/g);
  }else if(langId==="csharp"){
   n=count(/\bConsole\s*\.\s*(?:ReadLine|Read)\s*\(/g);
- }else if(langId==="php"){
-  n=count(/\bfgets\s*\(\s*STDIN\s*\)/g)+count(/\breadline\s*\(/g);
- }else if(langId==="kotlin"){
-  n=count(/\bread(?:ln|Line)(?:OrNull)?\s*\(/g);
- }else if(langId==="swift"){
-  n=count(/\breadLine\s*\(/g);
- }else if(langId==="rust"){
+  }else if(langId==="rust"){
   n=count(/\.\s*read_line\s*\(/g)+
     count(/\bstdin\s*\(\s*\)\s*\.\s*(?:read|read_to_string|read_to_end|lines)\s*\(/g);
  }
@@ -31675,8 +31694,8 @@ function detectStdin(langId,code){
 window.__nxDetectStdin=detectStdin;
 window.__nxDetectStdinProject=function(langId,p,f){
  var ext={java:/\.java$/i,cpp:/\.(cpp|cc|cxx|c|hpp|hh|h)$/i,
-  c:/\.(c|h)$/i,csharp:/\.cs$/i,php:/\.php$/i,
-  go:/\.go$/i,rust:/\.rs$/i,kotlin:/\.kts?$/i,swift:/\.swift$/i}[langId];
+  c:/\.(c|h)$/i,csharp:/\.cs$/i,
+  go:/\.go$/i,rust:/\.rs$/i}[langId];
  if(!ext)return 0;
  var files=((p&&p.files)||[]).filter(function(x){
   return x&&ext.test(x.name||"");
@@ -31949,8 +31968,7 @@ try{var _prevCancel=cancelRun;
 /* مقتطفات مركز التعلم والمصحح للغات المترجمة */
 function snippetCompiled(langId,code,inputs,cb){
  var mainName={java:"Main.java",cpp:"main.cpp",c:"main.c",csharp:"Program.cs",
-  php:"main.php",go:"main.go",rust:"main.rs",kotlin:"main.kt",
-  swift:"main.swift"}[langId];
+  go:"main.go",rust:"main.rs"}[langId];
  var mf={name:mainName,dir:"",code:code};
  var stdin=(inputs||[]).join("\n");
  if(stdin)stdin+="\n";
@@ -32511,7 +32529,7 @@ function collabHandle(obj){
    file:currentProject?file().name:"",line:state.cursor.ln});
   if(currentProject)collabSend({type:"snapshot",
    name:NX.name,project:{name:currentProject.name,
-    langIdx:currentProject.langIdx,files:currentProject.files}});
+    langIdx:currentProject.langIdx,langId:currentProject.langId||LANGS[currentProject.langIdx].id,files:currentProject.files}});
   return;}
  if(obj.type==="snapshot"&&obj.project){
   showActionModal({title:"وصلتك نسخة مشروع من "+S(obj.name||"زميلك"),
@@ -32520,10 +32538,11 @@ function collabHandle(obj){
     " ملف. هيتفتح كنسخة جديدة عندك من غير ما يمس مشاريعك، وبعدها أي تعديل من أي طرف هيتزامن لحظياً.",
    confirmText:"افتح المشروع المشترك",
    onConfirm:function(){
-    var langId=LANGS[Math.max(0,Math.min(6,
-     +obj.project.langIdx||0))].id;
-    window.__LX.lxMakeProject(S(obj.project.name||"مشروع مشترك"),
+    var _mig3=nxMigrateProjectLang({langIdx:obj.project.langIdx,langId:obj.project.langId});
+    var langId=_mig3.removedLang?"python":_mig3.langId;
+    var _np3=window.__LX.lxMakeProject(S(obj.project.name||"مشروع مشترك"),
      langId,obj.project.files,"مشروع تعاون لحظي في Nexora.");
+    if(_mig3.removedLang)nxMarkRemovedLang(_np3,_mig3.removedLang);
     toast("اتفتح المشروع المشترك — التزامن شغال ✓");}});
   return;}
  if(obj.type==="file"&&currentProject&&obj.path){
@@ -35316,13 +35335,13 @@ function nxShareSafeFiles(p){
 }
 function shareCode(p,mode){
  var data={v:2,kind:"nexora-share",mode:mode==="view"?"view":"edit",
-  project:{name:p.name,desc:p.desc||"",langIdx:p.langIdx,
+  project:{name:p.name,desc:p.desc||"",langIdx:p.langIdx,langId:p.langId||LANGS[p.langIdx].id,
    files:nxShareSafeFiles(p)}};
  return "NEXORA2."+b64encodeUtf8(JSON.stringify(data));
 }
 function templateCode(p){
  var data={v:2,kind:"nexora-template",
-  project:{name:p.name,desc:p.desc||"",langIdx:p.langIdx,
+  project:{name:p.name,desc:p.desc||"",langIdx:p.langIdx,langId:p.langId||LANGS[p.langIdx].id,
    files:nxShareSafeFiles(p)}};
  return "NEXORA-TPL."+b64encodeUtf8(JSON.stringify(data));
 }
@@ -35335,12 +35354,14 @@ function importShareCode(code){
   code.slice(code.indexOf(".")+1)));
  if(!data.project||!Array.isArray(data.project.files))
   throw new Error("الكود ناقص ملفات المشروع");
- var langId=(LANGS[data.project.langIdx]||LANGS[0]).id;
+ var _mig2=nxMigrateProjectLang({langIdx:data.project.langIdx,langId:data.project.langId});
+ var langId=_mig2.removedLang?"python":_mig2.langId;
  if(window.__LX&&window.__LX.lxMakeProject)
   window.__LX.lxMakeProject(
    data.project.name+(isTpl?" — من قالب":""),langId,
    data.project.files,data.project.desc||"");
  var p=proj();
+ if(p&&_mig2.removedLang)nxMarkRemovedLang(p,_mig2.removedLang);
  if(p&&data.mode==="view"){
   p.readOnly=true;scheduleSave();renderTabs();
   toast("اتفتح المشروع بوضع مشاهدة فقط 👁");}
@@ -44716,7 +44737,7 @@ body .nxWrap-symBar{order:4!important}
             return { name: parts.pop(), dir: parts.join("/"), code: f.text };
           });
         if (!files.length) return { ok: false, msg: "مفيش ملفات نصية في الـZIP" };
-        var proj = { id: "zip-" + Date.now(), name: "مستورد من ZIP", slug: "zip-" + Date.now(), langIdx: 0,
+        var proj = { id: "zip-" + Date.now(), name: "مستورد من ZIP", slug: "zip-" + Date.now(), langIdx: 0, langId: "python",
           desc: "مستورد من ملف ZIP", files: files, updated: "الآن", updatedTs: Date.now(),
           status: "جاهز", fav: false, template: "empty", commits: [], installed: {}, env: [] };
         if (window.PROJECTS) window.PROJECTS.unshift(proj);
@@ -46077,7 +46098,7 @@ body .nxWrap-symBar{order:4!important}
   window.__nxCreateFromTemplate = function (key) {
     var t = TEMPLATES.filter(function (x) { return x.key === key || x.id === key; })[0];
     if (!t) return { ok: false, msg: "قالب غير معروف" };
-    var p = { id: newId(), name: t.name, slug: key + "-" + Date.now().toString(36), langIdx: t.lang,
+    var p = { id: newId(), name: t.name, slug: key + "-" + Date.now().toString(36), langIdx: t.lang, langId: (window.LANGS && window.LANGS[t.lang] ? window.LANGS[t.lang].id : "python"),
       desc: t.desc, files: t.files.map(function (f) { return { name: f.name, dir: f.dir, code: f.code }; }),
       updated: "الآن", updatedTs: Date.now(), status: "جاهز", fav: false, template: key, commits: [], installed: {}, env: [] };
     window.PROJECTS.unshift(p);
@@ -46446,7 +46467,7 @@ body .nxWrap-symBar{order:4!important}
           if (window.PROJECTS.some(function (x) { return x.name === name; })) name = name + " (" + Date.now().toString(36).slice(-3) + ")";
           var p = {
             id: (window.nxUid ? window.nxUid("proj") : newId()), name: name,
-            slug: (window.slugify ? window.slugify(name) : "project"), langIdx: t.lang,
+            slug: (window.slugify ? window.slugify(name) : "project"), langIdx: t.lang, langId: (window.LANGS && window.LANGS[t.lang] ? window.LANGS[t.lang].id : "python"),
             desc: t.desc, files: t.files.map(function (f) { return { name: f.name, dir: f.dir, code: f.code }; }),
             updated: "الآن", updatedTs: Date.now(), status: "جديد — جاهز للتشغيل",
             fav: false, template: t.key, commits: [], installed: {}, env: []
@@ -63000,7 +63021,7 @@ function dependencyDiagram(files){
   /* JS/TS: import/export ... from "x" ، import "x" ، require("x") — بما فيها النسبي ./ ../ */
   re=/(?:\bfrom\s*|\bimport\s*|\brequire\s*\(\s*)["']([^"']+)["']/g;
   while((m=re.exec(code)))addDep(m[1]);
-  /* Python/Java/Swift: import a, b.c as x; */
+  /* Python/Java: import a, b.c as x; */
   re=/^\s*import\s+(.+)$/gm;
   while((m=re.exec(code)))m[1].split(",").forEach(function(x){
    var d=x.trim().split(/\s+as\s+/)[0].replace(/;.*$/,"").replace(/\s*#.*$/,"").trim();
@@ -63022,9 +63043,6 @@ function dependencyDiagram(files){
   while((m=re.exec(code)))addDep(m[1]);
   /* C#: using System.Text; */
   re=/^\s*using\s+(?:static\s+)?([A-Za-z_][\w.]*)\s*;/gm;
-  while((m=re.exec(code)))addDep(m[1]);
-  /* PHP: use App\Services\Mailer; */
-  re=/^\s*use\s+([A-Za-z_][\w\\]*)\s*;/gm;
   while((m=re.exec(code)))addDep(m[1]);
   /* Ruby: require "json" / require_relative "helper" */
   re=/\brequire(?:_relative)?\s*\(?\s*["']([^"']+)["']/g;
@@ -65885,16 +65903,16 @@ async function runBatch40(out){
   assert(f.length===4,"النتائج "+f.length+" بدل 4: "+JSON.stringify(f));
   return "4 أسرار حقيقية، والـplaceholder والبيئة عدّوا";
  });
- await t("مخطط التبعيات: Python alias وJava وC# وPHP وRuby",function(){
+ await t("مخطط التبعيات: Python alias وJava وC# وRust وRuby",function(){
   var W=window.__nxWorldCore;
   var d=W.dependencyDiagram([
    {name:"a.py",code:"import os.path as p, sys\nfrom collections import deque"},
    {name:"Main.java",code:"import java.util.List;"},
    {name:"Program.cs",code:"using System.Text;"},
-   {name:"index.php",code:"use App\\Services\\Mailer;"},
+   {name:"lib.rs",code:"use std::collections::HashMap;"},
    {name:"app.rb",code:'require "json"\nrequire_relative "helper"'}]);
   ["a.py → os.path","a.py → sys","a.py → collections","Main.java → java.util.List",
-   "Program.cs → System.Text","index.php → App\\Services\\Mailer",
+   "Program.cs → System.Text","lib.rs → std::collections::HashMap",
    "app.rb → json","app.rb → helper"].forEach(function(e){
     assert(d.edges.indexOf(e)>-1,"حافة ناقصة: "+e+" | "+d.edges.join("، "))});
   return "8 حواف من 5 لغات";
@@ -69878,7 +69896,7 @@ function ensureCard(){ var host=$("settingsInner");
  var card=document.createElement("section");
  card.className="setCard";card.id="nxQaCycleCard";
  card.innerHTML="<h3>دورة فحص وإصلاح وإعادة اختبار</h3>"+
-  "<p style='color:var(--mut);line-height:1.9'>دفعة 24 بتفحص إصلاحات الواجهة والحوارات والتحميل الكسول وPWA، ودفعة 25 بتعيد فحص بانر النت والخطوط الكسولة وشريط الرموز والعدادات وملفات التسليم، ودفعة 26 بتعيد فحص عزل PWA في الإطار المعزول واتجاه سطور المخرجات العربي/الكود وتمرير شريط الرموز، ودفعة 27 بتفحص أهداف اللمس 44px وحماية تعارض التابين والتنبيه العائم، ودفعة 28 بتفحص عزل PWA عند حظر Service Worker وقفل منع توازي الفحوصات والمعرفات المكررة وأسماء العناصر والحقول وحبس التركيز جوه الحوارات، ودفعة 29 عدّاد المخرجات وآخر تشغيل، ودفعة 30 تظليل قارئ Service Worker في السياق المحظور واتجاه وقت آخر تشغيل وصيغة مدة التنفيذ، ودفعة 31 تابات أقسام الإعدادات وتركيز حوارات التأكيد والإفصاح الآمن واقتباس العناوين وارتفاع حقول World IDE، ودفعة 32 ترتيب الإعدادات وتاباتها الصحيحة وحقن أسماء الملفات وأسماء الحقول وحالة مفاتيح التبديل وخطوط وأهداف لمس الموبايل وصدق كارت الأمان، ودفعة 33 حارس Service Worker المبكر وكارت آخر تشغيل بعرض كامل ومنع التنبيه المزدوج وبانر نت ثابت وقت القطع وأزرار رموز 44px ولمس إغلاق التاب، ودفعة 34 أمان esc وlinesOf مع القيم التالفة ومشروع مستورد تالف وبطاقة موافقة AI من غير حقن أو تشويه Diff ومعرفات استبدال منفصلة وخطأ معاينة React كنص، ودفعة 35 slug آمن وإعادة تسمية رمز متحقق منها ومخطط تبعيات يرسم الحواف وترميز مسارات الحزم وGitHub وmerge3 وcron آمنان، ودفعة 36 حقن خاصية GUI بعلامة مفردة ودمج إدخال/حذف حقيقي وcron بلا فيض وflushQueue مرة واحدة ومسارات GitHub وحزم ملغومة ومدخلات null، ودفعة 37 قفل أزرار QA الجديدة وتبعيات نسبية ومتعددة وصدق pip/Maven ومسارات GitHub API وفشل مهام الطابور وcron غير المتزامن ورموز async، ودفعة 39 أهداف لمس 44px في تابات IDE وفلاتر المشاريع واللوحة السفلية وحقل Terminal وزر تخصيص الرموز، ودفعة 40 رموز interface/enum/struct/trait وطرق Java وأولوية ** والقسمة الأرضية في المصحح وكشف token والمفاتيح الخاصة وSlack/GitLab من غير إنذار placeholder وتبعيات Java/C#/PHP/Ruby وCompose بإزاحة 4 وKubernetes باسم metadata بس، ودفعة 38 مسارات GitHub المرمّزة %2e وكشف توكنات PAT وsk-proj ورموز public/export/pub وإعادة تسمية $ ومصحح == و+= و** وتبعيات dynamic import وGo وRust وصدق npm/Cargo/Go وcron بلا خطأ قديم ولا تداخل — كله من المتصفح نفسه. ودفعة 41 حجب قيم .env من النسخة بدون أسرار وكود المشاركة وsnapshots الفروع وحدود فك ZIP والثنائي والمكرر وتنضيف مسارات ../ المستوردة، ودفعة 42 آخر تشغيل يتحدث من الذاكرة لو التخزين رفض وعدّاد تشغيل بمفتاح مستقل ما يتصفّرش بعد إعادة التحميل وفيض لوحة الملفات مقفول وأزرار إجراءات الملف وقفل اللوحة والمزيد 44px، ودفعة 43 حزمة Backend الحالية من assets بدل نسخة مضمّنة قديمة مكررة وخط الشريط السفلي 12px على الموبايل من غير قص وأسماء وصول لحقول اختيار الملفات، ودفعة 44 نسخ وقص صادقين ما يقولوش نجاح إلا بعد قبول الحافظة فعلاً والقص ما يحذفش لو اترفض واسم المشروع معزول الاتجاه في النتائج وأزرار شريط الأدوات 44px، ودفعة 45 استبدال حرفي ما يفسرش $& و$$ وتراجع استبدال ما يمسحش تعديل أحدث ومسارات ملفات ما تهربش بـ ../ في إعادة التسمية والمجلدات والطرفية وتنزيل صادق للملف الفاضي وحقول إدخال 16px على الموبايل ضد زوم التركيز، ودفعة 46 حدود كلمة صحيحة لأسماء $ والعربي في البحث بكلمة كاملة والمراجع وإعادة التسمية وفحص الاستيراد غير المستخدم ورموز المخطط، ودفعة 47 زر مصدر تحميل Python البديل بقى بيترسم فعلاً في صفحة فشل التحميل وزر اشرح الملف بقى يبعت طلب الشرح بدل تنبيه على معرّف ميت، ودفعة 48 أسماء عربية في Python الخفيف وLangCore وDAP وre.sub بمعنى Python وتحديد واسم ملف حرفيين مع $، ودفعة 49 أسماء عربية و$ في إكمال Python وتشخيصه وتنسيقه وتلوينه وشرحه ومترجمه ورموز Monaco وكاش رموز ما يقدّمش، ودفعة 50 رفع GitHub فوق شجرة الفرع من غير مسح ملفات المستودع وحجب .env من الرفع وجلب بيعدّ القص والضخم والفاشل بدل نجاح وهمي. ودفعة 51 حقن المعاينة الحية حرفي في HTML وReact وVue وstandalone ومعاينة الملف الحالي، فكود فيه $$ أو $& أو $' ما يتفسدش و</style> جوه CSS ما تكسرش المعاينة و</HEAD> الكبيرة تتلاقى. ودفعة 52 تنسيق الكود ما يغيّرش المحتوى الحرفي: نصوص Python الثلاثية وtemplate literals وraw strings في Go وJava وC++ وRust والتعليقات الطويلة ونصوص CSS وdata URI وخصائص HTML وpre وtextarea تفضل زي ما هي، والمنسّق بيختار بامتداد الملف وله تراجع ويحفظ التحديد، وتنسيق الملف الضخم ما يدهسش تعديل حصل أثناءه. ودفعة 53 اسم ومعرّف مشروع مستورد فيهما HTML أو اقتباس ما يتحقنوش في بطاقة المشروع أو أحدث المشاريع أو آخر مشاريع Workspace أو حوار الحذف أو شريط التراجع، ويظهروا حرفيًا كنص من غير تغيير هوية المشروع. ودفعة 54 كشف مدخلات input وprompt بماسح حقيقي: اللي جوه نص أو تعليق أو docstring أو regex أو obj.input ما يفتحش حوار مدخلات على الفاضي، وinput(msg) وinput بسؤال f-string ما يتفوّتش فيقع الكود بـEOFError، والنداء المتداخل بترتيب التنفيذ، ومسح الملف الكبير بيحفظ حالة docstring عبر الأسطر وبياخد سؤال كل نداء وبيتقدم دايماً من غير لف لا نهائي. ودفعة 55 مجمّع وحدات JavaScript وTypeScript بماسح حقيقي: import وexport جوه نص أو تعليق أو regex ما يوقفوش التشغيل، والأسماء العربية و$$ وimport متعدد الأسطر شغالين، وكل أسماء export const المتعددة والتفكيك بتتصدّر، والاستيراد مرفوع قبل جسم الوحدة ومرتبط حيًا مع let والدورات وإعادة التصدير، وrequire الحقيقي بس هو اللي يتحول والمفقود يقع وقت النداء. ودفعة 58 مدخلات TypeScript الكبير والتحديد: حوار prompt فعلي وجمع مدخلات الوحدات المستوردة وتصفير الإجابات القديمة بدل استهلاكها. ودفعة 57 مدخلات الملفات الكبيرة: استيراد Python بعد ; أو : بيتجمع، ومسح الملف الكبير بيدمج input الوحدات المستوردة بترتيبها، وتشغيل JavaScript الضخم بقى له حوار prompt وطابور إجابات في الـWorker بدل ReferenceError. ودفعة 56 كشف المدخلات بقى يمشي على الملفات المستوردة: prompt في وحدات JavaScript بترتيب تنفيذ الاعتماديات، وinput في وحدات وحزم Python بترتيب الاستيراد ومن غير تكرار في الدورات، وقراءات stdin في Java وC++ وGo وRust بتتعد من كل ملفات المشروع ومن عمليات القراءة الحقيقية بس لا من إعلان Scanner أو نص أو تعليق. ودفعة 59 تشغيل التحديد والملف الكبير: حوار prompt في JS/TS الكبير مرة واحدة من الأسطر الحالية، وتحديد JavaScript بيجمع وحداته المستوردة ومدخلاتها، وتحديد Java وC++ وGo وRust بيتنفذ بالمترجم الحقيقي مع stdin من التحديد وباقي الملفات، وفوق حد الإرسال المعاينة بتعلن سبب الحجم. ودفعة 60 سباقات تجهيز التشغيل ومسارات الملفات: مسح مدخلات ملف كبير أو حوار prompt/stdin ما يكملش بعد ضغطة Run أحدث أو تبديل مشروع/ملف، واختصارات التشغيل واللوحة والبحث وIDE ما تعديش فوق حوار مفتوح أو قفل PIN، ومسارات الملفات المكررة في مشروع مستورد تتفرد بإعادة تسمية المكرر بس من غير حذف كود ومكرر .env يفضل ملف أسرار. ودفعة 61 مسارات مستوردة محمولة: تعارض حالة الأحرف وUnicode وأسماء Windows المحجوزة والحروف غير الصالحة وحروف الاتجاه المخفية تتفرد من غير حذف كود، وتعليقات ونشاط وتبويبات وحزم تالفة ما توقعش المشروع، وenv المكرر آخر قيمة فيه تكسب و__proto__ يوصل للتشغيل من غير تلوث prototype. ودفعة 62 مفاتيح prototype المشروعة: ملف أو مشروع أو فرع أو سطر اسمه __proto__ أو constructor أو toString ما يضيعش من اللقطات وGit وStash والفروع وZIP وGitHub ووحدات JS، وما يبانش موجودًا أو مكررًا أو محذوفًا من Object.prototype. ودفعة 63 حدود الحرف المركب: Backspace وDelete والأسهم وCtrl+Arrow والنقر والسحب والعمود البصري في الملف الكبير ما يقفوش جوه Emoji عائلي أو علم أو حرف عربي بتشكيل، وCtrl+D في Multi-cursor يختار الكلمة العربية الكاملة بس، والحذف والكتابة عند مؤشرات متعددة ما يكسروش Emoji ولا يزحفوا بالمؤشرات، والتحديدات المتداخلة تندمج بدل التطبيق المزدوج. ودفعة 64 إعادة التسمية والمراجع بقت للكود بس من غير ما تلمس النصوص والتعليقات (مع تغيير تعبيرات f-string وقوالب JS)، ورسالة خطأ تسجيل الدخول اللي فيها % ما بقتش توقع طبقة الحسابات، وفاحص الأسرار بقى يكشف Stripe وGoogle وJWT وnpm وPyPI وHugging Face وGroq وTelegram. ودفعة 65 عمّقت ماسح إعادة التسمية: مواصفة تنسيق f-string حرفية وحقولها المتداخلة كود، وregex بعد throw وقوس تحكم ما يبوّظش اللي بعده، ونص JSX وسماته ثابتين والمكوّنات والتعبيرات بتتغير، وتعليقات Rust المتداخلة وraw strings المسبوقة في Rust وC++، ونوع script في HTML وسماته المقتبسة، ونصوص CSS وروابطها ثابتة مع تغيير الصنف والمتغير. ودفعة 66 حجب .env بقى يغطي القيمة المقتبسة متعددة الأسطر واستمرار الشرطة المائلة فسر PEM ما يتسربش في النسخة بدون أسرار، ومتغير env الفاضي بقى يوصل للتشغيل فاضي بدل ما يضيع. ودفعة 67 سدت تسريب PEM الملزوق من غير اقتباس وأي سطر استمرار غريب في .env، وخلت .envrc وmy.env.local ملفات أسرار مكشوفة في النسخة بدون أسرار ورفع GitHub زي .env بالظبط مع بقاء example بره الحجب. ودفعة 68 سدت آخر مخرجين للأسرار: كودا المشاركة والقالب التانيين بقوا يحجبوا قيم .env و.envrc زي كود المشاركة الرئيسي، ونشر GitHub Pages بقى يستبعد ملفات الأسرار حتى لو امتدادها ويب زي config.env.txt. ودفعة 69 طيّ الكود المُتابب بقى شغال ومعاينة الطباعة ما بتسرّبش جسم غير المستدعاة ولا تمسح الـcallback واستيراد ZIP بيتحقق من CRC ويخطّي التالف والمشفر. ودفعة 70 معاينة الطباعة بقت تخلي المُزخرفة والسحرية __init__ والمُصدَّرة export وpub والمنشئ constructor وinit ودوال دورة الحياة، وعرض التاب المختار بيتحسب في الإزاحة والطيّ، وZIP ببصمة CRC صفر أو دليل مركزي مقصوص ما بيعديش بصمت. ودفعة 71 ربط دفعة 70 والحوار وNexoraQaCycle بقى بيكمل وقفل QA شامل 70 و71، ومعاينة الطباعة بقت وصولًا من الجذور فالسلسلة والدورة الميتة ما تسرّبش وmyprint وobj.print وscout ما يتحسبوش طباعة، وطيّ التعليق والـpreprocessor في أول السطر ما يقطعش الكتلة، وZIP ملف واحد تالف أو ضغطه غير مدعوم أو deflate بايظ بيتخطى ويتحسب والسليم يكمل. ودفعة 72 محدد CSS المركب اللي بيبدأ بـ# ما بقاش تعليقًا شفافًا في الطيّ، ومزخرف Python متعدد الأسطر أو اللي بينه وبين def تعليق بقى يخلي الدالة، والقيمة الافتراضية والـannotation بقوا تنفيذ وقت التعريف، والنص الثلاثي والقوس المفتوح والتعليق في أول السطر ما بقوش يقطعوا جسم دالة Python، وسهم JavaScript التعبيري الميت ما بقاش يسرّب طبعته، وprint بقى يحترم sep وend وتكملة السطر، ومسارات ZIP الهاربة والمحجوزة بتتنضف وتتفرد بحالة الأحرف وUnicode ومكرر .env يفضل سرًا، وZIP بقى يطابق الترويسة المحلية بالدليل المركزي ويرفض الدليل الناقص ويخطّي الرابط الرمزي ويفك اسم غير UTF-8 من غير تشويه. ودفعة 73 دالة JavaScript المُسندة الحية ما بقتش تتمسح والميتة ما تسرّبش وIIFE والـcallback المجهولتين باقيين، ولامدا Python المُسندة بقت نطاقًا فالميتة ما تسرّبش والـcallback باقية، وجمع النصوص واللزق الضمني والنص الثلاثي في print بقوا بمعناهم، وعناوين Markdown بقت تطوي أقسامها بمستوياتها، و.env بمسافة أو نقطة أخيرة بقى مكشوفًا كسر، وتعارض ملف ومجلد بنفس الاسم في ZIP بقى يتعاد تسمية الملف بلا حذف كود. ودفعة 74 صلحت سباق flushQueue اللي كان بيعلّق مهمة المزامنة بعد أول تفريغ متزامن فوقع اختبار 53 في الاختبار الذاتي للقدرات، وأعادت تدقيق الـ27 المحظورين بندًا بندًا فكل بند بقى مكتوب قدامه سبب الحظر الخارجي الدقيق وإجراء الفك الوحيد والمسؤول عنه من غير رفع العدّاد، وراجعت القدرات الخمسين وأدواتها واختبارها الذاتي 53 بندًا مع تسمية غير المثبت حيًا منها. ودفعة 75 معاينة الطباعة بقت بترتيب الكود نفسه في Go وJava وRust، والطبعة بلا سطر جديد بتكمّل اللي بعدها في نفس السطر. المحظور الخارجي في جدول 223 ما بيتحولش لمثبت من هنا.</p>"+
+  "<p style='color:var(--mut);line-height:1.9'>دفعة 24 بتفحص إصلاحات الواجهة والحوارات والتحميل الكسول وPWA، ودفعة 25 بتعيد فحص بانر النت والخطوط الكسولة وشريط الرموز والعدادات وملفات التسليم، ودفعة 26 بتعيد فحص عزل PWA في الإطار المعزول واتجاه سطور المخرجات العربي/الكود وتمرير شريط الرموز، ودفعة 27 بتفحص أهداف اللمس 44px وحماية تعارض التابين والتنبيه العائم، ودفعة 28 بتفحص عزل PWA عند حظر Service Worker وقفل منع توازي الفحوصات والمعرفات المكررة وأسماء العناصر والحقول وحبس التركيز جوه الحوارات، ودفعة 29 عدّاد المخرجات وآخر تشغيل، ودفعة 30 تظليل قارئ Service Worker في السياق المحظور واتجاه وقت آخر تشغيل وصيغة مدة التنفيذ، ودفعة 31 تابات أقسام الإعدادات وتركيز حوارات التأكيد والإفصاح الآمن واقتباس العناوين وارتفاع حقول World IDE، ودفعة 32 ترتيب الإعدادات وتاباتها الصحيحة وحقن أسماء الملفات وأسماء الحقول وحالة مفاتيح التبديل وخطوط وأهداف لمس الموبايل وصدق كارت الأمان، ودفعة 33 حارس Service Worker المبكر وكارت آخر تشغيل بعرض كامل ومنع التنبيه المزدوج وبانر نت ثابت وقت القطع وأزرار رموز 44px ولمس إغلاق التاب، ودفعة 34 أمان esc وlinesOf مع القيم التالفة ومشروع مستورد تالف وبطاقة موافقة AI من غير حقن أو تشويه Diff ومعرفات استبدال منفصلة وخطأ معاينة React كنص، ودفعة 35 slug آمن وإعادة تسمية رمز متحقق منها ومخطط تبعيات يرسم الحواف وترميز مسارات الحزم وGitHub وmerge3 وcron آمنان، ودفعة 36 حقن خاصية GUI بعلامة مفردة ودمج إدخال/حذف حقيقي وcron بلا فيض وflushQueue مرة واحدة ومسارات GitHub وحزم ملغومة ومدخلات null، ودفعة 37 قفل أزرار QA الجديدة وتبعيات نسبية ومتعددة وصدق pip/Maven ومسارات GitHub API وفشل مهام الطابور وcron غير المتزامن ورموز async، ودفعة 39 أهداف لمس 44px في تابات IDE وفلاتر المشاريع واللوحة السفلية وحقل Terminal وزر تخصيص الرموز، ودفعة 40 رموز interface/enum/struct/trait وطرق Java وأولوية ** والقسمة الأرضية في المصحح وكشف token والمفاتيح الخاصة وSlack/GitLab من غير إنذار placeholder وتبعيات Java/C#/Ruby وCompose بإزاحة 4 وKubernetes باسم metadata بس، ودفعة 38 مسارات GitHub المرمّزة %2e وكشف توكنات PAT وsk-proj ورموز public/export/pub وإعادة تسمية $ ومصحح == و+= و** وتبعيات dynamic import وGo وRust وصدق npm/Cargo/Go وcron بلا خطأ قديم ولا تداخل — كله من المتصفح نفسه. ودفعة 41 حجب قيم .env من النسخة بدون أسرار وكود المشاركة وsnapshots الفروع وحدود فك ZIP والثنائي والمكرر وتنضيف مسارات ../ المستوردة، ودفعة 42 آخر تشغيل يتحدث من الذاكرة لو التخزين رفض وعدّاد تشغيل بمفتاح مستقل ما يتصفّرش بعد إعادة التحميل وفيض لوحة الملفات مقفول وأزرار إجراءات الملف وقفل اللوحة والمزيد 44px، ودفعة 43 حزمة Backend الحالية من assets بدل نسخة مضمّنة قديمة مكررة وخط الشريط السفلي 12px على الموبايل من غير قص وأسماء وصول لحقول اختيار الملفات، ودفعة 44 نسخ وقص صادقين ما يقولوش نجاح إلا بعد قبول الحافظة فعلاً والقص ما يحذفش لو اترفض واسم المشروع معزول الاتجاه في النتائج وأزرار شريط الأدوات 44px، ودفعة 45 استبدال حرفي ما يفسرش $& و$$ وتراجع استبدال ما يمسحش تعديل أحدث ومسارات ملفات ما تهربش بـ ../ في إعادة التسمية والمجلدات والطرفية وتنزيل صادق للملف الفاضي وحقول إدخال 16px على الموبايل ضد زوم التركيز، ودفعة 46 حدود كلمة صحيحة لأسماء $ والعربي في البحث بكلمة كاملة والمراجع وإعادة التسمية وفحص الاستيراد غير المستخدم ورموز المخطط، ودفعة 47 زر مصدر تحميل Python البديل بقى بيترسم فعلاً في صفحة فشل التحميل وزر اشرح الملف بقى يبعت طلب الشرح بدل تنبيه على معرّف ميت، ودفعة 48 أسماء عربية في Python الخفيف وLangCore وDAP وre.sub بمعنى Python وتحديد واسم ملف حرفيين مع $، ودفعة 49 أسماء عربية و$ في إكمال Python وتشخيصه وتنسيقه وتلوينه وشرحه ومترجمه ورموز Monaco وكاش رموز ما يقدّمش، ودفعة 50 رفع GitHub فوق شجرة الفرع من غير مسح ملفات المستودع وحجب .env من الرفع وجلب بيعدّ القص والضخم والفاشل بدل نجاح وهمي. ودفعة 51 حقن المعاينة الحية حرفي في HTML وReact وVue وstandalone ومعاينة الملف الحالي، فكود فيه $$ أو $& أو $' ما يتفسدش و</style> جوه CSS ما تكسرش المعاينة و</HEAD> الكبيرة تتلاقى. ودفعة 52 تنسيق الكود ما يغيّرش المحتوى الحرفي: نصوص Python الثلاثية وtemplate literals وraw strings في Go وJava وC++ وRust والتعليقات الطويلة ونصوص CSS وdata URI وخصائص HTML وpre وtextarea تفضل زي ما هي، والمنسّق بيختار بامتداد الملف وله تراجع ويحفظ التحديد، وتنسيق الملف الضخم ما يدهسش تعديل حصل أثناءه. ودفعة 53 اسم ومعرّف مشروع مستورد فيهما HTML أو اقتباس ما يتحقنوش في بطاقة المشروع أو أحدث المشاريع أو آخر مشاريع Workspace أو حوار الحذف أو شريط التراجع، ويظهروا حرفيًا كنص من غير تغيير هوية المشروع. ودفعة 54 كشف مدخلات input وprompt بماسح حقيقي: اللي جوه نص أو تعليق أو docstring أو regex أو obj.input ما يفتحش حوار مدخلات على الفاضي، وinput(msg) وinput بسؤال f-string ما يتفوّتش فيقع الكود بـEOFError، والنداء المتداخل بترتيب التنفيذ، ومسح الملف الكبير بيحفظ حالة docstring عبر الأسطر وبياخد سؤال كل نداء وبيتقدم دايماً من غير لف لا نهائي. ودفعة 55 مجمّع وحدات JavaScript وTypeScript بماسح حقيقي: import وexport جوه نص أو تعليق أو regex ما يوقفوش التشغيل، والأسماء العربية و$$ وimport متعدد الأسطر شغالين، وكل أسماء export const المتعددة والتفكيك بتتصدّر، والاستيراد مرفوع قبل جسم الوحدة ومرتبط حيًا مع let والدورات وإعادة التصدير، وrequire الحقيقي بس هو اللي يتحول والمفقود يقع وقت النداء. ودفعة 58 مدخلات TypeScript الكبير والتحديد: حوار prompt فعلي وجمع مدخلات الوحدات المستوردة وتصفير الإجابات القديمة بدل استهلاكها. ودفعة 57 مدخلات الملفات الكبيرة: استيراد Python بعد ; أو : بيتجمع، ومسح الملف الكبير بيدمج input الوحدات المستوردة بترتيبها، وتشغيل JavaScript الضخم بقى له حوار prompt وطابور إجابات في الـWorker بدل ReferenceError. ودفعة 56 كشف المدخلات بقى يمشي على الملفات المستوردة: prompt في وحدات JavaScript بترتيب تنفيذ الاعتماديات، وinput في وحدات وحزم Python بترتيب الاستيراد ومن غير تكرار في الدورات، وقراءات stdin في Java وC++ وGo وRust بتتعد من كل ملفات المشروع ومن عمليات القراءة الحقيقية بس لا من إعلان Scanner أو نص أو تعليق. ودفعة 59 تشغيل التحديد والملف الكبير: حوار prompt في JS/TS الكبير مرة واحدة من الأسطر الحالية، وتحديد JavaScript بيجمع وحداته المستوردة ومدخلاتها، وتحديد Java وC++ وGo وRust بيتنفذ بالمترجم الحقيقي مع stdin من التحديد وباقي الملفات، وفوق حد الإرسال المعاينة بتعلن سبب الحجم. ودفعة 60 سباقات تجهيز التشغيل ومسارات الملفات: مسح مدخلات ملف كبير أو حوار prompt/stdin ما يكملش بعد ضغطة Run أحدث أو تبديل مشروع/ملف، واختصارات التشغيل واللوحة والبحث وIDE ما تعديش فوق حوار مفتوح أو قفل PIN، ومسارات الملفات المكررة في مشروع مستورد تتفرد بإعادة تسمية المكرر بس من غير حذف كود ومكرر .env يفضل ملف أسرار. ودفعة 61 مسارات مستوردة محمولة: تعارض حالة الأحرف وUnicode وأسماء Windows المحجوزة والحروف غير الصالحة وحروف الاتجاه المخفية تتفرد من غير حذف كود، وتعليقات ونشاط وتبويبات وحزم تالفة ما توقعش المشروع، وenv المكرر آخر قيمة فيه تكسب و__proto__ يوصل للتشغيل من غير تلوث prototype. ودفعة 62 مفاتيح prototype المشروعة: ملف أو مشروع أو فرع أو سطر اسمه __proto__ أو constructor أو toString ما يضيعش من اللقطات وGit وStash والفروع وZIP وGitHub ووحدات JS، وما يبانش موجودًا أو مكررًا أو محذوفًا من Object.prototype. ودفعة 63 حدود الحرف المركب: Backspace وDelete والأسهم وCtrl+Arrow والنقر والسحب والعمود البصري في الملف الكبير ما يقفوش جوه Emoji عائلي أو علم أو حرف عربي بتشكيل، وCtrl+D في Multi-cursor يختار الكلمة العربية الكاملة بس، والحذف والكتابة عند مؤشرات متعددة ما يكسروش Emoji ولا يزحفوا بالمؤشرات، والتحديدات المتداخلة تندمج بدل التطبيق المزدوج. ودفعة 64 إعادة التسمية والمراجع بقت للكود بس من غير ما تلمس النصوص والتعليقات (مع تغيير تعبيرات f-string وقوالب JS)، ورسالة خطأ تسجيل الدخول اللي فيها % ما بقتش توقع طبقة الحسابات، وفاحص الأسرار بقى يكشف Stripe وGoogle وJWT وnpm وPyPI وHugging Face وGroq وTelegram. ودفعة 65 عمّقت ماسح إعادة التسمية: مواصفة تنسيق f-string حرفية وحقولها المتداخلة كود، وregex بعد throw وقوس تحكم ما يبوّظش اللي بعده، ونص JSX وسماته ثابتين والمكوّنات والتعبيرات بتتغير، وتعليقات Rust المتداخلة وraw strings المسبوقة في Rust وC++، ونوع script في HTML وسماته المقتبسة، ونصوص CSS وروابطها ثابتة مع تغيير الصنف والمتغير. ودفعة 66 حجب .env بقى يغطي القيمة المقتبسة متعددة الأسطر واستمرار الشرطة المائلة فسر PEM ما يتسربش في النسخة بدون أسرار، ومتغير env الفاضي بقى يوصل للتشغيل فاضي بدل ما يضيع. ودفعة 67 سدت تسريب PEM الملزوق من غير اقتباس وأي سطر استمرار غريب في .env، وخلت .envrc وmy.env.local ملفات أسرار مكشوفة في النسخة بدون أسرار ورفع GitHub زي .env بالظبط مع بقاء example بره الحجب. ودفعة 68 سدت آخر مخرجين للأسرار: كودا المشاركة والقالب التانيين بقوا يحجبوا قيم .env و.envrc زي كود المشاركة الرئيسي، ونشر GitHub Pages بقى يستبعد ملفات الأسرار حتى لو امتدادها ويب زي config.env.txt. ودفعة 69 طيّ الكود المُتابب بقى شغال ومعاينة الطباعة ما بتسرّبش جسم غير المستدعاة ولا تمسح الـcallback واستيراد ZIP بيتحقق من CRC ويخطّي التالف والمشفر. ودفعة 70 معاينة الطباعة بقت تخلي المُزخرفة والسحرية __init__ والمُصدَّرة export وpub والمنشئ constructor وinit ودوال دورة الحياة، وعرض التاب المختار بيتحسب في الإزاحة والطيّ، وZIP ببصمة CRC صفر أو دليل مركزي مقصوص ما بيعديش بصمت. ودفعة 71 ربط دفعة 70 والحوار وNexoraQaCycle بقى بيكمل وقفل QA شامل 70 و71، ومعاينة الطباعة بقت وصولًا من الجذور فالسلسلة والدورة الميتة ما تسرّبش وmyprint وobj.print وscout ما يتحسبوش طباعة، وطيّ التعليق والـpreprocessor في أول السطر ما يقطعش الكتلة، وZIP ملف واحد تالف أو ضغطه غير مدعوم أو deflate بايظ بيتخطى ويتحسب والسليم يكمل. ودفعة 72 محدد CSS المركب اللي بيبدأ بـ# ما بقاش تعليقًا شفافًا في الطيّ، ومزخرف Python متعدد الأسطر أو اللي بينه وبين def تعليق بقى يخلي الدالة، والقيمة الافتراضية والـannotation بقوا تنفيذ وقت التعريف، والنص الثلاثي والقوس المفتوح والتعليق في أول السطر ما بقوش يقطعوا جسم دالة Python، وسهم JavaScript التعبيري الميت ما بقاش يسرّب طبعته، وprint بقى يحترم sep وend وتكملة السطر، ومسارات ZIP الهاربة والمحجوزة بتتنضف وتتفرد بحالة الأحرف وUnicode ومكرر .env يفضل سرًا، وZIP بقى يطابق الترويسة المحلية بالدليل المركزي ويرفض الدليل الناقص ويخطّي الرابط الرمزي ويفك اسم غير UTF-8 من غير تشويه. ودفعة 73 دالة JavaScript المُسندة الحية ما بقتش تتمسح والميتة ما تسرّبش وIIFE والـcallback المجهولتين باقيين، ولامدا Python المُسندة بقت نطاقًا فالميتة ما تسرّبش والـcallback باقية، وجمع النصوص واللزق الضمني والنص الثلاثي في print بقوا بمعناهم، وعناوين Markdown بقت تطوي أقسامها بمستوياتها، و.env بمسافة أو نقطة أخيرة بقى مكشوفًا كسر، وتعارض ملف ومجلد بنفس الاسم في ZIP بقى يتعاد تسمية الملف بلا حذف كود. ودفعة 74 صلحت سباق flushQueue اللي كان بيعلّق مهمة المزامنة بعد أول تفريغ متزامن فوقع اختبار 53 في الاختبار الذاتي للقدرات، وأعادت تدقيق الـ27 المحظورين بندًا بندًا فكل بند بقى مكتوب قدامه سبب الحظر الخارجي الدقيق وإجراء الفك الوحيد والمسؤول عنه من غير رفع العدّاد، وراجعت القدرات الخمسين وأدواتها واختبارها الذاتي 53 بندًا مع تسمية غير المثبت حيًا منها. ودفعة 75 معاينة الطباعة بقت بترتيب الكود نفسه في Go وJava وRust، والطبعة بلا سطر جديد بتكمّل اللي بعدها في نفس السطر. المحظور الخارجي في جدول 223 ما بيتحولش لمثبت من هنا.</p>"+
   "<div class='lxRow'><button class='btn primary' id='nxQaBatch24'>دفعة 24: فحص الإصلاحات</button>"+
   "<button class='btn primary' id='nxQaBatch25'>دفعة 25: إعادة فحص الانحدار</button>"+
   "<button class='btn primary' id='nxQaBatch26'>دفعة 26: عزل PWA واتجاه المخرجات</button>"+
@@ -70626,7 +70644,7 @@ function hashText(text){
 function stripProject(p){
  return{
   id:S(p.id),name:S(p.name),slug:S(p.slug),desc:S(p.desc),
-  langIdx:+p.langIdx||0,template:S(p.template||"empty"),fav:!!p.fav,
+  langIdx:+p.langIdx||0,langId:S(p.langId||""),template:S(p.template||"empty"),fav:!!p.fav,
   status:S(p.status),updated:S(p.updated),updatedTs:+p.updatedTs||0,
   files:(p.files||[]).map(function(f){return{
    name:S(f.name),dir:S(f.dir),code:S(f.code),eol:f.eol==="\r\n"?"\r\n":"\n"}}),
@@ -71603,7 +71621,7 @@ var DICT={
 "افتح Pull Request":"Open Pull Request",
 "النتائج":"Results","▥ النتائج":"▥ Results","مشروع":"projects","سطر كود":"lines of code","تشغيل":"runs",
 "مهندس وباحث ذكاء اصطناعي مستقبلي · الهدف: Anthropic":"Future AI engineer and researcher · Goal: Anthropic",
-"مساحتك الخاصة للبرمجة بـ12 لغة ومشاريعك كلها في مكان واحد.":"Your private space for programming in five languages, with all your projects in one place."
+"مساحتك الخاصة للبرمجة بـ9 لغات ومشاريعك كلها في مكان واحد.":"Your private space for programming in nine languages, with all your projects in one place."
 };
 var PATTERNS=[
  [/^▦ مشاريعي \((\d+)\)$/,"▦ My projects ($1)"],

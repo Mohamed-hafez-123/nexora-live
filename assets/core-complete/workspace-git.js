@@ -145,7 +145,7 @@
       }
       return buildTree(flat);
     }
-    if (['java', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'cs', 'kt', 'swift', 'php', 'go', 'rs'].indexOf(ext) >= 0) {
+    if (['java', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'cs', 'go', 'rs'].indexOf(ext) >= 0) {
       for (i = 0; i < lines.length; i++) {
         line = lines[i]; indent = ind(line);
         if ((m = /\b(class|struct|interface|enum|namespace|trait)\s+([A-Za-z_]\w*)/.exec(line)) &&

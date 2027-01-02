@@ -15,7 +15,7 @@ function filesRaw(){var p=proj();if(p&&Array.isArray(p.files))return p.files;
 function fileIdx(){try{return (window.state&&+window.state.file)||0}catch(e){return 0}}
 function curRaw(){var f=filesRaw();return f[fileIdx()]||f[0]||null}
 function langOf(name){var m=/\.([a-z0-9]+)$/i.exec(name||"");var e=m?m[1].toLowerCase():"";
- return {py:"python",js:"javascript",mjs:"javascript",ts:"typescript",java:"java",cpp:"cpp",cc:"cpp",cxx:"cpp",hpp:"cpp",c:"c",h:"c",cs:"csharp",php:"php",go:"go",rs:"rust",kt:"kotlin",kts:"kotlin",swift:"swift",html:"html",css:"css",sql:"sql",sh:"bash",json:"json",yml:"yaml",yaml:"yaml",xml:"xml",md:"markdown"}[e]||e||"text"}
+ return {py:"python",js:"javascript",mjs:"javascript",ts:"typescript",java:"java",cpp:"cpp",cc:"cpp",cxx:"cpp",hpp:"cpp",c:"c",h:"c",cs:"csharp",go:"go",rs:"rust",html:"html",css:"css",sql:"sql",sh:"bash",json:"json",yml:"yaml",yaml:"yaml",xml:"xml",md:"markdown"}[e]||((e==="php"||e==="kt"||e==="kts"||e==="swift")?"text":e)||"text"}
 var settingsCache=null;
 function settings(){if(settingsCache)return settingsCache;
  try{settingsCache=JSON.parse(localStorage.getItem("nxCompleteSettings")||"{}")}catch(e){settingsCache={}}
