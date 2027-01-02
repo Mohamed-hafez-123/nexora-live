@@ -59,7 +59,7 @@
  function gutterOpts(){
   var w=window.innerWidth||document.documentElement.clientWidth||0;
   return w<=699
-   ? {glyphMargin:false,lineNumbersMinChars:2,lineDecorationsWidth:7,folding:false}
+   ? {glyphMargin:false,lineNumbersMinChars:2,lineDecorationsWidth:10,folding:false}
    : {glyphMargin:true,lineNumbersMinChars:2,lineDecorationsWidth:4};
  }
  /* مقاسات صحيحة بالبكسل: floor للعرض والارتفاع inline، وبعدها layout يدوي */
@@ -73736,6 +73736,7 @@ body.inEditor pre.hl,body.inEditor textarea.ta,body.inEditor .foldView{
 /* ٤: أرقام الأسطر قريبة من الكود بفراغ صغير واضح، والفاصل الرأسي زي ما هو */
 body.inEditor pre.hl,body.inEditor textarea.ta,body.inEditor .foldView{
  padding-left:34px!important}
+@media(max-width:699px){body.inEditor pre.hl,body.inEditor textarea.ta,body.inEditor .foldView{padding-left:40px!important}}
 body.inEditor .gLine{padding:0 6px 0 4px}
 /* ٥: الشريطين المطلوب شيلهم خالص */
 /* ٤ (Monaco): الفاصل الرأسي بين الأرقام والكود */
@@ -73908,7 +73909,7 @@ try{
 /* ---------- ٤ (Monaco): أرقام الأسطر قريبة من الكود بفراغ صغير ---------- */
 function tuneMonaco(){
  var ed=monacoEd();if(!ed)return false;
- try{ed.updateOptions({lineNumbersMinChars:2,lineDecorationsWidth:4})}catch(e){return false}
+ try{ed.updateOptions({lineNumbersMinChars:2,lineDecorationsWidth:(window.innerWidth<=699?10:4)})}catch(e){return false}
  return true;
 }
 if(!tuneMonaco()){
