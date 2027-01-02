@@ -59,7 +59,7 @@
  function gutterOpts(){
   var w=window.innerWidth||document.documentElement.clientWidth||0;
   return w<=699
-   ? {glyphMargin:false,lineNumbersMinChars:4,lineDecorationsWidth:34,folding:false}
+   ? {glyphMargin:false,lineNumbersMinChars:2,lineDecorationsWidth:7,folding:false}
    : {glyphMargin:true,lineNumbersMinChars:2,lineDecorationsWidth:4};
  }
  /* مقاسات صحيحة بالبكسل: floor للعرض والارتفاع inline، وبعدها layout يدوي */
@@ -2464,7 +2464,7 @@ function virtLayout(){
  var lh=state.fontSize*1.7;virt.lh=lh;
  virt.charW=virtMeasureCharW();
  var digits=String(Math.max(1,virt.lineCount)).length;
- var gutterW=Math.ceil(digits*virt.charW)+16+(window.innerWidth>=760?24:36);
+ var gutterW=Math.ceil(digits*virt.charW)+16+(window.innerWidth>=760?24:0);
  if(!virt.viewW){
   var sc0=$("edScroll");virt.viewW=(sc0&&sc0.clientWidth)||600;
  }
@@ -12313,7 +12313,7 @@ function bigMetrics(){
  BIG.lh=state.fontSize*1.7;
  BIG.charW=virtMeasureCharW();
  var digits=String(Math.max(1,BIG.lines.length)).length;
- BIG.gutterW=Math.ceil(digits*BIG.charW)+16+(window.innerWidth>=760?24:36);
+ BIG.gutterW=Math.ceil(digits*BIG.charW)+16+(window.innerWidth>=760?24:0);
  BIG.padL=window.innerWidth<760?12:14;
 }
 function bigLayout(){
@@ -73908,7 +73908,7 @@ try{
 /* ---------- ٤ (Monaco): أرقام الأسطر قريبة من الكود بفراغ صغير ---------- */
 function tuneMonaco(){
  var ed=monacoEd();if(!ed)return false;
- try{var _w=window.innerWidth||0;ed.updateOptions(_w<=699?{glyphMargin:false,lineNumbersMinChars:4,lineDecorationsWidth:34,folding:false}:{lineNumbersMinChars:2,lineDecorationsWidth:4})}catch(e){return false}
+ try{ed.updateOptions({lineNumbersMinChars:2,lineDecorationsWidth:4})}catch(e){return false}
  return true;
 }
 if(!tuneMonaco()){
