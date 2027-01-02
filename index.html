@@ -59,7 +59,7 @@
  function gutterOpts(){
   var w=window.innerWidth||document.documentElement.clientWidth||0;
   return w<=699
-   ? {glyphMargin:false,lineNumbersMinChars:2,lineDecorationsWidth:10,folding:false}
+   ? {glyphMargin:false,lineNumbersMinChars:2,lineDecorationsWidth:14,folding:false}
    : {glyphMargin:true,lineNumbersMinChars:2,lineDecorationsWidth:4};
  }
  /* مقاسات صحيحة بالبكسل: floor للعرض والارتفاع inline، وبعدها layout يدوي */
@@ -43929,7 +43929,7 @@ body .nxWrap-symBar{order:4!important}
           minimap: { enabled: false }, folding: false, bracketPairColorization: { enabled: false },
           occurrencesHighlight: "off", renderWhitespace: "none", wordWrap: "off",
           guides: { indentation: false, bracketPairs: false }, smoothScrolling: false,
-          renderLineHighlight: "line", lineDecorationsWidth: 10
+          renderLineHighlight: "line", lineDecorationsWidth: (window.innerWidth<=699?14:10)
         });
       } catch(err){try{nxSilentCatch(err,"L158")}catch(_e){}}
       document.body.classList.add("noMinimap");
@@ -73736,11 +73736,15 @@ body.inEditor pre.hl,body.inEditor textarea.ta,body.inEditor .foldView{
 /* ٤: أرقام الأسطر قريبة من الكود بفراغ صغير واضح، والفاصل الرأسي زي ما هو */
 body.inEditor pre.hl,body.inEditor textarea.ta,body.inEditor .foldView{
  padding-left:34px!important}
-@media(max-width:699px){body.inEditor pre.hl,body.inEditor textarea.ta,body.inEditor .foldView{padding-left:40px!important}}
+@media(max-width:699px){body.inEditor pre.hl,body.inEditor textarea.ta,body.inEditor .foldView{padding-left:12px!important}}
 body.inEditor .gLine{padding:0 6px 0 4px}
 /* ٥: الشريطين المطلوب شيلهم خالص */
-/* ٤ (Monaco): الفاصل الرأسي بين الأرقام والكود */
+/* ٤ (Monaco): الفاصل الرأسي بين الأرقام والكود — على الهاتف الخط نفسه
+   قبل الكود بـ12px (مسافة صغيرة واضحة بعد الخط، وعمود الأرقام ضيق زي ما هو).
+   قبل كده الخط كان على حافة العمود والكود بيبدأ عنده، فالمسافة صفر. */
 body.inEditor .monaco-editor .margin{border-right:1px solid rgba(124,110,220,.30)}
+@media(max-width:699px){body.inEditor .monaco-editor .margin{border-right:none;
+ background-image:linear-gradient(90deg,transparent 0,transparent calc(100% - 13px),rgba(124,110,220,.30) calc(100% - 13px),rgba(124,110,220,.30) calc(100% - 12px),transparent calc(100% - 12px))}}
 #nxPathBar,#pySig{display:none!important}
 </style>
 
@@ -73909,7 +73913,7 @@ try{
 /* ---------- ٤ (Monaco): أرقام الأسطر قريبة من الكود بفراغ صغير ---------- */
 function tuneMonaco(){
  var ed=monacoEd();if(!ed)return false;
- try{ed.updateOptions({lineNumbersMinChars:2,lineDecorationsWidth:(window.innerWidth<=699?10:4)})}catch(e){return false}
+ try{ed.updateOptions({lineNumbersMinChars:2,lineDecorationsWidth:(window.innerWidth<=699?14:4)})}catch(e){return false}
  return true;
 }
 if(!tuneMonaco()){
