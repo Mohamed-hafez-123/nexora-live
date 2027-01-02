@@ -193,6 +193,9 @@
      if(!t||!t.closest||!t.closest('.monaco-editor'))return;
      var text=e.clipboardData.getData('text');
      if(!text||text.indexOf('\n')<0)return;
+     try{var _pf=(typeof file==='function')?file():null;
+      if(_pf&&/\.py$/i.test(_pf.name)&&window.__nxPyReindent)
+       text=window.__nxPyReindent(text);}catch(_e){}
      var sel=ed.getSelection();if(!sel)return;
      e.preventDefault();e.stopPropagation();
      ed.pushUndoStop();
@@ -20746,8 +20749,7 @@ function lxPreviewDoc(){
    var presets=/\.tsx$/i.test(f.name)?"react,typescript":"react";
    return '<script type="text/babel" data-presets="'+presets+'">\n'+
     code.replace(/<\/script/gi,"<\\/script")+"\n<\/script>"}).join("\n");
-  var shell=html?html.code:"<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><title>React Preview</title></head><body><div id=\"root\"></div>
-</body></html>";
+  var shell=html?html.code:"<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><title>React Preview</title></head><body><div id=\"root\"></div></body></html>";
   var cdn='<script crossorigin src="assets/react.production.min.js"><\/script>'+
    '<script crossorigin src="assets/react-dom.production.min.js"><\/script>'+
    '<script src="assets/babel.min.js"><\/script>';
@@ -75996,16 +75998,23 @@ function syncChromeTiles(){
 <!-- Nexora AI Engineering (Instinct): سطر التركيب الوحيد -->
 <script src="assets/nxai/core.js" defer></script>
 <script id="nxStairFix">
-/* إصلاح السلّم: كود Python المحفوظ بمسافات متزايدة من لصقات سابقة
-   (كل سطر مزاح أكثر من اللي قبله من غير سبب) بيتصلح حسب بنية الكتل،
-   واللصق الجديد حرفي في المحررين فما يرجعش. */
+/* إصلاح السلّم v41: يفحص كل مصادر الكود (الملف المحفوظ، المحرر
+   الكلاسيكي، نموذج Monaco) ويصلح اللي مسافاته سلّم ويكتب النتيجة
+   في الكل، فما يرجعش من مصدر قديم. اللصق حرفي، وكود Python
+   الملصوق بمسافات سلّم بيتصلح حسب بنية الكتل. */
 (function(){
 "use strict";
+function nxIndentWidth(line){
+ var m=line.match(/^[ \t\u00a0]*/),w=0;
+ if(!m)return 0;
+ for(var i=0;i<m[0].length;i++)w+=(m[0][i]==="\t"?4:1);
+ return w;
+}
 function nxPyStaircase(code){
  var lines=String(code||"").split("\n"),prevOrig=-1,prevColon=false,bad=0,depth=0;
  for(var i=0;i<lines.length;i++){
   var t=lines[i].trim(); if(!t||t[0]==="#")continue;
-  var orig=(lines[i].match(/^ */)||[""])[0].length;
+  var orig=nxIndentWidth(lines[i]);
   if(prevOrig>=0&&orig>prevOrig&&!prevColon&&!/^[)\]}]/.test(t)&&depth<=0)bad++;
   depth+=(lines[i].match(/[\[({]/g)||[]).length-(lines[i].match(/[\])}]/g)||[]).length;
   if(depth<0)depth=0;
@@ -76019,7 +76028,7 @@ function nxPyReindent(code){
  for(var i=0;i<lines.length;i++){
   var raw=lines[i],t=raw.trim();
   if(!t){out.push("");continue}
-  var orig=(raw.match(/^ */)||[""])[0].length,eff;
+  var orig=nxIndentWidth(raw),eff;
   var dedent=/^(else|elif|except|finally)\b/.test(t);
   if(prevOrig===null)eff=0;
   else if(dedent)eff=Math.max(0,prevEff-4);
@@ -76034,6 +76043,14 @@ function nxPyReindent(code){
  return out.join("\n");
 }
 window.__nxPyReindent=nxPyReindent;
+window.__nxPyStaircase=nxPyStaircase;
+function nxLooksPython(code,f){
+ try{
+  if(f&&/\.py$/i.test(f.name||""))return true;
+  if(typeof lang==="function"&&lang()&&lang().id==="python")return true;
+ }catch(e){}
+ return /^\s*(def\s+\w+\s*\(|import\s+\w+|from\s+\w+\s+import|print\s*\()/m.test(String(code||""));
+}
 /* لصق حرفي في المحرر الكلاسيكي */
 document.addEventListener("paste",function(e){
  try{
@@ -76044,7 +76061,7 @@ document.addEventListener("paste",function(e){
   e.preventDefault();e.stopPropagation();
   text=text.replace(/\r\n?/g,"\n");
   try{var f=(typeof file==="function")?file():null;
-   if(f&&/\.py$/i.test(f.name))text=nxPyReindent(text);}catch(_e){}
+   if(nxLooksPython(text,f))text=nxPyReindent(text);}catch(_e){}
   var s=ta.selectionStart,en=ta.selectionEnd;
   try{ta.setRangeText(text,s,en,"end")}catch(_e2){
    ta.value=ta.value.slice(0,s)+text+ta.value.slice(en);
@@ -76052,25 +76069,114 @@ document.addEventListener("paste",function(e){
   ta.dispatchEvent(new Event("input",{bubbles:true}));
  }catch(err){}
 },true);
-/* إصلاح الملف المفتوح لو مسافاته سلّم */
-var seen={};
-setInterval(function(){
+/* إصلاح أي مصدر مسافاته سلّم وكتابة النتيجة في كل المصادر */
+var toasted={};
+function nxStairRepair(){
  try{
-  var ta=document.getElementById("ta"); if(!ta||!ta.value)return;
-  var f=(typeof file==="function")?file():null;
-  if(!f||!/\.py$/i.test(f.name))return;
-  if(!nxPyStaircase(ta.value))return;
-  var key=f.name+"|"+ta.value.length+"|"+ta.value.slice(0,80);
-  if(seen[key])return; seen[key]=1;
-  var fixed=nxPyReindent(ta.value);
-  if(fixed===ta.value)return;
-  ta.value=fixed;
-  try{var ed=window.__proMonaco&&window.__proMonaco.editor;
-   if(ed&&ed.getModel())ed.getModel().setValue(fixed);}catch(_e){}
-  ta.dispatchEvent(new Event("input",{bubbles:true}));
-  if(typeof toast==="function")toast("صلحت مسافات الكود يا بشمهندس — بقى متساوي ✓");
+  var ta=document.getElementById("ta");
+  var f=null; try{f=(typeof file==="function")?file():null}catch(e){}
+  var ed=window.__proMonaco&&window.__proMonaco.editor;
+  var model=null; try{model=ed&&ed.getModel?ed.getModel():null}catch(e){}
+  var sources=[];
+  if(f&&typeof f.code==="string")sources.push(f.code);
+  if(ta&&ta.value)sources.push(ta.value);
+  if(model)sources.push(model.getValue());
+  var bad=null;
+  for(var i=0;i<sources.length;i++){
+   if(sources[i]&&nxLooksPython(sources[i],f)&&nxPyStaircase(sources[i])){
+    bad=sources[i];break;
+   }
+  }
+  if(!bad)return;
+  var fixed=nxPyReindent(bad);
+  if(!fixed||fixed===bad)return;
+  if(f)f.code=fixed;
+  if(ta&&ta.value!==fixed)ta.value=fixed;
+  if(model&&model.getValue()!==fixed){
+   var pos=null; try{pos=ed.getPosition()}catch(e){}
+   model.setValue(fixed);
+   if(pos)try{ed.setPosition(pos)}catch(e){}
+  }
+  if(ta)ta.dispatchEvent(new Event("input",{bubbles:true}));
+  try{if(typeof scheduleSave==="function")scheduleSave()}catch(e){}
+  var key=(f?f.name:"")+"|"+bad.length+"|"+bad.slice(0,80);
+  if(!toasted[key]){
+   toasted[key]=1;
+   if(typeof toast==="function")toast("صلحت مسافات الكود يا بشمهندس — بقى متساوي ✓");
+  }
  }catch(err){}
-},800);
+}
+setInterval(nxStairRepair,800);
+nxStairRepair();
+})();
+</script>
+<style id="nxKbCss">
+#nxKbBtn{display:none}
+body.inEditor #nxKbBtn{display:flex;position:fixed;inset-inline-end:12px;bottom:176px;z-index:9999;
+ align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;
+ border:1px solid rgba(168,85,247,.65);background:rgba(18,8,48,.94);color:#f3e8ff;
+ font:700 14px system-ui,sans-serif;box-shadow:0 6px 22px rgba(124,58,237,.45)}
+body.inEditor #nxKbBtn:active{transform:scale(.96)}
+</style>
+<script id="nxKbGuard">
+/* الكيبورد ما يطلعش وانت بتتنقل: وضع تنقّل افتراضي على اللمس
+   (inputmode=none فالتمرير واللمس ما يفتحوش الكيبورد)، وزر
+   ✏️ تحرير بيفتحه بقصدك. من غير مراقبة DOM ولا تحديث فوري. */
+(function(){
+"use strict";
+if(window.__nxKbGuard)return;window.__nxKbGuard=1;
+var coarse=false;
+try{coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches}catch(e){}
+var editMode=!coarse;
+var btn=document.createElement("button");
+btn.id="nxKbBtn";btn.type="button";
+btn.setAttribute("aria-label","تبديل وضع التنقل والتحرير");
+function paint(){
+ btn.textContent=editMode?"👁 تنقّل":"✏️ تحرير";
+}
+function editorTextareas(){
+ var list=[];
+ var ta=document.getElementById("ta"); if(ta)list.push(ta);
+ var host=document.getElementById("monacoHost");
+ if(host){
+  var areas=host.querySelectorAll("textarea");
+  for(var i=0;i<areas.length;i++)list.push(areas[i]);
+ }
+ return list;
+}
+function apply(){
+ var want=editMode?"text":"none";
+ var list=editorTextareas();
+ for(var i=0;i<list.length;i++){
+  if(list[i].getAttribute("inputmode")!==want)
+   list[i].setAttribute("inputmode",want);
+ }
+ if(!editMode){
+  var a=document.activeElement;
+  if(a&&list.indexOf(a)>-1)a.blur();
+ }
+}
+btn.addEventListener("click",function(){
+ editMode=!editMode;
+ paint();apply();
+ if(editMode){
+  try{
+   var ed=window.__proMonaco&&window.__proMonaco.editor;
+   if(ed&&document.body.classList.contains("monacoOn"))ed.focus();
+   else{var ta=document.getElementById("ta");if(ta)ta.focus()}
+  }catch(e){}
+ }
+});
+function mount(){
+ if(!document.body)return;
+ if(!btn.parentNode)document.body.appendChild(btn);
+ paint();apply();
+}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",mount);
+else mount();
+setInterval(apply,700);
+window.__nxKbMode=function(){return editMode?"edit":"navigate"};
 })();
 </script>
 </body>
