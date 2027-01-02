@@ -59,7 +59,7 @@
  function gutterOpts(){
   var w=window.innerWidth||document.documentElement.clientWidth||0;
   return w<=699
-   ? {glyphMargin:false,lineNumbersMinChars:3,lineDecorationsWidth:18,folding:false}
+   ? {glyphMargin:false,lineNumbersMinChars:4,lineDecorationsWidth:34,folding:false}
    : {glyphMargin:true,lineNumbersMinChars:2,lineDecorationsWidth:4};
  }
  /* مقاسات صحيحة بالبكسل: floor للعرض والارتفاع inline، وبعدها layout يدوي */
@@ -2464,7 +2464,7 @@ function virtLayout(){
  var lh=state.fontSize*1.7;virt.lh=lh;
  virt.charW=virtMeasureCharW();
  var digits=String(Math.max(1,virt.lineCount)).length;
- var gutterW=Math.ceil(digits*virt.charW)+16+(window.innerWidth>=760?24:14);
+ var gutterW=Math.ceil(digits*virt.charW)+16+(window.innerWidth>=760?24:36);
  if(!virt.viewW){
   var sc0=$("edScroll");virt.viewW=(sc0&&sc0.clientWidth)||600;
  }
@@ -12313,7 +12313,7 @@ function bigMetrics(){
  BIG.lh=state.fontSize*1.7;
  BIG.charW=virtMeasureCharW();
  var digits=String(Math.max(1,BIG.lines.length)).length;
- BIG.gutterW=Math.ceil(digits*BIG.charW)+16+(window.innerWidth>=760?24:0);
+ BIG.gutterW=Math.ceil(digits*BIG.charW)+16+(window.innerWidth>=760?24:36);
  BIG.padL=window.innerWidth<760?12:14;
 }
 function bigLayout(){
@@ -73908,7 +73908,7 @@ try{
 /* ---------- ٤ (Monaco): أرقام الأسطر قريبة من الكود بفراغ صغير ---------- */
 function tuneMonaco(){
  var ed=monacoEd();if(!ed)return false;
- try{var _w=window.innerWidth||0;ed.updateOptions(_w<=699?{glyphMargin:false,lineNumbersMinChars:3,lineDecorationsWidth:18,folding:false}:{lineNumbersMinChars:2,lineDecorationsWidth:4})}catch(e){return false}
+ try{var _w=window.innerWidth||0;ed.updateOptions(_w<=699?{glyphMargin:false,lineNumbersMinChars:4,lineDecorationsWidth:34,folding:false}:{lineNumbersMinChars:2,lineDecorationsWidth:4})}catch(e){return false}
  return true;
 }
 if(!tuneMonaco()){
@@ -76022,7 +76022,64 @@ function nxPyStaircase(code){
  }
  return bad>=2;
 }
+
+function nxDefParams(t){
+ var m=t.match(/^def\s+\w+\s*\(([^)]*)\)/); if(!m)return [];
+ return m[1].split(",").map(function(x){return x.trim().split(/[=:\s]/)[0].replace(/^\*+/,"")})
+  .filter(function(x){return /^[A-Za-z_]\w*$/.test(x)&&x!=="self"&&x!=="cls"});
+}
+function nxUsesName(t,names){
+ for(var i=0;i<names.length;i++)
+  if(new RegExp("\\b"+names[i]+"\\b").test(t))return true;
+ return false;
+}
+/* كسر المسافات اللي في صورة محمد: سطور جوه def طالعة لمستوى صفر
+   وهي بتستخدم باراميتر الدالة (size) — دي مش سلّم متزايد فالكشف
+   القديم ما كانش شايفها. */
+function nxPyBrokenDedent(code){
+ var lines=String(code||"").split("\n"),params=[],inDef=false,blank=false;
+ for(var i=0;i<lines.length;i++){
+  var t=lines[i].trim();
+  if(!t){blank=true;continue}
+  var orig=nxIndentWidth(lines[i]);
+  if(/^def\s+\w+\s*\(/.test(t)&&orig<=4){params=nxDefParams(t);inDef=true;blank=false;continue}
+  if(inDef&&orig===0&&!blank&&params.length&&nxUsesName(t,params))return true;
+  if(inDef&&orig===0&&blank&&!/^(else|elif|except|finally)\b/.test(t)){inDef=false;params=[]}
+  blank=false;
+ }
+ return false;
+}
+function nxPyStructuralReindent(code){
+ var lines=String(code).split("\n"),out=[],prevOrig=null,prevEff=0,prevColon=false,depth=0;
+ var params=[],inDef=false,blank=false;
+ for(var i=0;i<lines.length;i++){
+  var raw=lines[i],t=raw.trim();
+  if(!t){out.push("");blank=true;continue}
+  var orig=nxIndentWidth(raw),eff;
+  var dedent=/^(else|elif|except|finally)\b/.test(t);
+  var uses=params.length&&nxUsesName(t,params);
+  if(prevOrig===null)eff=0;
+  else if(depth>0)eff=prevEff;
+  else if(dedent)eff=Math.max(0,prevEff-4);
+  else if(prevColon)eff=prevEff+4;
+  else if(/^(def|class|import|from|@)/.test(t)&&orig<=4&&(blank||prevEff===0))eff=0;
+  else if(blank&&orig===0&&!uses)eff=0;
+  else if(orig<prevOrig){
+   eff=Math.max(0,prevEff-4*Math.max(1,Math.round((prevOrig-orig)/4)));
+   if(uses&&inDef&&eff<4)eff=4;
+  }
+  else eff=prevEff;
+  if(/^def\s+\w+\s*\(/.test(t)&&eff===0){params=nxDefParams(t);inDef=true}
+  else if(eff===0&&blank&&!/^(else|elif|except|finally)\b/.test(t)){inDef=false;params=[]}
+  out.push(" ".repeat(eff)+t);
+  depth+=(raw.match(/[\[({]/g)||[]).length-(raw.match(/[\])}]/g)||[]).length;
+  if(depth<0)depth=0;
+  prevOrig=orig;prevEff=eff;prevColon=/:\s*(#.*)?$/.test(raw)&&depth<=0;blank=false;
+ }
+ return out.join("\n");
+}
 function nxPyReindent(code){
+ if(nxPyBrokenDedent(code))return nxPyStructuralReindent(code);
  if(!nxPyStaircase(code))return code;
  var lines=String(code).split("\n"),out=[],prevOrig=null,prevEff=0,prevColon=false,depth=0;
  for(var i=0;i<lines.length;i++){
@@ -76044,6 +76101,7 @@ function nxPyReindent(code){
 }
 window.__nxPyReindent=nxPyReindent;
 window.__nxPyStaircase=nxPyStaircase;
+window.__nxPyBrokenDedent=nxPyBrokenDedent;
 function nxLooksPython(code,f){
  try{
   if(f&&/\.py$/i.test(f.name||""))return true;
@@ -76083,7 +76141,7 @@ function nxStairRepair(){
   if(model)sources.push(model.getValue());
   var bad=null;
   for(var i=0;i<sources.length;i++){
-   if(sources[i]&&nxLooksPython(sources[i],f)&&nxPyStaircase(sources[i])){
+   if(sources[i]&&nxLooksPython(sources[i],f)&&(nxPyStaircase(sources[i])||nxPyBrokenDedent(sources[i]))){
     bad=sources[i];break;
    }
   }
@@ -76112,7 +76170,8 @@ nxStairRepair();
 </script>
 <style id="nxKbCss">
 #nxKbBtn{display:none}
-body.inEditor #nxKbBtn{display:flex;position:fixed;inset-inline-end:12px;bottom:176px;z-index:9999;
+.nxai-entry-float{left:auto!important;right:12px!important;bottom:92px!important}
+body.inEditor #nxKbBtn{display:flex;position:fixed;right:12px;left:auto;bottom:152px;z-index:9999;
  align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;
  border:1px solid rgba(168,85,247,.65);background:rgba(18,8,48,.94);color:#f3e8ff;
  font:700 14px system-ui,sans-serif;box-shadow:0 6px 22px rgba(124,58,237,.45)}
